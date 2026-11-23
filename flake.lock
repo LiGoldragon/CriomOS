@@ -951,11 +951,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1795427836,
-        "narHash": "sha256-zFzuoViRYzWPwMwHJmIQO9r7ffWV95ouFSv1KUf4zMQ=",
+        "lastModified": 1795428020,
+        "narHash": "sha256-ORxhb+BC9RiJ/EToYNcB420gYWcrC11wbUaZR/mpH1M=",
         "ref": "HEAD",
-        "rev": "2e681944bd88d29a0e8edc5aad28b6695fdf24ab",
-        "revCount": 1507,
+        "rev": "fb826401daf277ddab3d137ef3c67a56434dabd2",
+        "revCount": 1508,
         "type": "git",
         "url": "file:///tmp/a39c74-bh7o.V3XQOCtS/rollback-home"
       },
