@@ -42,6 +42,15 @@ for untouched in "$control" "$other_pci" "$other_serial" "$other_revision"; do
   assert_policy "$untouched" auto
 done
 
+# PowerTOP may overwrite the parent policy after enumeration; the declared
+# repair is idempotent and restores only the exact router adapter.
+printf '%s\n' auto > "$work/$target/power/control"
+run declared-router
+assert_policy "$target" on
+for untouched in "$control" "$other_pci" "$other_serial" "$other_revision"; do
+  assert_policy "$untouched" auto
+done
+
 # A second exact identity is an ambiguity, not permission to write either.
 printf '%s\n' auto > "$work/$target/power/control"
 duplicate=$pci/usb11/11-2
