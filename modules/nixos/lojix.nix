@@ -27,16 +27,27 @@ let
   # variables, tmpfiles ownership and reset unit name exactly what the Nexus
   # opens; `checks/lojix-nexus-start` witnesses the agreement at runtime.
   nexusCommand = "${cfg.package}/bin/lojix-nexus";
-  serviceUserGpgAgentSocket = "/run/user/$(${pkgs.coreutils}/bin/id -u)/gnupg/S.gpg-agent.ssh";
-  serviceUserGpgAgentWrapper = pkgs.writeShellScript "lojix-nexus-service-user-gpg-agent" ''
-    export SSH_AUTH_SOCK=${serviceUserGpgAgentSocket}
-    exec ${nexusCommand}
-  '';
-  nexusExecStart =
-    if cfg.sshAuthSocket != null && cfg.sshAuthSocket.mode == "service-user-gpg-agent" then
-      "${serviceUserGpgAgentWrapper}"
-    else
-      nexusCommand;
+  # The service user's logind runtime directory, read at start from the
+  # account the unit runs as.
+  serviceUserRuntime = "/run/user/$(${pkgs.coreutils}/bin/id -u)";
+  serviceUserGpgAgentSocket = "${serviceUserRuntime}/gnupg/S.gpg-agent.ssh";
+  serviceUserGpgAgent = cfg.sshAuthSocket != null && cfg.sshAuthSocket.mode == "service-user-gpg-agent";
+  # The bus alone is given, not XDG_RUNTIME_DIR: the Nexus binds its sockets
+  # under XDG_RUNTIME_DIR when it is set. A transient user unit started over
+  # this bus receives XDG_RUNTIME_DIR from the user manager itself.
+  serviceUserBus = cfg.userBus == "service-user";
+  serviceUserWrapper = pkgs.writeShellScript "lojix-nexus-service-user" (
+    lib.optionalString serviceUserGpgAgent ''
+      export SSH_AUTH_SOCK=${serviceUserGpgAgentSocket}
+    ''
+    + lib.optionalString serviceUserBus ''
+      export DBUS_SESSION_BUS_ADDRESS=unix:path=${serviceUserRuntime}/bus
+    ''
+    + ''
+      exec ${nexusCommand}
+    ''
+  );
+  nexusExecStart = if serviceUserGpgAgent || serviceUserBus then "${serviceUserWrapper}" else nexusCommand;
 
   # `lojix-reset-store` takes no path: it reads the exact store from a generated
   # startup archive named by LOJIX_CONFIGURATION. That archive is the reset
@@ -152,6 +163,20 @@ in
       );
       default = null;
       description = "Optional SSH-agent endpoint supplied to the Nexus.";
+    };
+
+    userBus = mkOption {
+      type = types.enum [
+        "none"
+        "service-user"
+      ];
+      default = "none";
+      description = ''
+        The systemd user bus the Nexus holds. A local user-environment
+        activation runs through `systemd-run --user`, which reaches the user
+        manager only over this bus: `service-user` gives the Nexus the bus of
+        the account it runs as, `none` gives it none.
+      '';
     };
   };
 

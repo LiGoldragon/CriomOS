@@ -41,8 +41,8 @@ lib.mkIf personaDevelopmentHost (
       # and primary group instead of duplicating either identity decision here.
       # The Nexus self-configures from its own Sema store; socket paths, socket
       # modes and the store file are the Nexus's own built-in choices, restated
-      # read-only by the module. Only identity and the SSH-agent endpoint are
-      # decided here.
+      # read-only by the module. Only identity, the SSH-agent endpoint and the
+      # user bus are decided here.
       services.lojix = {
         enable = true;
         package = inputs.lojix.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -50,6 +50,8 @@ lib.mkIf personaDevelopmentHost (
         group = config.users.users.${localUser}.group;
         nexusHost = config.networking.hostName;
         sshAuthSocket.mode = "service-user-gpg-agent";
+        # The local user is the Home this host activates through Lojix.
+        userBus = "service-user";
       };
     })
   ]

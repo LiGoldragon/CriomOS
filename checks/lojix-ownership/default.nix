@@ -135,6 +135,7 @@ let
   localUserName = fixture.config.services.lojix.user;
   localUserUid = fixture.config.users.users.${localUserName}.uid;
   expectedRuntimeSshAuthSocket = "/run/user/$(${pkgs.coreutils}/bin/id -u)/gnupg/S.gpg-agent.ssh";
+  expectedRuntimeUserBus = "unix:path=/run/user/$(${pkgs.coreutils}/bin/id -u)/bus";
   expectedNexusCommand = "${lojix}/bin/lojix-nexus";
   explicitSshAuthSocket = "/run/user/explicit/gnupg/S.gpg-agent.ssh";
   explicitSocketFixture = lib.nixosSystem {
@@ -240,6 +241,7 @@ assert
     mode = "service-user-gpg-agent";
     path = null;
   };
+assert fixture.config.services.lojix.userBus == "service-user";
 assert
   nexusEnvironment == {
     PATH = servicePathEnvironment nexus;
@@ -298,6 +300,11 @@ pkgs.runCommand "lojix-ownership"
     test -e "$liHomeActivation"
     test -x "$nexusWrapper"
     grep -F ${lib.escapeShellArg "export SSH_AUTH_SOCK=${expectedRuntimeSshAuthSocket}"} "$nexusWrapper"
+    grep -F ${lib.escapeShellArg "export DBUS_SESSION_BUS_ADDRESS=${expectedRuntimeUserBus}"} "$nexusWrapper"
+    if grep -F XDG_RUNTIME_DIR "$nexusWrapper"; then
+      echo "The Nexus must not be given XDG_RUNTIME_DIR: it would bind its sockets there." >&2
+      exit 1
+    fi
     grep -F ${lib.escapeShellArg "exec ${expectedNexusCommand}"} "$nexusWrapper"
     touch "$out"
   ''
