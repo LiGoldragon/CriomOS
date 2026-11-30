@@ -16,8 +16,16 @@ let
   homeApps = inputs.criomos-home.apps.${system} or { };
   homeChecks = inputs.criomos-home.checks.${system} or { };
   homeProjectionBoundary = homeChecks.system-projection-boundary;
+  # The shape of horizon-rs's projected User: every field it carries,
+  # including the vectors that are empty when nothing is granted. The
+  # fixture grants nothing: no capability on any key, none on the
+  # viewpoint, no synchronization, no editor or repeat override.
   mkProjectedUser = name: hasPublicKey: {
     inherit hasPublicKey name;
+    capabilities = [ ];
+    synchronizations = [ ];
+    editor = null;
+    fastRepeat = null;
     role = "Unlimited";
     size = "Min";
     trust = "Min";
@@ -31,6 +39,7 @@ let
             node = "lojix-ownership-fixture";
             ssh = "fixture-ssh-key";
             keygrip = "fixture-keygrip";
+            capabilities = [ ];
           }
         ]
       else
