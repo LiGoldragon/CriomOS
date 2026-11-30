@@ -821,11 +821,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1786575081,
-        "narHash": "sha256-niCkn8n7c4NVc1q7tU+kmr7gvgGppLp/VsaetOGh9tk=",
+        "lastModified": 1794163435,
+        "narHash": "sha256-NC4Vlrd4S5Y/LylRueh5I3qRYyFCLAFjtKlxQPc0doA=",
         "owner": "LiGoldragon",
         "repo": "criome",
-        "rev": "2f4dded85697c36c22a32a0fa3d0c1887fdf9c3a",
+        "rev": "1f3a2508c643c23a0a48237ffadaceec204fc7a7",
         "type": "github"
       },
       "original": {
