@@ -1,5 +1,11 @@
-{ hostReleasePlan, pkgs }:
+{ inputs, pkgs, ... }:
 
+# Blueprint imports this check by itself and flake.nix calls it again; both
+# pass `inputs`, so the check reaches the flake's own package and needs no
+# argument that only one caller can give.
+let
+  hostReleasePlan = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.host-release-plan;
+in
 pkgs.runCommand "host-release-plan-check" {
   nativeBuildInputs = [ hostReleasePlan pkgs.jq ];
 } ''
