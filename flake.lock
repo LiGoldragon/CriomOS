@@ -1023,11 +1023,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796139443,
-        "narHash": "sha256-HN29+YoVAM8ooG2woYuQjJqA9448UClhTTS3PyxUARw=",
+        "lastModified": 1796154917,
+        "narHash": "sha256-yw6aJAkF9d011TD8ob0KR/cDUAvTvuajs/wf89pBGXk=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "b19b890530dc73842f3b1dc6c81f1c4bd58e1705",
+        "rev": "85f843f390430c9e62f239fab0ff4565326c8785",
         "type": "github"
       },
       "original": {
