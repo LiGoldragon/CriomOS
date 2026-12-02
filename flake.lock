@@ -1148,11 +1148,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796213703,
-        "narHash": "sha256-mRIL504T41cTXd9LOhDqJevFH3CDvPo/Daor7bkRhbg=",
+        "lastModified": 1796213964,
+        "narHash": "sha256-qLNlXyEUseHCmnh2LZAdameiIh0EUPjeazFIHnHfpMk=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "0b58d1a82ca179a0b214f21116442f0b642edf67",
+        "rev": "adcbb3cd9a0c85b668ace2845c91735a5f7ecf55",
         "type": "github"
       },
       "original": {
@@ -1677,11 +1677,11 @@
         "rust-build": "rust-build_3"
       },
       "locked": {
-        "lastModified": 1796182516,
-        "narHash": "sha256-5czDf5+jcI9ahumAG7BlfpK4Espu5xUvbtypShx2gYw=",
+        "lastModified": 1795020479,
+        "narHash": "sha256-k8MONbQiNwHKTBdIJfJdjzEAuE6iOj3slQzT68+QAko=",
         "owner": "LiGoldragon",
         "repo": "energy-nexus",
-        "rev": "712240cfb346c4574a1273891fd68d365b65f1af",
+        "rev": "3a7b4fdc54f586724a32d1eb7aeb424aa5f9e523",
         "type": "github"
       },
       "original": {
