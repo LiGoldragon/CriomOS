@@ -1067,7 +1067,7 @@
         "field-clj": "field-clj",
         "field-luna-research-source": "field-luna-research-source",
         "field-monitoring-source": "field-monitoring-source",
-        "flow-0-62-1": "flow-0-62-1",
+        "flow-0-62-2": "flow-0-62-2",
         "flow-0607": "flow-0607",
         "flow-0609": "flow-0609",
         "flow-0609-clients": "flow-0609-clients",
@@ -1148,11 +1148,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796213097,
-        "narHash": "sha256-/WMG8vAwx03DEhudl4neUCJc87WKndlckDjAfYJmM5s=",
+        "lastModified": 1796213703,
+        "narHash": "sha256-mRIL504T41cTXd9LOhDqJevFH3CDvPo/Daor7bkRhbg=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "1e300c97ad2ce4f680b46853b86dc0f3b3420860",
+        "rev": "0b58d1a82ca179a0b214f21116442f0b642edf67",
         "type": "github"
       },
       "original": {
@@ -1677,11 +1677,11 @@
         "rust-build": "rust-build_3"
       },
       "locked": {
-        "lastModified": 1795020479,
-        "narHash": "sha256-k8MONbQiNwHKTBdIJfJdjzEAuE6iOj3slQzT68+QAko=",
+        "lastModified": 1796182516,
+        "narHash": "sha256-5czDf5+jcI9ahumAG7BlfpK4Espu5xUvbtypShx2gYw=",
         "owner": "LiGoldragon",
         "repo": "energy-nexus",
-        "rev": "3a7b4fdc54f586724a32d1eb7aeb424aa5f9e523",
+        "rev": "712240cfb346c4574a1273891fd68d365b65f1af",
         "type": "github"
       },
       "original": {
@@ -1694,7 +1694,7 @@
       "inputs": {
         "base": [
           "criomos-home",
-          "flow-0-62-1",
+          "flow-0-62-2",
           "translator",
           "base"
         ],
@@ -1864,7 +1864,7 @@
       "inputs": {
         "nixpkgs": [
           "criomos-home",
-          "flow-0-62-1",
+          "flow-0-62-2",
           "base",
           "nixpkgs"
         ],
@@ -1888,7 +1888,7 @@
       "inputs": {
         "nixpkgs": [
           "criomos-home",
-          "flow-0-62-1",
+          "flow-0-62-2",
           "migration-predecessor",
           "nixpkgs"
         ],
@@ -1912,7 +1912,7 @@
       "inputs": {
         "nixpkgs": [
           "criomos-home",
-          "flow-0-62-1",
+          "flow-0-62-2",
           "migration-predecessor",
           "unconfigured-flow",
           "nixpkgs"
@@ -3126,7 +3126,7 @@
         "type": "github"
       }
     },
-    "flow-0-62-1": {
+    "flow-0-62-2": {
       "inputs": {
         "base": "base_5",
         "curriculum": "curriculum",
@@ -3135,11 +3135,11 @@
         "translator": "translator"
       },
       "locked": {
-        "lastModified": 1796211813,
-        "narHash": "sha256-d60of7O9dy2Mn7HjGLoFJ0Jcojcs0QjzLHKch+Y6cjk=",
+        "lastModified": 1796212906,
+        "narHash": "sha256-ngQRAs0ED36xnZBERZoDozFMeqE1J+T0C9Tw0rnFKn0=",
         "owner": "LiGoldragon",
         "repo": "flow",
-        "rev": "fbb9266b1622060248b12b362cf9518e0bbc32e8",
+        "rev": "c703f7300814328bfaab476bc7ad0fcca77dc4d7",
         "type": "github"
       },
       "original": {
@@ -6837,7 +6837,7 @@
       "inputs": {
         "base": [
           "criomos-home",
-          "flow-0-62-1",
+          "flow-0-62-2",
           "base"
         ],
         "ethos-zero": "ethos-zero"
