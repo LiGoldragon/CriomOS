@@ -1045,7 +1045,7 @@
         "field-clj": "field-clj",
         "field-luna-research-source": "field-luna-research-source",
         "field-monitoring-source": "field-monitoring-source",
-        "flow-0-60-11": "flow-0-60-11",
+        "flow-0-61-0": "flow-0-61-0",
         "flow-0607": "flow-0607",
         "flow-0609": "flow-0609",
         "flow-0609-clients": "flow-0609-clients",
@@ -1125,11 +1125,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796183681,
-        "narHash": "sha256-mr28watd2p6Z5200m4XKtcuXKZNBQjxwY5x4wfvq20s=",
+        "lastModified": 1796189069,
+        "narHash": "sha256-6QaEXFGv2Rx4eR3DsTpLuXHB4DQPgcn6Y6LPIZ+PPL4=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "0584bf72b9cd4e63ed3647b7e7822625fedd2955",
+        "rev": "777c0f1180a4f8f1a12b80a44e045df8b5324419",
         "type": "github"
       },
       "original": {
@@ -1671,7 +1671,7 @@
       "inputs": {
         "base": [
           "criomos-home",
-          "flow-0-60-11",
+          "flow-0-61-0",
           "translator",
           "base"
         ],
@@ -1841,7 +1841,7 @@
       "inputs": {
         "nixpkgs": [
           "criomos-home",
-          "flow-0-60-11",
+          "flow-0-61-0",
           "base",
           "nixpkgs"
         ],
@@ -1865,7 +1865,7 @@
       "inputs": {
         "nixpkgs": [
           "criomos-home",
-          "flow-0-60-11",
+          "flow-0-61-0",
           "migration-predecessor",
           "nixpkgs"
         ],
@@ -1889,7 +1889,7 @@
       "inputs": {
         "nixpkgs": [
           "criomos-home",
-          "flow-0-60-11",
+          "flow-0-61-0",
           "migration-predecessor",
           "unconfigured-flow",
           "nixpkgs"
@@ -3079,7 +3079,7 @@
         "type": "github"
       }
     },
-    "flow-0-60-11": {
+    "flow-0-61-0": {
       "inputs": {
         "base": "base_5",
         "curriculum": "curriculum",
@@ -3088,11 +3088,11 @@
         "translator": "translator"
       },
       "locked": {
-        "lastModified": 1796170364,
-        "narHash": "sha256-96qCPf3TNf9FFA5swW2QjyeVMQwKD2MJnk54OIhQB5k=",
+        "lastModified": 1796172451,
+        "narHash": "sha256-ykiTZZq3f+D90s46qARwiIL0EAwMolcLIy1/iBWQtFI=",
         "owner": "LiGoldragon",
         "repo": "flow",
-        "rev": "6b3b9017af2b316699af07d3d08b4bf41cd094ab",
+        "rev": "ffc667426f0504bd6ab1bddda9a8f74c26c690ad",
         "type": "github"
       },
       "original": {
@@ -6740,7 +6740,7 @@
       "inputs": {
         "base": [
           "criomos-home",
-          "flow-0-60-11",
+          "flow-0-61-0",
           "base"
         ],
         "ethos-zero": "ethos-zero"
