@@ -3440,11 +3440,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795742626,
-        "narHash": "sha256-DvoOwcTurMGag3QNyYqONd84DQo/V3g9DCg24KAb3lc=",
+        "lastModified": 1796170291,
+        "narHash": "sha256-qJ2cU3m2xSm6UztpfdyFaQ1AmowOw5/EUYdMueg8c2o=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "3588c360930f3c585f3f50865a689116a2506f3d",
+        "rev": "353559f0d564d3be464f0012f2b47c06886bd576",
         "type": "github"
       },
       "original": {
