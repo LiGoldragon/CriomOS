@@ -1076,11 +1076,10 @@
       "locked": {
         "lastModified": 1796264581,
         "narHash": "sha256-k40NZgXApYJYsGCdk1Cm9ZnlzUNqWFSQWhlSBdJyGZs=",
-        "ref": "refs/heads/lutu-rollback-896010",
+        "owner": "LiGoldragon",
+        "repo": "CriomOS-home",
         "rev": "8fa8349b14173a34dab9aa634d3443d7a1838c18",
-        "shallow": true,
-        "type": "git",
-        "url": "file:///home/li/Code/CriomOS-home"
+        "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
