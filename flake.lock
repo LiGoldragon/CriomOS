@@ -1223,11 +1223,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796331973,
-        "narHash": "sha256-inhvAZXEo9h9J6lmQMxJWAn9VSOMssu4oVINMmJBhmU=",
+        "lastModified": 1796334222,
+        "narHash": "sha256-uzCqc5UfxMrzf91VMPXW+tZDny7Nb77a9Z1eRddQfDw=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "4a374518f2a1e3a01e1b22b0a7b1a313ecd7a770",
+        "rev": "796251e3b87e10e4f35f2a7837d1dd69fcb0aa77",
         "type": "github"
       },
       "original": {
@@ -1306,17 +1306,17 @@
     "curriculum-0670-mind": {
       "flake": false,
       "locked": {
-        "lastModified": 1796250978,
-        "narHash": "sha256-HjKLb/Ky6W1KEk0AvaAp+aqEGuvq+UGkZrCBli0EzaM=",
+        "lastModified": 1796334021,
+        "narHash": "sha256-i+G7+zSF19cBk5rw3QSDSFz1NprFOWlhQHC4b4hvTEI=",
         "owner": "LiGoldragon",
         "repo": "mind-belief",
-        "rev": "43d4688286a1830267249ebfe5ec6baa231d248c",
+        "rev": "d40cbf4c1d0780392a16c2a710810c6a7a94b23a",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "mind-belief",
-        "rev": "43d4688286a1830267249ebfe5ec6baa231d248c",
+        "rev": "d40cbf4c1d0780392a16c2a710810c6a7a94b23a",
         "type": "github"
       }
     },
