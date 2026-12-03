@@ -1074,12 +1074,13 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796171099,
-        "narHash": "sha256-Pi120oVf3KCMvxIeoFoWOVq1b1QDj45AXIpaUQbTRGo=",
-        "owner": "LiGoldragon",
-        "repo": "CriomOS-home",
-        "rev": "4268b9a56134702cf067d4e58c552997512b1f62",
-        "type": "github"
+        "lastModified": 1796264581,
+        "narHash": "sha256-k40NZgXApYJYsGCdk1Cm9ZnlzUNqWFSQWhlSBdJyGZs=",
+        "ref": "refs/heads/lutu-rollback-896010",
+        "rev": "8fa8349b14173a34dab9aa634d3443d7a1838c18",
+        "shallow": true,
+        "type": "git",
+        "url": "file:///home/li/Code/CriomOS-home"
       },
       "original": {
         "owner": "LiGoldragon",
