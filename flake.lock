@@ -1223,11 +1223,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796327625,
-        "narHash": "sha256-1AoStaBu0ZkRhhmkOfDeX76BD5gRhsgzKymZ59QlIAM=",
+        "lastModified": 1796331973,
+        "narHash": "sha256-inhvAZXEo9h9J6lmQMxJWAn9VSOMssu4oVINMmJBhmU=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "35ff8675ac7be4f628360f983b1bfcd90d677ea8",
+        "rev": "4a374518f2a1e3a01e1b22b0a7b1a313ecd7a770",
         "type": "github"
       },
       "original": {
@@ -1323,17 +1323,17 @@
     "curriculum-0670-psyche": {
       "flake": false,
       "locked": {
-        "lastModified": 1796317596,
-        "narHash": "sha256-g5oqqo7i15sVJLZaGosIeGD418XN342RMt+fkuiSQvI=",
+        "lastModified": 1796330882,
+        "narHash": "sha256-MSdVrdfkFYsNH94UEVzlXAIat/ynvUYc/eCNuB8airM=",
         "owner": "LiGoldragon",
         "repo": "psyche-belief",
-        "rev": "4fa85b8298e1bd6422c561b3d471e6a8e74e2e1c",
+        "rev": "ca96745b20ba222ea3166d8ab16e42f09bd03f77",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "psyche-belief",
-        "rev": "4fa85b8298e1bd6422c561b3d471e6a8e74e2e1c",
+        "rev": "ca96745b20ba222ea3166d8ab16e42f09bd03f77",
         "type": "github"
       }
     },
