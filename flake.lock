@@ -1223,11 +1223,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796400123,
-        "narHash": "sha256-FA7vwtgj2rSX4aWhpgwkoVYv+1WmqzYylS8+Mp+TBzA=",
+        "lastModified": 1796403209,
+        "narHash": "sha256-N5kTxXOJ9DGhNirYs60B3F+YQYKcavsaF95Lb2WtyKA=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "d6df33f62575cad25371be32f6754d4f38fe276f",
+        "rev": "8e868a45abaaf1f62d6fe5dd86061696b54b76ff",
         "type": "github"
       },
       "original": {
