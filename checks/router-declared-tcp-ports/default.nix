@@ -42,7 +42,9 @@ let
       }
     ];
   };
-  rules = router.config.networking.nftables.ruleset;
+  rules = lib.concatMapStrings (table: table.content) (
+    lib.attrValues router.config.networking.nftables.tables
+  );
   rulesFile = pkgs.writeText "router-declared-tcp-ports-ruleset" rules;
 in
 assert lib.assertMsg
@@ -57,6 +59,13 @@ assert lib.assertMsg (lib.hasInfix
   ''iifname "tailscale0" ct state { established, related } accept comment "Allow return traffic for host-initiated tailnet connections"''
   rules
 ) "router nftables must admit return traffic for connections the host opens to tailnet peers";
+assert lib.assertMsg (!router.config.networking.nftables.flushRuleset)
+  "router nftables must reload its own tables, never flush the whole ruleset";
+assert lib.assertMsg (lib.all (
+  table:
+  !(lib.elem table.family [ "ip" "ip6" ] && lib.elem table.name [ "filter" "nat" "mangle" "raw" "security" ])
+) (lib.attrValues router.config.networking.nftables.tables))
+  "router nftables tables must not share a name with the iptables-nft tables tailscaled owns";
 pkgs.runCommand "router-declared-tcp-ports-check" { } ''
   declared_line=$(${pkgs.gnugrep}/bin/grep -nF 'tcp dport 80 accept comment "Allow declared TCP service port 80"' ${rulesFile} | ${pkgs.coreutils}/bin/cut -d: -f1)
   drop_line=$(${pkgs.gnugrep}/bin/grep -nF 'iifname "eno1" counter drop' ${rulesFile} | ${pkgs.coreutils}/bin/cut -d: -f1)

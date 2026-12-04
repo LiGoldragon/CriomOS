@@ -31,11 +31,14 @@ let
     };
     modules = [
       inputs.sops-nix.nixosModules.sops
+      ../../modules/nixos/network/usb-ethernet-role-rule.nix
       ../../modules/nixos/router/default.nix
       { nixpkgs.config.allowUnfree = true; }
     ];
   };
-  rules = router.config.networking.nftables.ruleset;
+  rules = lib.concatMapStrings (table: table.content) (
+    lib.attrValues router.config.networking.nftables.tables
+  );
   scopedNdp = ''iifname "eno1" ip6 saddr fe80::/64 ip6 daddr { fe80::/64, ff02::/16 } icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert } accept'';
 in
 assert lib.assertMsg (lib.hasInfix scopedNdp rules)

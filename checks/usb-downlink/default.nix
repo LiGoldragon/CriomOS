@@ -84,6 +84,7 @@ let
       };
       modules = [
         inputs.sops-nix.nixosModules.sops
+        ../../modules/nixos/network/usb-ethernet-role-rule.nix
         ../../modules/nixos/router/default.nix
         ../../modules/nixos/network/usb-downlink.nix
         { nixpkgs.config.allowUnfree = true; }
@@ -239,7 +240,7 @@ assert lib.assertMsg (
   && !(routerNode.systemd.network.netdevs ? "20-br-downlink")
   && !(routerNode.systemd.network.networks ? "05-usb-downlink")
   && routerNode.services.kea.dhcp4.settings.interfaces-config.interfaces == [ "br-lan" ]
-  && lib.hasInfix ''oifname "eno1" masquerade'' routerNode.networking.nftables.ruleset
+  && lib.hasInfix ''oifname "eno1" masquerade'' (lib.concatMapStrings (table: table.content) (lib.attrValues routerNode.networking.nftables.tables))
 ) "on a Router node the router module stays the single bridge, DHCP and NAT owner";
 assert lib.assertMsg (
   routerUsb.matchConfig == {
