@@ -1,3 +1,10 @@
+# OpenCode for testing, on a node with the openCodeTesting capability.
+#
+# The owner's OpenCode server (API and web UI) listens on loopback alone,
+# behind its password. Tailscale Serve carries it to the tailnet as plain
+# HTTP on the same port: the tailnet is the only route in, WireGuard its
+# encryption, and Funnel is never enabled. The Serve entry is set when its
+# unit starts and removed when it stops, so the declaration is the whole of it.
 {
   config,
   lib,
@@ -15,17 +22,35 @@ let
   owner = (nodeServices.payload horizon.node.capabilities "openCodeTesting").owner;
   secretName = "opencodeServerPassword";
   secretAvailable = inputs.secrets.sopsFiles ? ${secretName};
-  yggdrasilAddress =
-    if horizon.node.keys.yggdrasil == null then
-      null
-    else
-      lib.head (lib.splitString "/" horizon.node.keys.yggdrasil.address);
+  listenAddress = "127.0.0.1";
+  port = 4096;
+  localUrl = "http://${listenAddress}:${toString port}";
   serverConfig = builtins.toJSON { share = "disabled"; };
   serve = pkgs.writeShellScript "opencode-serve" ''
     set -euo pipefail
     IFS= read -r OPENCODE_SERVER_PASSWORD < "$CREDENTIALS_DIRECTORY/opencode-server-password"
     export OPENCODE_SERVER_PASSWORD
-    exec ${pkgs.opencode}/bin/opencode serve --hostname ${yggdrasilAddress} --port 4096
+    exec ${pkgs.opencode}/bin/opencode serve --hostname ${listenAddress} --port ${toString port}
+  '';
+
+  tailscale = lib.getExe' config.services.tailscale.package "tailscale";
+  jq = lib.getExe pkgs.jq;
+  tailnetServe = pkgs.writeShellScript "opencode-tailnet-serve" ''
+    set -euo pipefail
+    # Serve needs a running backend; the unit restarts until it has one.
+    state=$(${tailscale} status --json --peers=false | ${jq} -r '.BackendState')
+    if [ "$state" != Running ]; then
+      echo "opencode-tailnet-serve: backend state $state; not yet serving"
+      exit 1
+    fi
+    ${tailscale} serve --bg --yes --http=${toString port} ${localUrl}
+    # Funnel would carry the server past the tailnet; refuse any.
+    funnel=$(${tailscale} serve status --json | ${jq} -r '.AllowFunnel // {} | length')
+    if [ "$funnel" != 0 ]; then
+      echo "opencode-tailnet-serve: Funnel is enabled; refusing to serve"
+      ${tailscale} serve --http=${toString port} off
+      exit 1
+    fi
   '';
 in
 {
@@ -42,8 +67,8 @@ in
           message = "OpenCode testing requires inputs.secrets.sopsFiles.${secretName}";
         }
         {
-          assertion = yggdrasilAddress != null;
-          message = "OpenCode testing requires the node's Yggdrasil address";
+          assertion = config.services.tailscale.enable;
+          message = "OpenCode testing is served by Tailscale Serve, so the node must be a tailnet client";
         }
       ];
       criomos.testing.opencode.enable = true;
@@ -63,6 +88,24 @@ in
           ExecStart = serve;
           Restart = "on-failure";
           RestartSec = "5s";
+        };
+      };
+      systemd.services.opencode-tailnet-serve = {
+        description = "Serve the OpenCode server to the tailnet";
+        wantedBy = [ "multi-user.target" ];
+        wants = [ "tailscaled.service" ];
+        after = [
+          "tailscaled.service"
+          "tailnet-enroll.service"
+        ];
+        startLimitIntervalSec = 0;
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = tailnetServe;
+          ExecStop = "${tailscale} serve --http=${toString port} off";
+          Restart = "on-failure";
+          RestartSec = "30s";
         };
       };
     })
