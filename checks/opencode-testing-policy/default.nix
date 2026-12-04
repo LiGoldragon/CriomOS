@@ -5,10 +5,9 @@ let
 
   # The module reads the Horizon projection and the secrets input as module
   # arguments, so the fixture supplies them as specialArgs; a node without
-  # the capability and without a Yggdrasil key is the default.
+  # the capability is the default.
   defaultNode = {
     capabilities = [ ];
-    keys.yggdrasil = null;
   };
 
   configurationFor =
@@ -47,13 +46,17 @@ let
   packagesFor = settings: (configurationFor settings).config.environment.systemPackages;
   hasOpenCode = settings: lib.elem pkgs.opencode (packagesFor settings);
   serviceFor = settings: (configurationFor settings).config.systemd.user.services.opencode;
+  tailnetServeFor =
+    settings: (configurationFor settings).config.systemd.services.opencode-tailnet-serve;
   enabledSettings = {
     node = {
       capabilities = [ { kind = "openCodeTesting"; owner = "example-user"; } ];
-      keys.yggdrasil.address = "201:6de1:5500:7cac:2db9:759e:42d2:fb1d";
     };
     sopsFiles.opencodeServerPassword = "/dev/null";
+    settings.services.tailscale.enable = true;
   };
+  serveText = (serviceFor enabledSettings).serviceConfig.ExecStart.text;
+  tailnetServeText = (tailnetServeFor enabledSettings).serviceConfig.ExecStart.text;
 in
 assert lib.assertMsg (!(hasOpenCode { })) "OpenCode testing must be disabled by default";
 assert lib.assertMsg (hasOpenCode {
@@ -69,8 +72,18 @@ assert lib.assertMsg (
   ]
 ) "OpenCode server must receive its password through LoadCredential";
 assert lib.assertMsg (
-  (serviceFor enabledSettings).serviceConfig.ExecStart.text != ""
-) "OpenCode server must have an execution contract";
+  lib.hasInfix "serve --hostname 127.0.0.1 --port 4096" serveText
+) "OpenCode server must listen on loopback alone";
+assert lib.assertMsg (
+  lib.hasInfix "serve --bg --yes --http=4096 http://127.0.0.1:4096" tailnetServeText
+) "Tailscale Serve must carry the loopback server to the tailnet as HTTP";
+assert lib.assertMsg (
+  !(lib.hasInfix "tailscale funnel" tailnetServeText) && lib.hasInfix ".AllowFunnel" tailnetServeText
+) "Tailscale Serve must never enable Funnel, and must refuse to serve beside one";
+assert lib.assertMsg (
+  (tailnetServeFor enabledSettings).serviceConfig.ExecStop
+  == "${lib.getExe' pkgs.tailscale "tailscale"} serve --http=4096 off"
+) "Stopping the Serve unit must remove its Serve entry";
 pkgs.runCommand "opencode-testing-policy" { } ''
   touch "$out"
 ''
