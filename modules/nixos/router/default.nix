@@ -154,8 +154,15 @@ in
 
       nftables = {
         enable = useNftables;
-        ruleset = ''
-          table inet filter {
+        # The router owns its own tables and no others. A reload deletes and
+        # re-creates exactly these two, so tables another owner keeps, such as
+        # tailscaled's iptables-nft ones (ip filter, ip nat, ip mangle), stay
+        # in place. The names differ from those, so neither owner's reload
+        # deletes the other's table.
+        flushRuleset = false;
+        tables.router-filter = {
+          family = "inet";
+          content = ''
             chain input {
               type filter hook input priority 0; policy drop;
 
@@ -220,16 +227,18 @@ in
               # the host. Scoped to vmt*<->vmt* — inert on a host with no guests.
               iifname "vmt*" oifname "vmt*" accept comment "Allow test-VM guest<->guest forwarding"
             }
-          }
-
-          table ip nat {
+          '';
+        };
+        tables.router-nat = {
+          family = "ip";
+          content = ''
             chain postrouting {
               type nat hook postrouting priority 100; policy accept;
               oifname "${routerInterfaces.wan}" masquerade
               oifgroup ${uplinkGroup} masquerade
             }
-          }
-        '';
+          '';
+        };
       };
     };
 
@@ -307,6 +316,14 @@ in
     };
 
     systemd.services = {
+      # tailscaled writes its iptables-nft tables only when it starts. When
+      # the router changes whether its nftables reload flushes the whole
+      # ruleset, that reload has just removed them, so tailscaled restarts
+      # with it and writes them again.
+      tailscaled.restartTriggers = mkIf config.services.tailscale.enable [
+        "nftables-flush-ruleset=${lib.boolToString config.networking.nftables.flushRuleset}"
+      ];
+
       # Router access is the recovery path during upgrades. Do not
       # automatically bounce the live network services just because their
       # unit text changed; a reboot or an explicit operator restart applies
