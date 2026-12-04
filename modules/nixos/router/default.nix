@@ -189,6 +189,12 @@ in
               # TCP times out). Scoped to vmt* + established/related — inert
               # without guests, and never admits unsolicited guest-to-host flows.
               iifname "vmt*" ct state { established, related } accept comment "Allow return traffic for host-initiated guest connections"
+              # Return traffic for connections the HOST opens to a tailnet peer:
+              # the replies arrive on the Tailscale interface, which is neither
+              # the WAN nor a local interface, so without this the default-drop
+              # policy drops the SYN-ACK and every host-to-peer TCP times out.
+              # Established/related alone: no unsolicited tailnet flow is admitted.
+              iifname "${config.services.tailscale.interfaceName}" ct state { established, related } accept comment "Allow return traffic for host-initiated tailnet connections"
 
               iifname { ${localInputInterfaceSet} } accept comment "Allow local network to access the router"
               iifname "${routerInterfaces.wan}" ct state { established, related } accept comment "Allow established traffic"

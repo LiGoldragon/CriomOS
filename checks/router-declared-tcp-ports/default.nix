@@ -31,6 +31,7 @@ let
     };
     modules = [
       inputs.sops-nix.nixosModules.sops
+      ../../modules/nixos/network/usb-ethernet-role-rule.nix
       ../../modules/nixos/router/default.nix
       {
         nixpkgs.config.allowUnfree = true;
@@ -52,9 +53,15 @@ assert lib.assertMsg
   "router nftables must compose every declared TCP service port";
 assert lib.assertMsg (lib.hasInfix ''iifname "eno1" counter drop'' rules)
   "declared service ports must be admitted before the router WAN default drop";
+assert lib.assertMsg (lib.hasInfix
+  ''iifname "tailscale0" ct state { established, related } accept comment "Allow return traffic for host-initiated tailnet connections"''
+  rules
+) "router nftables must admit return traffic for connections the host opens to tailnet peers";
 pkgs.runCommand "router-declared-tcp-ports-check" { } ''
   declared_line=$(${pkgs.gnugrep}/bin/grep -nF 'tcp dport 80 accept comment "Allow declared TCP service port 80"' ${rulesFile} | ${pkgs.coreutils}/bin/cut -d: -f1)
   drop_line=$(${pkgs.gnugrep}/bin/grep -nF 'iifname "eno1" counter drop' ${rulesFile} | ${pkgs.coreutils}/bin/cut -d: -f1)
   test "$declared_line" -lt "$drop_line"
+  tailnet_line=$(${pkgs.gnugrep}/bin/grep -nF 'iifname "tailscale0" ct state { established, related } accept' ${rulesFile} | ${pkgs.coreutils}/bin/cut -d: -f1)
+  test "$tailnet_line" -lt "$drop_line"
   touch "$out"
 ''
