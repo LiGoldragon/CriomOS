@@ -7,7 +7,11 @@
     blueprint.url = "github:numtide/blueprint";
     blueprint.inputs.nixpkgs.follows = "nixpkgs";
 
-    home-manager.url = "github:nix-community/home-manager";
+    # Held at the last revision before Home Manager removed its wayprompt
+    # module (a76d555f): the Stylix pinned by CriomOS-home 5fcb9f27 still
+    # defines `programs.wayprompt`, which the removal turns into a failed
+    # assertion. Return to the branch tip once CriomOS-home drops that target.
+    home-manager.url = "github:nix-community/home-manager/ebc5e826e182b399f9887a3253c2af8cbb5510b6";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     sops-nix.url = "github:Mic92/sops-nix";
