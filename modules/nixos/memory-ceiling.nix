@@ -73,6 +73,16 @@ let
 in
 {
   options.criomos.memoryCeiling = {
+    enable = mkOption {
+      type = types.bool;
+      default = !(horizon.node.isRemoteNixBuilder or false);
+      defaultText = lib.literalExpression "!horizon.node.isRemoteNixBuilder";
+      description = ''
+        Whether this node carries the memory ceiling. The build machine does
+        not, until it is ruled how its builds are counted (direction, ewkq):
+        under SystemShare every Nix build would share 15% of its memory.
+      '';
+    };
     userShare = percentOption (if projected != null then projected.userShare else 62) ''
       UserShare: the percent of the machine's memory, and likewise of its
       swap, that `user.slice` may hold. The node's own value comes from its
@@ -87,7 +97,7 @@ in
     '';
   };
 
-  config = {
+  config = lib.mkIf cfg.enable {
     assertions = [
       {
         assertion = cfg.userShare + cfg.systemShare < 100;
