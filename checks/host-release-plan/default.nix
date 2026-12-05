@@ -1,5 +1,8 @@
-{ hostReleasePlan, pkgs }:
+{ inputs, pkgs, ... }:
 
+let
+  hostReleasePlan = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.host-release-plan;
+in
 pkgs.runCommand "host-release-plan-check" {
   nativeBuildInputs = [ hostReleasePlan pkgs.jq ];
 } ''

@@ -1,9 +1,8 @@
-{
-  pkgs,
-  target,
-  homeConfigurations,
-}:
+{ inputs, pkgs, ... }:
 let
+  target = inputs.self.nixosConfigurations.target;
+  inherit (inputs.self) homeConfigurations;
+
   # The public deployment output must be the activation package embedded in
   # this Consumer's materialized NixOS target.  Standalone CriomOS-home
   # configurations cannot carry Consumer-owned per-user policy, such as an

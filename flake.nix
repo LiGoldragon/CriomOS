@@ -190,76 +190,22 @@
 
       criomos-lib = inputs.criomos-lib.lib;
       constants = criomos-lib.constants;
-      blueprintChecks = lib.mapAttrs (_: checks: lib.filterAttrs (_: lib.isDerivation) checks) (
-        blueprintOutputs.checks or { }
-      );
-      # Project checks share one flake context; keep that wiring in one place.
+      # The check set has one source: every directory under ./checks is one
+      # check, named by its directory and called with the flake inputs. Every
+      # package and the dev shell are built beside them. Blueprint's own check
+      # set is not used: it imports ./checks with its own arguments and forces
+      # every entry to list them.
       callCheck = path: pkgs.callPackage path { inherit inputs; };
-      routerUsbParentPowerCheck = callCheck ./checks/router-usb-parent-power;
-      preferredWiredInternetCheck = callCheck ./checks/preferred-wired-internet;
-      projectChecks = blueprintChecks // {
-        ${system} = (blueprintChecks.${system} or { }) // {
-          unison-replica = callCheck ./checks/unison-replica;
-          router-usb-parent-power = routerUsbParentPowerCheck;
-          home-manager-unit-lifetime = callCheck ./checks/home-manager-unit-lifetime;
-          tailnet-declaration = callCheck ./checks/tailnet-declaration;
-          tailnet-enrollment = callCheck ./checks/tailnet-enrollment;
-          image-exchange-keys-scoped-to-co-hosts = callCheck ./checks/image-exchange-keys-scoped-to-co-hosts;
-          bluetooth-resume-power-policy = callCheck ./checks/bluetooth-resume-power-policy;
-          memory-ceiling = callCheck ./checks/memory-ceiling;
-          desktop-audio-policy = callCheck ./checks/desktop-audio-policy;
-          clavifaber-publication-request = callCheck ./checks/clavifaber-publication-request;
-          devshell-repository-layout = callCheck ./checks/devshell-repository-layout;
-          laptop-keyboard-keyd = callCheck ./checks/laptop-keyboard-keyd;
-          legacy-chroma-runtime = callCheck ./checks/legacy-chroma-runtime;
-          metal-firmware-policy = callCheck ./checks/metal-firmware-policy;
-          metal-model-classification = callCheck ./checks/metal-model-classification;
-          fixed-location-policy = callCheck ./checks/fixed-location-policy;
-          ms2130-uvc-aspect-quirk = callCheck ./checks/ms2130-uvc-aspect-quirk;
-          nspawn-role-policy = callCheck ./checks/nspawn-role-policy;
-          nix-role-policy = callCheck ./checks/nix-role-policy;
-          rust-iteration-role-policy = callCheck ./checks/rust-iteration-role-policy;
-          flake-registry-shape = callCheck ./checks/flake-registry-shape;
-          repository-receive-role-policy = callCheck ./checks/repository-receive-role-policy;
-          git-publication-delivery = callCheck ./checks/git-publication-delivery;
-          mirror-role-policy = callCheck ./checks/mirror-role-policy;
-          lojix-nexus-service = callCheck ./checks/lojix-nexus-service;
-          lojix-nexus-start = callCheck ./checks/lojix-nexus-start;
-          lojix-ownership = callCheck ./checks/lojix-ownership;
-          host-release-plan = pkgs.callPackage ./checks/host-release-plan {
-            hostReleasePlan = blueprintOutputs.packages.${system}.host-release-plan;
-          };
-          lojix-fresh-nexus-startup = inputs.lojix.checks.${system}.fresh-daemon-startup;
-          criome-daemon-config-roundtrip = callCheck ./checks/criome-daemon-config-roundtrip;
-          spirit-role-policy = callCheck ./checks/spirit-role-policy;
-          opencode-testing-policy = callCheck ./checks/opencode-testing-policy;
-          persona-router-role-policy = callCheck ./checks/persona-router-role-policy;
-          resolver-role-policy = callCheck ./checks/resolver-role-policy;
-          vm-testing-prometheus-policy = callCheck ./checks/vm-testing-prometheus-policy;
-          router-wifi-horizon-policy = callCheck ./checks/router-wifi-horizon-policy;
-          router-wifi-radio = callCheck ./checks/router-wifi-radio;
-          router-non-router-lazy = callCheck ./checks/router-non-router-lazy;
-          router-wifi-secret = callCheck ./checks/router-wifi-secret;
-          router-wan-recovery = callCheck ./checks/router-wan-recovery;
-          router-yggdrasil-ndp = callCheck ./checks/router-yggdrasil-ndp;
-          watchdog-witness = callCheck ./checks/watchdog-witness;
-          router-declared-tcp-ports = callCheck ./checks/router-declared-tcp-ports;
-          usb-downlink = callCheck ./checks/usb-downlink;
-          usb-ethernet-roles = callCheck ./checks/usb-ethernet-roles;
-          usb-downlink-chain = callCheck ./checks/usb-downlink-chain;
-          usb-downlink-observer = callCheck ./checks/usb-downlink-observer;
-          wireguard-untrusted-proxy = callCheck ./checks/wireguard-untrusted-proxy;
-          wispr-keyboard-uaccess = callCheck ./checks/wispr-keyboard-uaccess;
-          home-activation-equivalence = import ./home-activation-equivalence.nix {
-            inherit
-              pkgs
-              inputs
-              target
-              homeConfigurations
-              ;
-          };
-        };
-      };
+      projectChecks =
+        lib.mapAttrs (name: _: callCheck (./checks + "/${name}")) (
+          lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./checks)
+        )
+        // lib.mapAttrs' (name: package: lib.nameValuePair "pkgs-${name}" package) (
+          inputs.self.packages.${system} or { }
+        )
+        // lib.mapAttrs' (name: shell: lib.nameValuePair "devshell-${name}" shell) (
+          inputs.self.devShells.${system} or { }
+        );
 
       target = lib.nixosSystem {
         # `system` is derived from `pkgs.stdenv.hostPlatform.system`
@@ -311,11 +257,11 @@
     in
     blueprintOutputs
     // {
-      checks = projectChecks;
-      inherit preferredWiredInternetCheck;
+      checks.${system} = projectChecks;
+      preferredWiredInternetCheck = projectChecks.preferred-wired-internet;
 
-      # This hardware-scoped gate can run without forcing unrelated Blueprint checks.
-      inherit routerUsbParentPowerCheck;
+      # This hardware-scoped gate can run without forcing unrelated checks.
+      routerUsbParentPowerCheck = projectChecks.router-usb-parent-power;
 
       # Exact maintained bootstrap re-export.  This is a flake-owned app, not
       # a service wrapper: every authority-bearing bootstrap value stays in
