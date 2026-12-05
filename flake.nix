@@ -206,6 +206,7 @@
           tailnet-enrollment = callCheck ./checks/tailnet-enrollment;
           image-exchange-keys-scoped-to-co-hosts = callCheck ./checks/image-exchange-keys-scoped-to-co-hosts;
           bluetooth-resume-power-policy = callCheck ./checks/bluetooth-resume-power-policy;
+          memory-ceiling = callCheck ./checks/memory-ceiling;
           desktop-audio-policy = callCheck ./checks/desktop-audio-policy;
           clavifaber-publication-request = callCheck ./checks/clavifaber-publication-request;
           devshell-repository-layout = callCheck ./checks/devshell-repository-layout;
