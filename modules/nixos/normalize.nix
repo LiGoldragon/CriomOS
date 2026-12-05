@@ -145,6 +145,8 @@ in
         openssh
         ntfs3g
         fuse
+        # A safe delete threads may use: trash-put (fem0, afpn).
+        trash-cli
       ]
       ++ (
         if behavesAs.iso then
