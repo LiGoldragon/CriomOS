@@ -89,6 +89,11 @@ pkgs.testers.runNixOSTest {
             swap_max = int(show("systemctl ", slice_, "MemorySwapMax"))
             assert abs(swap_max - swap_bytes * share // 100) <= 4096, (slice_, swap_max, swap_bytes)
 
+    with subtest("a slice's OOM never panics the machine"):
+        # The test instrumentation defaults vm.panic_on_oom to 2; the module's
+        # own value must hold.
+        assert machine.succeed("cat /proc/sys/vm/panic_on_oom").strip() == "0"
+
     with subtest("both managers default to continuing after an OOM kill"):
         assert show("systemctl ", "", "DefaultOOMPolicy") == "continue"
         assert show(user, "", "DefaultOOMPolicy") == "continue"

@@ -106,6 +106,10 @@ in
       system = cfg.systemShare;
     };
 
+    # A ceiling reached is a kill inside its slice, never a panic of the
+    # machine: panic_on_oom 2 would panic even on a slice's own OOM.
+    boot.kernel.sysctl."vm.panic_on_oom" = 0;
+
     # A unit that loses a process to the OOM killer goes on, unless that
     # process is its main one.
     systemd.settings.Manager.DefaultOOMPolicy = "continue";
