@@ -502,6 +502,28 @@
         "type": "github"
       }
     },
+    "buzz-desktop-rust": {
+      "inputs": {
+        "nixpkgs": [
+          "criomos-home",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795860178,
+        "narHash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "type": "github"
+      }
+    },
     "chroma": {
       "inputs": {
         "flake-utils": "flake-utils_3",
@@ -1075,6 +1097,7 @@
         "annas-mcp": "annas-mcp",
         "base": "base",
         "blueprint": "blueprint_3",
+        "buzz-desktop-rust": "buzz-desktop-rust",
         "chroma": "chroma",
         "chroma-emacs": "chroma-emacs",
         "claude-answers": "claude-answers",
@@ -1175,11 +1198,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796791618,
-        "narHash": "sha256-EskraMHRNyD9/pWbPREeJS4qglhbdPI7vYOIXBb2usE=",
+        "lastModified": 1796791892,
+        "narHash": "sha256-/KOQDSxZq2FP8TxiASINYGbuRYGuLIWCVSbFqNbRBQE=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "d544c86af8b4fa6f065657140b6d0dd98b92a9be",
+        "rev": "7da5ea00f0c1959e88e9c55f7f787be0e72c8e21",
         "type": "github"
       },
       "original": {
