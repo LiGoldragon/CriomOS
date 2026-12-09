@@ -16,6 +16,7 @@ in
   imports = [
     ./disks/preinstalled.nix
     ./normalize.nix
+    ./boot-scratch.nix
     ./secrets.nix
     ./repository-receive.nix
     ./git-server.nix

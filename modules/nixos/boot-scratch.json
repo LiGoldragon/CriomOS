@@ -1,0 +1,15 @@
+{
+  "path": "/tmp",
+  "quarantine": "/.criomos-boot-scratch",
+  "liveMode": "1777",
+  "quarantineMode": "700",
+  "slotTemplate": "boot.XXXXXXXX",
+  "slotGlob": "boot.*",
+  "replacement": "fresh",
+  "retired": "retired",
+  "program": "criomos-boot-scratch",
+  "cleanupUnit": "criomos-retired-boot-scratch",
+  "cleanupDescription": "Remove retired boot scratch after the system is up",
+  "cleanupNice": 19,
+  "cleanupIOClass": "idle"
+}

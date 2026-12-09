@@ -12,6 +12,7 @@ let
   usersByName = inputs.criomos-home.horizonUsersByName horizon.users;
 
   mkUserConfig = name: user: { lib, osConfig, ... }: {
+    imports = [ ./home-profile-current.nix ];
     _module.args = {
       inherit user;
     };
