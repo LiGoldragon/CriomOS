@@ -25,28 +25,52 @@ let
       policy.replacement
       policy.retired
     ];
+  beforeBootBoundary = pkgs.writeShellScript "${policy.rotationUnit}-check" ''
+    state=$(${pkgs.systemd}/bin/systemctl show --property=ActiveState --value ${lib.escapeShellArg policy.bootBoundary}) || exit 1
+    case "$state" in
+      ${lib.concatStringsSep "|" (map lib.escapeShellArg policy.bootStates)}) exit 0 ;;
+      *) exit 1 ;;
+    esac
+  '';
 in
 {
   config = lib.mkMerge [
     { boot.tmp.cleanOnBoot = !rotate; }
     (lib.mkIf rotate {
-    boot.postBootCommands = run "rotate";
-    systemd.paths.${policy.cleanupUnit} = {
-      description = policy.cleanupDescription;
-      wantedBy = [ "paths.target" ];
-      pathConfig.DirectoryNotEmpty = policy.quarantine;
-    };
-    systemd.services.${policy.cleanupUnit} = {
-      description = policy.cleanupDescription;
-      # A path job triggers this independently; multi-user does not wait.
-      after = [ "multi-user.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = run "reap";
-        Nice = policy.cleanupNice;
-        IOSchedulingClass = policy.cleanupIOClass;
+      # Both scripted init and nixos-init start systemd. The live
+      # activation does not rotate an in-use /tmp after basic.target.
+      systemd.services.${policy.rotationUnit} = {
+        description = policy.rotationDescription;
+        wantedBy = [ policy.tmpfilesSetup ];
+        before = [ policy.tmpfilesSetup ];
+        after = policy.rotationAfter;
+        unitConfig = {
+          DefaultDependencies = false;
+          RefuseManualStart = true;
+        };
+        restartIfChanged = false;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecCondition = beforeBootBoundary;
+          ExecStart = run "rotate";
+        };
       };
-    };
+      systemd.paths.${policy.cleanupUnit} = {
+        description = policy.cleanupDescription;
+        wantedBy = [ "paths.target" ];
+        pathConfig.DirectoryNotEmpty = policy.quarantine;
+      };
+      systemd.services.${policy.cleanupUnit} = {
+        description = policy.cleanupDescription;
+        # A path job triggers this independently; multi-user does not wait.
+        after = [ policy.cleanupAfter ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = run "reap";
+          Nice = policy.cleanupNice;
+          IOSchedulingClass = policy.cleanupIOClass;
+        };
+      };
     })
   ];
 }

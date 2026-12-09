@@ -8,6 +8,10 @@ safe_quarantine() {
 
 case "$operation" in
   rotate)
+    if [[ ! -e "$active" && ! -L "$active" ]]; then
+      mkdir -m "$live_mode" -- "$active"
+      exit 0
+    fi
     [[ -d "$active" && ! -L "$active" ]]
     if mountpoint -q -- "$active"; then exit 1; fi
     if [[ ! -e "$quarantine" && ! -L "$quarantine" ]]; then

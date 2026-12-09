@@ -8,8 +8,15 @@
   "replacement": "fresh",
   "retired": "retired",
   "program": "criomos-boot-scratch",
+  "rotationUnit": "criomos-rotate-boot-scratch",
+  "rotationDescription": "Provide fresh disk-backed boot scratch before tmpfiles",
+  "rotationAfter": ["local-fs.target", "systemd-remount-fs.service"],
+  "tmpfilesSetup": "systemd-tmpfiles-setup.service",
+  "bootBoundary": "basic.target",
+  "bootStates": ["inactive", "activating"],
   "cleanupUnit": "criomos-retired-boot-scratch",
   "cleanupDescription": "Remove retired boot scratch after the system is up",
+  "cleanupAfter": "multi-user.target",
   "cleanupNice": 19,
   "cleanupIOClass": "idle"
 }

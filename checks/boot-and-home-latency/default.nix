@@ -10,6 +10,7 @@ let
     ];
   }).config;
   policy = builtins.fromJSON (builtins.readFile ../../modules/nixos/boot-scratch.json);
+  rotation = cfg.systemd.services.${policy.rotationUnit};
   args = lib.escapeShellArgs [
     policy.liveMode
     policy.quarantineMode
@@ -20,6 +21,12 @@ let
   ];
 in
 assert !cfg.boot.tmp.cleanOnBoot;
+assert rotation.wantedBy == [ "systemd-tmpfiles-setup.service" ];
+assert rotation.before == [ "systemd-tmpfiles-setup.service" ];
+assert builtins.elem "local-fs.target" rotation.after;
+assert rotation.unitConfig.RefuseManualStart && !rotation.unitConfig.DefaultDependencies;
+assert !rotation.restartIfChanged;
+assert rotation.serviceConfig ? ExecCondition;
 assert cfg.systemd.paths.${policy.cleanupUnit}.pathConfig.DirectoryNotEmpty == policy.quarantine;
 assert builtins.elem "multi-user.target" cfg.systemd.services.${policy.cleanupUnit}.after;
 pkgs.runCommand "boot-and-home-latency" {
@@ -41,6 +48,9 @@ pkgs.runCommand "boot-and-home-latency" {
   ln -s "$scratch" "$PWD/alias"
   if bash -euo pipefail ${../../modules/nixos/boot-scratch.bash} rotate "$PWD/alias" "$quarantine" ${args}; then exit 1; fi
   test -L "$PWD/alias"
+  bash -euo pipefail ${../../modules/nixos/boot-scratch.bash} rotate "$PWD/no-old-scratch" "$quarantine" ${args}
+  test -d "$PWD/no-old-scratch"
+  test -z "$(ls -A "$PWD/no-old-scratch")"
 
   wanted=/nix/store/00000000000000000000000000000000-home-manager-path
   stale=/nix/store/11111111111111111111111111111111-home-manager-path
