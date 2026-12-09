@@ -65,8 +65,8 @@ let
   underlayPeersFile = pkgs.writeText "yggdrasil-underlay-peers.json" (builtins.toJSON underlayPeers);
 
   # Wi-Fi can pass unicast while filtering Yggdrasil's multicast beacons.
-  # Scope each authenticated unicast fallback to a local Ethernet or Wi-Fi link;
-  # keep the ordinary multicast listeners and configured peers intact.
+  # Yggdrasil's dialer takes the IPv6 zone from InterfacePeers' source
+  # interface, not from the peer URI. Preserve ordinary peers and multicast.
   mergeUnderlayPeers =
     if underlayPeers == [ ] then ''
       ${pkgs.jq}/bin/jq --slurp add ${preCriadJson} ${configFile} > ${combinedConfigJson}
@@ -75,16 +75,19 @@ let
       peers=$(
         ${pkgs.iproute2}/bin/ip -json link show |
           ${pkgs.jq}/bin/jq -c --slurpfile peers ${underlayPeersFile} --argjson port ${toString ports.linkLocalTCP} '
-            [
+            reduce (
               .[] | select(.link_type == "ether" and (.flags | index("MULTICAST")))
-              | .ifname | select(test("^[a-zA-Z0-9_.-]{1,15}$")) as $link
-              | $peers[0][]
-              | "tls://[\(.address)%25\($link)]:\($port)?key=\(.key)"
-            ] | unique
+              | .ifname | select(test("^[a-zA-Z0-9_.-]{1,15}$"))
+            ) as $link ({}; .[$link] = (
+              [$peers[0][] | "tls://[\(.address)]:\($port)?key=\(.key)"] | unique
+            ))
           '
       )
       ${pkgs.jq}/bin/jq --slurp --argjson peers "$peers" '
-        add | .Peers |= reduce $peers[] as $peer (. // []; if index($peer) then . else . + [$peer] end)
+        add | .InterfacePeers |= reduce ($peers | to_entries[]) as $link (
+          . // {};
+          .[$link.key] |= reduce $link.value[] as $peer (. // []; if index($peer) then . else . + [$peer] end)
+        )
       ' ${preCriadJson} ${configFile} > ${combinedConfigJson}
     '';
 
