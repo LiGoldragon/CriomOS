@@ -1198,11 +1198,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796793059,
-        "narHash": "sha256-x3eS356mgG8lxADnLqNpi7BP+5OU2K+7+qv2kQkHDYs=",
+        "lastModified": 1796793371,
+        "narHash": "sha256-36eL0JALlyD9qW9ak2nMh/fpN2tUK23rWxycbynPSS0=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "fc8b8c9c2643d1ea5a390188b61e9156bd07d8bd",
+        "rev": "78e0451d5a836d4a1c9f1fbde3d7bf76b448e4a0",
         "type": "github"
       },
       "original": {
@@ -1317,11 +1317,11 @@
         "base": "base_4"
       },
       "locked": {
-        "lastModified": 1796601559,
-        "narHash": "sha256-ch7lXQowtnVsRJnMOgfaUWkjR60W22pT0mI4TkU6q5o=",
+        "lastModified": 1796793107,
+        "narHash": "sha256-nAxQeck/82sOAkgVQq/P/RZYjLH3e9jDoOXiswAa5hs=",
         "owner": "LiGoldragon",
         "repo": "Curriculum",
-        "rev": "e5aa717301b566da14482c25fc58c032438504b4",
+        "rev": "de28528725f9d763a0e2879a8e2749e9251d6826",
         "type": "github"
       },
       "original": {
