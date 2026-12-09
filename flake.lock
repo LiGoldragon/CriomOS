@@ -1175,11 +1175,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796782444,
-        "narHash": "sha256-3aLMRu4MHLwkeWaca8GGR3qC+WUIwxxMoCsz/IAlZ6U=",
+        "lastModified": 1796782847,
+        "narHash": "sha256-PnZubbwUeL3Ysnjnq3HB0I6jPKpU8alAU/5XvwtCtYk=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "94b67c887acf70cbdac4f9fd559a3f7cbeb4938d",
+        "rev": "5950c458e33d7d762a6a321302ab3c6c2d942e1e",
         "type": "github"
       },
       "original": {
