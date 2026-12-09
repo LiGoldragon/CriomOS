@@ -1198,11 +1198,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796791892,
-        "narHash": "sha256-/KOQDSxZq2FP8TxiASINYGbuRYGuLIWCVSbFqNbRBQE=",
+        "lastModified": 1796793059,
+        "narHash": "sha256-x3eS356mgG8lxADnLqNpi7BP+5OU2K+7+qv2kQkHDYs=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "7da5ea00f0c1959e88e9c55f7f787be0e72c8e21",
+        "rev": "fc8b8c9c2643d1ea5a390188b61e9156bd07d8bd",
         "type": "github"
       },
       "original": {
