@@ -67,10 +67,12 @@ let
   # Wi-Fi can pass unicast while filtering Yggdrasil's multicast beacons.
   # Yggdrasil's dialer takes the IPv6 zone from InterfacePeers' source
   # interface, not from the peer URI. Preserve ordinary peers and multicast.
+  # With no underlay peer the merge is one line with no trailing newline, so a
+  # host without peers keeps its pre-start script, and its unit, unchanged.
   mergeUnderlayPeers =
-    if underlayPeers == [ ] then ''
-      ${pkgs.jq}/bin/jq --slurp add ${preCriadJson} ${configFile} > ${combinedConfigJson}
-    '' else ''
+    if underlayPeers == [ ] then
+      "${pkgs.jq}/bin/jq --slurp add ${preCriadJson} ${configFile} > ${combinedConfigJson}"
+    else ''
       set -o pipefail
       peers=$(
         ${pkgs.iproute2}/bin/ip -json link show |
