@@ -28,6 +28,7 @@ let
       modules = [
         inputs.nixpkgs.nixosModules.readOnlyPkgs
         ../../modules/nixos/metal/default.nix
+        ../../modules/nixos/model-audio-output.nix
         { system.stateVersion = "26.05"; }
       ];
     }).config;
@@ -118,6 +119,12 @@ assert lib.assertMsg (builtins.elem "cma=32M" lowPowerEdge.boot.kernelParams)
 assert lib.assertMsg (
   !(builtins.elem "cma=32M" generic.boot.kernelParams)
 ) "a non-rpi3B projection must not carry Raspberry Pi kernel parameters";
+
+assert lib.assertMsg center.criomos.modelAudioOutput
+  "the GMKtec EVO-X2 carries sound on its HDMI output until its MediaCenter capability does";
+assert lib.assertMsg (
+  !generic.criomos.modelAudioOutput && !thinkpad.criomos.modelAudioOutput
+) "no other model's row turns the sound server on";
 
 assert lib.assertMsg (
   !unclassified.success
