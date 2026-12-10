@@ -16,6 +16,9 @@ in
   imports = [
     ./disks/preinstalled.nix
     ./normalize.nix
+    # The node's MediaCenter capability: the user target that starts the
+    # sound server, at boot or by hand.
+    ./media-center.nix
     ./secrets.nix
     ./repository-receive.nix
     ./git-server.nix
