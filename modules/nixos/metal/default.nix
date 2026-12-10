@@ -69,6 +69,10 @@ let
       isThinkpad = false;
       chipIsIntel = false;
       isRpi3b = false;
+      # Its HDMI output carries sound (svdg). This turns the sound server on
+      # until the node's MediaCenter capability does; the commit that reads
+      # MediaCenter removes it (model-audio-output.nix).
+      audioOutput = true;
     };
     rock64 = {
       isThinkpad = false;
@@ -477,6 +481,8 @@ let
 
 in
 mkIf behavesAs.bareMetal {
+  criomos.modelAudioOutput = modelFacts.audioOutput or false;
+
   systemd.sleep.settings.Sleep = mkIf hibernatesOnBattery {
     HibernateDelaySec = config.criomos.sleep.hibernateDelay;
   };

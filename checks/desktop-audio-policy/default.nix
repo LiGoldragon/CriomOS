@@ -7,27 +7,35 @@
 let
   inherit (inputs.nixpkgs) lib;
 
-  desktopSystem = lib.nixosSystem {
-    inherit pkgs;
-    specialArgs = {
-      horizon = {
-        exNodes = { };
-        node = {
-          size = "Min";
-          keyboard = "Qwerty";
-          behavesAs = {
-            edge = true;
-            iso = false;
+  systemFor =
+    edge: modelAudioOutput:
+    lib.nixosSystem {
+      inherit pkgs;
+      specialArgs = {
+        horizon = {
+          exNodes = { };
+          node = {
+            size = "Min";
+            keyboard = "Qwerty";
+            behavesAs = {
+              inherit edge;
+              iso = false;
+            };
+            enableNetworkManager = false;
           };
-          enableNetworkManager = false;
         };
       };
+      modules = [
+        inputs.nixpkgs.nixosModules.readOnlyPkgs
+        ../../modules/nixos/normalize.nix
+        { criomos.modelAudioOutput = modelAudioOutput; }
+      ];
     };
-    modules = [
-      inputs.nixpkgs.nixosModules.readOnlyPkgs
-      ../../modules/nixos/normalize.nix
-    ];
-  };
+
+  desktopSystem = systemFor true false;
+  # A machine model with an audio output, not an edge node (svdg).
+  modelAudioSystem = systemFor false true;
+  silentSystem = systemFor false false;
 
   policy = desktopSystem.config.services.pipewire.wireplumber.extraConfig."10-criomos-desktop-audio";
   bluetoothPolicy = policy."monitor.bluez.properties";
@@ -66,6 +74,12 @@ assert lib.assertMsg desktopSystem.config.services.pipewire.enable
   "desktop audio must remain owned by PipeWire";
 assert lib.assertMsg desktopSystem.config.services.pipewire.pulse.enable
   "desktop audio must retain PipeWire's PulseAudio compatibility server";
+assert lib.assertMsg (
+  modelAudioSystem.config.services.pipewire.enable && modelAudioSystem.config.services.pipewire.pulse.enable
+) "a machine model's audio output must turn on PipeWire and its PulseAudio server";
+assert lib.assertMsg (
+  !silentSystem.config.services.pipewire.enable
+) "a node that is neither edge nor a model with an audio output runs no sound server";
 
 pkgs.runCommand "desktop-audio-policy-check" { } ''
   touch "$out"

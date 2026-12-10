@@ -34,7 +34,9 @@ let
 
   # The retired hasVideoOutput projection was derived exactly from edge. Audio
   # is the only remaining system consumer, so state its desktop policy here.
-  hasAudioOutput = behavesAs.edge;
+  # A machine model with an audio output turns it on too, until the node's
+  # MediaCenter capability does (model-audio-output.nix).
+  hasAudioOutput = behavesAs.edge || config.criomos.modelAudioOutput;
 
   jsonHorizonFail = pkgs.writeText "horizon.json" (builtins.toJSON horizon);
 
@@ -85,6 +87,8 @@ let
 
 in
 {
+  imports = [ ./model-audio-output.nix ];
+
   boot = {
     kernelParams = [
       "consoleblank=300"
