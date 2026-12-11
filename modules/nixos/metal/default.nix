@@ -278,7 +278,6 @@ let
   # TODO
   hasTouchpad = true;
 
-  needsIntelThrottlingFix = model == "ThinkPadT14Gen2Intel";
   needsThinkpadThermalGuard = isThinkpad && chipIsIntel;
 
   thinkpadFanLevels = [
@@ -727,8 +726,6 @@ mkIf behavesAs.bareMetal {
       cups-pdf.enable = size.min;
       drivers = printingDriversPkgs;
     };
-
-    throttled.enable = needsIntelThrottlingFix;
 
     udev = {
       packages = [ wisprKeyboardUaccessRules ];
