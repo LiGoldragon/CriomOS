@@ -26,7 +26,11 @@ let
       name = shared.unit + ".service";
       target = "${home.xdg.configHome}/systemd/user/${name}";
       source = home.home.file.${target}.source;
-      config = permissionPlan home.home.activation.mergeCodex0177PermissionDefaults;
+      config = (permissionPlan home.home.activation.mergeCodex0177PermissionDefaults) // {
+        # Hexis also writes a snapshot and lock. The standalone loader sets
+        # XDG_STATE_HOME only for that invocation, not the user manager.
+        stateDirectory = "${shared.homeDirectory}/hexis-state";
+      };
       clients = {
         flow = shared.clientExecutable;
         remote = shared.remoteClientExecutable;
@@ -34,8 +38,16 @@ let
       plan = pkgs.writeText "codex-shared-side-lane.json" (builtins.toJSON {
         inherit homeDirectory config clients;
         unit = { inherit name source target; };
+        requiresAbsent = [ config.path config.stateDirectory target ];
+        requiresDirectory = builtins.dirOf target;
         add = [ "createConfig" "linkUnit" "reloadUserManager" ];
-        remove = [ "unlinkUnit" "removeUnchangedConfig" "reloadUserManager" ];
+        remove = [
+          "unlinkUnit"
+          "removeUnchangedConfig"
+          "removeUnchangedHexisState"
+          "removePrivateDirectoryIfCreatedAndEmpty"
+          "reloadUserManager"
+        ];
         # The loader must require the common unit directory to exist and
         # record any private directory it creates to remove only if empty.
         privateDirectory = shared.homeDirectory;
