@@ -1,6 +1,14 @@
 { inputs, pkgs, ... }:
 let
   lib = pkgs.lib;
+  # What a user with no capability on this node has enabled, as Horizon
+  # projects it.
+  noCapabilities = {
+    agentStack = false;
+    codexCandidate = false;
+    stableCodex = false;
+    nexusDevelopment = false;
+  };
   evaluation = import (inputs.nixpkgs + "/nixos/lib/eval-config.nix") {
     system = pkgs.stdenv.hostPlatform.system;
     specialArgs = {
@@ -12,15 +20,15 @@ let
       horizon.users = {
         first = {
           hasPublicKey = true;
-          capabilities = [ ];
+          hasEnabled = noCapabilities;
         };
         second = {
           hasPublicKey = true;
-          capabilities = [ ];
+          hasEnabled = noCapabilities;
         };
         absent = {
           hasPublicKey = false;
-          capabilities = [ ];
+          hasEnabled = noCapabilities;
         };
       };
       inputs = inputs // {

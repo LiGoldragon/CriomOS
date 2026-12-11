@@ -15,7 +15,12 @@ let
         horizon = {
           exNodes = { };
           node = {
-            size = "Min";
+            sizeAtLeast = {
+              min = true;
+              medium = false;
+              large = false;
+              max = false;
+            };
             keyboard = "Qwerty";
             behavesAs = {
               inherit edge;

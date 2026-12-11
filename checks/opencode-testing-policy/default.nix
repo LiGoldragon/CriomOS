@@ -7,6 +7,7 @@ let
   # arguments, so the fixture supplies them as specialArgs; a node without
   # the capability is the default.
   defaultNode = {
+    behavesAs.openCodeTesting = false;
     capabilities = [ ];
   };
 
@@ -50,6 +51,7 @@ let
     settings: (configurationFor settings).config.systemd.services.opencode-tailnet-serve;
   enabledSettings = {
     node = {
+      behavesAs.openCodeTesting = true;
       capabilities = [ { kind = "openCodeTesting"; owner = "example-user"; } ];
     };
     sopsFiles.opencodeServerPassword = "/dev/null";

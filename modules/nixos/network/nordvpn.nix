@@ -11,8 +11,7 @@ let
   inherit (horizon) node;
   inherit (constants.fileSystem.nordvpn) privateKeyFile;
 
-  nodeServices = import ../node-services.nix { inherit lib; };
-  hasNordvpnPubKey = nodeServices.has horizon.node.capabilities "nordvpn";
+  hasNordvpnPubKey = node.behavesAs.nordvpn;
 
   /*
     Server data is read from the lock file at build time.

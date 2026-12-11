@@ -8,9 +8,17 @@ let
 
   horizonNode = import ../../fixtures/horizon-node.nix { inherit lib; };
 
+  # A Medium size reaches Min and Medium, not Large or Max.
+  mediumSize = {
+    min = true;
+    medium = true;
+    large = false;
+    max = false;
+  };
+
   baseNode = horizonNode.node {
     machine.hardware.model = "all-x86-64";
-    size = "Medium";
+    sizeAtLeast = mediumSize;
   };
 
   intelThinkpadNode = horizonNode.node {
@@ -18,7 +26,7 @@ let
       model = "ThinkPadT14Gen5Intel";
       chipGeneration = 12;
     };
-    size = "Medium";
+    sizeAtLeast = mediumSize;
   };
 
   configurationFor =

@@ -28,7 +28,7 @@ let
   nodeServices = import ../node-services.nix { inherit lib; };
 
   allNodes = [ node ] ++ attrValues (horizon.exNodes or { });
-  controllers = filter (candidate: nodeServices.has candidate.capabilities "tailnetController") allNodes;
+  controllers = filter (candidate: candidate.behavesAs.tailnetController) allNodes;
   controller = if controllers == [ ] then null else head controllers;
   controllerRole =
     if controller == null then { } else nodeServices.payload controller.capabilities "tailnetController";
@@ -49,8 +49,8 @@ let
     lib.genList (index: substring (index * pemLineLength) pemLineLength text) count;
 in
 rec {
-  isController = nodeServices.has node.capabilities "tailnetController";
-  isClient = nodeServices.has node.capabilities "tailnetClient";
+  isController = node.behavesAs.tailnetController;
+  isClient = node.behavesAs.tailnetClient;
   hasRole = isController || isClient;
 
   controllerDeclared = controller != null;

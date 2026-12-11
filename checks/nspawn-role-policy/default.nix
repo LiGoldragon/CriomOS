@@ -14,14 +14,24 @@ let
   baseNode = {
     buildCores = 2;
     cacheUrls = [ ];
-    size = "Medium";
+    sizeAtLeast = {
+      min = true;
+      medium = true;
+      large = false;
+      max = false;
+    };
     behavesAs = baseBehavesAs;
   };
 
   largeCenterNode = {
     buildCores = 8;
     cacheUrls = [ ];
-    size = "Large";
+    sizeAtLeast = {
+      min = true;
+      medium = true;
+      large = true;
+      max = false;
+    };
     behavesAs = {
       center = true;
       iso = false;

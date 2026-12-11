@@ -58,7 +58,11 @@ let
       nixCacheDomain = null;
       keys.yggdrasil = null;
       capabilities = [ (downlink constants.network.lan.subnet) ];
-      behavesAs.router = true;
+      behavesAs = {
+        router = true;
+        usbDownlink = true;
+        routerUsbParentPowerOn = false;
+      };
       network.routerInterfaces = {
         wan = "eth1";
         wlan = "wlan0";
@@ -169,6 +173,7 @@ pkgs.testers.runNixOSTest {
           behavesAs = {
             router = false;
             center = false;
+            usbDownlink = true;
           };
         };
         networking.networkmanager.enable = true;

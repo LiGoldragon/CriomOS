@@ -27,6 +27,7 @@ let
         node = {
           name = "router-wifi-radio-fixture";
           behavesAs.router = true;
+          behavesAs.routerUsbParentPowerOn = false;
           network = { inherit routerInterfaces; };
         };
       };

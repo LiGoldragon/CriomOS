@@ -24,7 +24,12 @@ let
             isDispatcher = false;
             isNixCache = false;
             isRemoteNixBuilder = false;
-            size = "Min";
+            sizeAtLeast = {
+              min = true;
+              medium = false;
+              large = false;
+              max = false;
+            };
           };
         };
       };

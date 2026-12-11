@@ -40,7 +40,7 @@ let
     inherit name;
     cacheUrls = [ ];
     capabilities = [ ];
-    behavesAs = { };
+    behavesAs.vmHost = false;
     machine = baseMachine;
   };
 
@@ -54,11 +54,13 @@ let
   atlas = (baseNode "atlas") // {
     nixPublicKeyLine = atlasKey;
     capabilities = [ virtualMachineHostService ];
+    behavesAs.vmHost = true;
   };
 
   prometheus = (baseNode "prometheus") // {
     nixPublicKeyLine = prometheusKey;
     capabilities = [ virtualMachineHostService ];
+    behavesAs.vmHost = true;
   };
 
   apollo = (baseNode "apollo") // {

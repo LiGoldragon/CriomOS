@@ -9,15 +9,12 @@
 let
   inherit (lib) mkIf;
 
-  nodeServices = import ./node-services.nix { inherit lib; };
-  capabilities = horizon.node.capabilities;
+  inherit (horizon.node) behavesAs;
 
   # The node shapes that WOULD run the legacy standalone mirror daemon: cluster
   # tailnet members that also carry PersonaDevelopment. Kept as the re-enable
   # target for `mirrorEnabled` below.
-  mirrorEligible =
-    (nodeServices.has capabilities "tailnetClient")
-    && (nodeServices.has capabilities "personaDevelopment");
+  mirrorEligible = behavesAs.tailnetClient && behavesAs.personaDevelopment;
 
   # mirror.service is DISABLED on ALL hosts (primary-h945.1): the leading
   # `false` force-disables it regardless of node eligibility. The legacy

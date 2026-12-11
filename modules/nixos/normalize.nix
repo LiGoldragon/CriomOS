@@ -24,13 +24,7 @@ let
     enableNetworkManager
     ;
   useColemak = horizon.node.keyboard == "Colemak";
-  sizeMagnitude = horizon.node.size;
-  size.min = builtins.elem sizeMagnitude [
-    "Min"
-    "Medium"
-    "Large"
-    "Max"
-  ];
+  size = horizon.node.sizeAtLeast;
 
   # The retired hasVideoOutput projection was derived exactly from edge. Audio
   # is the only remaining system consumer, so state its desktop policy here.

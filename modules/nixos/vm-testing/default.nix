@@ -44,7 +44,7 @@ let
 
   nodeServices = import ../node-services.nix { inherit lib; };
 
-  enabled = nodeServices.has node.capabilities "vmTesting";
+  enabled = node.behavesAs.vmTesting;
   payload = nodeServices.payload node.capabilities "vmTesting";
 
   # Payload defaults. Per the design these are chosen-and-adjustable:

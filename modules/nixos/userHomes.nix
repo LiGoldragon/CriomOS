@@ -24,9 +24,10 @@ let
         export HOME_MANAGER_BACKUP_EXT=${lib.escapeShellArg osConfig.home-manager.backupFileExtension}
       '';
     };
-    # What a user runs on this node is the capability vector of its key here.
-    criomosHome.curriculum.enable = builtins.elem "AgentStack" user.capabilities;
-    criomosHome.codexNextCandidate.enable = builtins.elem "CodexCandidate" user.capabilities;
+    # What a user runs on this node is what Horizon projects as enabled for its
+    # entry here, one boolean per capability.
+    criomosHome.curriculum.enable = user.hasEnabled.agentStack;
+    criomosHome.codexNextCandidate.enable = user.hasEnabled.codexCandidate;
     # A Home on the builder uses the system toolchain.
     criomosHome.rustIteration.enable = osConfig.criomos.rustIteration.enable;
   };

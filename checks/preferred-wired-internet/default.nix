@@ -7,6 +7,7 @@ pkgs.testers.runNixOSTest {
       { lib, pkgs, ... }:
       {
         imports = [ ../../modules/nixos/network/preferred-wired-internet.nix ];
+        _module.args.horizon.node.behavesAs.preferredWiredInternet = true;
         _module.args.horizon.node.capabilities = [
           {
             kind = "preferredWiredInternet";

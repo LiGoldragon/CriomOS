@@ -15,9 +15,17 @@ let
     iso = false;
     largeAi = false;
     router = false;
+    nordvpn = false;
+    wifiCertificate = false;
+    tailnetClient = false;
+    tailnetController = false;
+    usbDownlink = false;
+    preferredWiredInternet = false;
+    routerUsbParentPowerOn = false;
   };
-  fixtureNode = name: capabilities: {
-    inherit name capabilities behavesAs;
+  fixtureNode = name: roles: capabilities: {
+    inherit name capabilities;
+    behavesAs = behavesAs // roles;
     criomeDomainName = "${name}.fixture.criome";
     enableNetworkManager = false;
     isNixCache = false;
@@ -31,19 +39,25 @@ let
     };
     keys.yggdrasil = null;
   };
-  controller = fixtureNode "controller" [
-    {
-      kind = "tailnetClient";
-      preauthKeyReference = "tailnetPreauthKeyController";
-    }
-    {
-      kind = "tailnetController";
-      inherit certificateAuthority;
-      tlsCertificateReference = "headscaleTlsCertificate";
-      tlsKeyReference = "headscaleTlsKey";
-    }
-  ];
-  client = fixtureNode "client" [
+  controller =
+    fixtureNode "controller"
+      {
+        tailnetClient = true;
+        tailnetController = true;
+      }
+      [
+        {
+          kind = "tailnetClient";
+          preauthKeyReference = "tailnetPreauthKeyController";
+        }
+        {
+          kind = "tailnetController";
+          inherit certificateAuthority;
+          tlsCertificateReference = "headscaleTlsCertificate";
+          tlsKeyReference = "headscaleTlsKey";
+        }
+      ];
+  client = fixtureNode "client" { tailnetClient = true; } [
     {
       kind = "tailnetClient";
       preauthKeyReference = "tailnetPreauthKeyClient";

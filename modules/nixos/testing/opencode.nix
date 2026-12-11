@@ -17,7 +17,7 @@
 let
   cfg = config.criomos.testing.opencode;
   nodeServices = import ../node-services.nix { inherit lib; };
-  enabled = nodeServices.has horizon.node.capabilities "openCodeTesting";
+  enabled = horizon.node.behavesAs.openCodeTesting;
   # The user who runs the node's OpenCode server and owns its password.
   owner = (nodeServices.payload horizon.node.capabilities "openCodeTesting").owner;
   secretName = "opencodeServerPassword";

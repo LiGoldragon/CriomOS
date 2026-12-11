@@ -62,7 +62,7 @@ let
       filter isUsbDownlink capabilities
     else
       throw "usbDownlink: horizon.node.capabilities must be a list";
-  declared = declarations != [ ];
+  declared = horizon.node.behavesAs.usbDownlink;
   declaration =
     if length declarations == 1 then
       builtins.head declarations
