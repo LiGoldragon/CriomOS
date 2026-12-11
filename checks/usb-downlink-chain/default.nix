@@ -185,6 +185,7 @@ pkgs.testers.runNixOSTest {
         imports = [
           (integratedNic 2)
           inputs.sops-nix.nixosModules.sops
+          ../../modules/nixos/network/usb-ethernet-role-rule.nix
           (withHorizon prometheusHorizon ../../modules/nixos/router/default.nix)
           ../../modules/nixos/network/dnsmasq.nix
           ../../modules/nixos/network/usb-downlink.nix

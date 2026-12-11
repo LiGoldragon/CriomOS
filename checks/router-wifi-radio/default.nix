@@ -37,6 +37,7 @@ let
     };
     modules = [
       inputs.sops-nix.nixosModules.sops
+      ../../modules/nixos/network/usb-ethernet-role-rule.nix
       ../../modules/nixos/router/default.nix
       { nixpkgs.config.allowUnfree = true; }
     ];
