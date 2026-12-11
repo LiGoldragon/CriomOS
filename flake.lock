@@ -675,6 +675,162 @@
         "type": "github"
       }
     },
+    "communication-071-side": {
+      "inputs": {
+        "base": "communication-071-side-base",
+        "ethos": "communication-071-side-ethos"
+      },
+      "locked": {
+        "lastModified": 1797021506,
+        "narHash": "sha256-JIqMzPc5aBn2gF6uOBfC/Na2QKIpKY5bIHjv2RcGeCU=",
+        "owner": "LiGoldragon",
+        "repo": "communication-nexus",
+        "rev": "f01399721a5b17f332ae8e3480e0dc1be341685b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "communication-nexus",
+        "type": "github"
+      }
+    },
+    "communication-071-side-base": {
+      "inputs": {
+        "fenix": "communication-071-side-fenix",
+        "nixpkgs": "communication-071-side-nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796575197,
+        "narHash": "sha256-d84SgLtQrdfTATod8y3PWR0qA+ed9/qyfQmW3g+8XVM=",
+        "ref": "refs/heads/main",
+        "rev": "a019d3d7daedec5f799fbd11ec85b432a36eb15a",
+        "revCount": 135,
+        "type": "git",
+        "url": "https://github.com/LiGoldragon/build-base"
+      },
+      "original": {
+        "ref": "refs/heads/main",
+        "rev": "a019d3d7daedec5f799fbd11ec85b432a36eb15a",
+        "type": "git",
+        "url": "https://github.com/LiGoldragon/build-base"
+      }
+    },
+    "communication-071-side-datom-codec": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796958583,
+        "narHash": "sha256-6jmmr+/FYniatGx6nkGShg0yzxNnFRLUuEcEAjAN6PY=",
+        "owner": "LiGoldragon",
+        "repo": "datom-codec",
+        "rev": "740e59ca7f30ab6faa675537d896fb9a38f46d1c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "datom-codec",
+        "rev": "740e59ca7f30ab6faa675537d896fb9a38f46d1c",
+        "type": "github"
+      }
+    },
+    "communication-071-side-ethos": {
+      "inputs": {
+        "base": [
+          "criomos-home",
+          "communication-071-side",
+          "base"
+        ],
+        "datom-codec": "communication-071-side-datom-codec",
+        "protos": "communication-071-side-protos"
+      },
+      "locked": {
+        "lastModified": 1796959313,
+        "narHash": "sha256-wDSfWv5PbH5tQGf6fUirUU4n/rpL5DATtHTVV6oETfg=",
+        "ref": "refs/heads/main",
+        "rev": "e6081fccf52a60b8facd8f66b79f733f5e093689",
+        "revCount": 195,
+        "type": "git",
+        "url": "https://github.com/LiGoldragon/ethos-zero"
+      },
+      "original": {
+        "ref": "refs/heads/main",
+        "rev": "e6081fccf52a60b8facd8f66b79f733f5e093689",
+        "type": "git",
+        "url": "https://github.com/LiGoldragon/ethos-zero"
+      }
+    },
+    "communication-071-side-fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "criomos-home",
+          "communication-071-side",
+          "base",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "communication-071-side-rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1794142885,
+        "narHash": "sha256-xWFSr7q8IerDAVRk4W7/CgTmi05hMy2qjZ0z3VYpOVk=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "f7d416b5073152c7f2e4de1a28d1a4330dd30a26",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
+    "communication-071-side-nixpkgs": {
+      "locked": {
+        "lastModified": 1786599213,
+        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
+        "owner": "LiGoldragon",
+        "repo": "nixpkgs",
+        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "communication-071-side-protos": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796958332,
+        "narHash": "sha256-wIvXqCV1c7P8sfK3Bwp0/SnItMKY+eGZRqmJatvIvzE=",
+        "owner": "LiGoldragon",
+        "repo": "protos",
+        "rev": "e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "protos",
+        "rev": "e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3",
+        "type": "github"
+      }
+    },
+    "communication-071-side-rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794096810,
+        "narHash": "sha256-dWC+YtMX+cwH3e9ndiFB77ijTsKtO5I2OxfcvUY4j3k=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "03ae6be57aa063bb373f69eead3b8e15168a45d2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
+      }
+    },
     "core-checkup-source": {
       "flake": false,
       "locked": {
@@ -1102,6 +1258,7 @@
         "chroma-emacs": "chroma-emacs",
         "claude-answers": "claude-answers",
         "codex-harness-nexus": "codex-harness-nexus",
+        "communication-071-side": "communication-071-side",
         "core-checkup-source": "core-checkup-source",
         "crane": "crane_5",
         "criomos-lib": [
@@ -1200,11 +1357,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1797021837,
-        "narHash": "sha256-NcCeuXzKbaCRVi6uifOVbfSnLZNrA1j5n+sFBvx/ZVo=",
+        "lastModified": 1797022542,
+        "narHash": "sha256-m77tL3kkruqQODrw6L1c2Al8NoOeHxkmrwvRbAV/mS8=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "3ca57ff2ce8c6ff5ab5a902a014cbab47e7eba2e",
+        "rev": "7ab4c8ad92c18be748a870504d45b2e0a58c3a1e",
         "type": "github"
       },
       "original": {
