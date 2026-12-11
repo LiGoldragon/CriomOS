@@ -1,5 +1,9 @@
 { inputs, pkgs, ... }:
 
+# Left failing (x0zr): the pinned criome 1f3a2508 does not build, because its
+# meta-signal-criome imports schema-rust's BootstrapInterfaceGeneration, which
+# that schema-rust (0.17.0) renamed BootstrapGeneration. No seat holds criome.
+
 # Build-time round-trip guard for the criome module's hand-authored
 # CriomeConfigurationArtifact NOTA (primary-79z1.3).
 #
