@@ -8,7 +8,6 @@
     "needsAcpiCall": false,
     "usesThinkpadFanControl": false,
     "needsThinkpadThermalGuard": false,
-    "needsIntelThrottlingFix": false,
     "needsSofFirmware": false,
     "needsLinuxFirmware": false,
     "needsRaspberryPiWirelessFirmware": false,

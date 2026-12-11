@@ -92,14 +92,6 @@ let
     lib.any (
       index: actual == lib.take index baseParams ++ part.parameters ++ lib.drop index baseParams
     ) (lib.range 0 (builtins.length baseParams));
-
-  # A fix supplied on its own must take effect even when Nix cannot inspect
-  # the model or generation. The unrelated fan and microcode stay unchanged.
-  singleFix = configurationFor hardware.generic {
-    machine.hardware.model = throw "Nix inspected the hardware model";
-    machine.hardware.chipGeneration = throw "Nix inspected the chip generation";
-    needsIntelThrottlingFix = true;
-  };
 in
 assert lib.assertMsg thinkpad.services.thinkfan.enable
   "a ThinkPad projection must keep user-space fan control enabled";
@@ -154,12 +146,6 @@ assert lib.assertMsg (
 assert lib.assertMsg (lib.all addsOnlyItsParameters piEffects)
   "each Pi switch must add just its own ordered kernel parameters";
 
-assert lib.assertMsg (
-  singleFix.services.throttled.enable
-  && !singleFix.services.thinkfan.enable
-  && !singleFix.hardware.cpu.intel.updateMicrocode
-  && singleFix.hardware.graphics.extraPackages == [ ]
-) "Nix must apply just the declared Intel throttling fix, without inspecting the model";
 pkgs.runCommand "metal-model-classification" { } ''
   touch "$out"
 ''

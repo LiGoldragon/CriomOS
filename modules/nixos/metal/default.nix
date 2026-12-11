@@ -428,8 +428,6 @@ mkIf behavesAs.bareMetal {
       drivers = printingDriversPkgs;
     };
 
-    throttled.enable = node.needsIntelThrottlingFix;
-
     udev = {
       packages = [ wisprKeyboardUaccessRules ];
       extraRules = ''
