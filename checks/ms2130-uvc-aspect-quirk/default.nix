@@ -54,7 +54,7 @@ assert lib.assertMsg (
   adjustmentFor virtualEdgeConfiguration == null
 ) "MS2130 UVC aspect adjustment must be inactive on non-bare-metal edge hosts";
 assert lib.assertMsg (
-  kernel.version == "7.1.8"
+  kernel.version == "7.3.3"
 ) "MS2130 UVC patch must be reviewed for the selected kernel";
 pkgs.runCommand "ms2130-uvc-aspect-quirk-check"
   {
