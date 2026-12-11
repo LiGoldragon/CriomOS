@@ -2,7 +2,7 @@
 # alone, now that horizon-rs no longer decides it for us.
 #
 # Three behaviours are at stake, and each was silently lost or silently wrong
-# before: a ThinkPad's battery/thermal handling (which an `or false` default
+# before: a ThinkPad's thermal handling (which an `or false` default
 # would have switched off estate-wide), the lid-switch policy horizon-rs
 # retired along with the hardware flags, and the refusal to guess when the
 # projection names a machine this system does not classify.
@@ -29,6 +29,7 @@ let
         inputs.nixpkgs.nixosModules.readOnlyPkgs
         ../../modules/nixos/metal/default.nix
         ../../modules/nixos/model-audio-output.nix
+        ../../modules/nixos/battery-care.nix
         { system.stateVersion = "26.05"; }
       ];
     }).config;
@@ -44,6 +45,31 @@ let
   generic = configurationFor {
     behavesAs.edge = true;
     machine.hardware.model = "all-x86-64";
+  };
+
+  # Battery care follows the node's capability, not its model.
+  careOnGeneric = configurationFor {
+    behavesAs = {
+      edge = true;
+      batteryCare = true;
+    };
+    batteryCare = {
+      resume = 75;
+      limit = 80;
+      fullEvery = 30;
+    };
+    machine.hardware.model = "all-x86-64";
+  };
+
+  careOnThinkpad = configurationFor {
+    behavesAs = {
+      edge = true;
+      batteryCare = false;
+    };
+    machine.hardware = {
+      model = "ThinkPadT14Gen5Intel";
+      chipGeneration = 12;
+    };
   };
 
   center = configurationFor {
@@ -74,23 +100,29 @@ in
 assert lib.assertMsg thinkpad.services.thinkfan.enable
   "a ThinkPad projection must keep user-space fan control enabled";
 assert lib.assertMsg (
-  thinkpad.systemd.services ? battery-charge-default
-) "a ThinkPad projection must keep the battery charge-threshold service";
+  !(thinkpad.systemd.services ? battery-charge-default) && !(thinkpad.systemd.services ? battery-care)
+) "a ThinkPad projection without the BatteryCare capability must run no battery service";
+assert lib.assertMsg (
+  careOnGeneric.systemd.services ? battery-care
+) "a node that behaves as batteryCare must run the battery care service, whatever its model";
+assert lib.assertMsg (
+  !(careOnThinkpad.systemd.services ? battery-care)
+) "a ThinkPad without the BatteryCare capability must not run battery care";
 assert lib.assertMsg thinkpad.hardware.cpu.intel.updateMicrocode
   "an Intel ThinkPad projection must keep Intel microcode updates";
-assert lib.assertMsg (builtins.any (
-  package: lib.getName package == "battery-ctl"
-) thinkpad.environment.systemPackages) "a ThinkPad projection must ship battery-ctl";
 assert lib.assertMsg (
-  thinkpad.users.groups ? power
-) "a ThinkPad projection must keep the power group that battery-ctl is granted through";
+  !(builtins.any (package: lib.getName package == "battery-ctl") thinkpad.environment.systemPackages)
+) "no projection ships battery-ctl, the hard-coded ThinkPad window battery care replaced";
+assert lib.assertMsg (
+  !(thinkpad.users.groups ? power)
+) "the power group existed only for battery-ctl";
 
 assert lib.assertMsg (
   !generic.services.thinkfan.enable
 ) "a generic x86-64 projection must not enable ThinkPad fan control";
 assert lib.assertMsg (
-  !(generic.systemd.services ? battery-charge-default)
-) "a generic x86-64 projection must not define ThinkPad battery thresholds";
+  !(generic.systemd.services ? battery-charge-default) && !(generic.systemd.services ? battery-care)
+) "a generic x86-64 projection must not define battery thresholds";
 assert lib.assertMsg (
   !generic.hardware.cpu.intel.updateMicrocode
 ) "a generic x86-64 projection must not claim an Intel chip";

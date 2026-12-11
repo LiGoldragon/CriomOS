@@ -32,6 +32,7 @@ in
     ./lojix-persona-development.nix
     ./harness-update.nix
     ./battery-power-policy.nix
+    ./battery-care.nix
     ./memory-ceiling.nix
     ./sleep-options.nix
     ./nix
