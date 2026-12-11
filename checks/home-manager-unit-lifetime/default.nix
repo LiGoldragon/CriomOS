@@ -58,6 +58,13 @@ let
     "first"
     "second"
   ];
+  activations = lib.importJSON ../../modules/nixos/home-activations.json;
+  # The roster the closure carries: exactly the embedded Homes, in name order.
+  roster = map (
+    name:
+    "{ ${name} home-manager-${name}.service ${cfg.home-manager.users.${name}.home.activationPackage} }"
+  ) names;
+  datom = cfg.system.build.homeActivations;
   valid =
     name:
     let
@@ -71,9 +78,16 @@ let
     assert lib.hasInfix "PrivateTmp=true" unit;
     assert lib.hasInfix "TimeoutStartSec=20min" unit;
     assert service.serviceConfig.Type == "oneshot";
+    # Neither a boot nor a switch starts it: no wants link, no [Install].
+    assert service.wantedBy == [ ];
+    assert cfg.systemd.units."home-manager-${name}.service".wantedBy == [ ];
+    assert !lib.hasInfix "[Install]" unit;
     true;
 in
 assert builtins.all valid names;
+assert builtins.attrNames cfg.home-manager.users == names;
+assert datom.text == "[ ${lib.concatStringsSep "\n  " roster} ]\n";
+assert lib.hasInfix (builtins.unsafeDiscardStringContext "cp ${datom} $out/${activations.fileName}") cfg.system.systemBuilderCommands;
 assert !(cfg.systemd.services ? home-manager-absent);
 pkgs.runCommand "home-manager-unit-lifetime-check" { } ''
   touch "$out"

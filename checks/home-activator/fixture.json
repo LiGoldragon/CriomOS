@@ -1,0 +1,7 @@
+{
+  "user": { "name": "li", "id": 1001 },
+  "marker": "home-marker",
+  "generations": { "base": "first", "second": "second" },
+  "specialisation": "second",
+  "unitStartingMessageId": "7d4958e842da4a758f6c1cdc7b36dcc5"
+}
