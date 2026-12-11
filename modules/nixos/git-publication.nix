@@ -115,6 +115,28 @@ let
     peerCommand = peer senderName cfg.receiver;
   }) "reconnect";
   receiverKick = commandFor (configuration "ready" { wake = receiverWake; }) "wake";
+  # The admission listener runs as the node's owner: the one user whose Home
+  # here runs Curriculum, which userHomes.nix gives to the user whose key here
+  # carries AgentStack. Its admissions are the handoff to that Curriculum.
+  curriculumHomes = lib.attrNames (lib.filterAttrs (
+    _name: home: home.criomosHome.curriculum.enable && home.criomosHome.curriculum.place != null
+  ) (config.home-manager.users or { }));
+  curriculumOwner =
+    if lib.length curriculumHomes == 1 then
+      lib.head curriculumHomes
+    else
+      throw "Git publication's receiver hands its admissions to the one Curriculum on this node, and ${toString (lib.length curriculumHomes)} Homes here run one.";
+  listener = cfg.receiver;
+  # Curriculum's listener takes its whole configuration as one datom; the
+  # receiver's uid is read when it starts, and the exchange is bounded by the
+  # receiver's own wait for it.
+  admit = pkgs.writeShellScript "git-publication-admit" ''
+    receiver=$(${pkgs.coreutils}/bin/id -u ${receiverName})
+    exec ${listener.curriculum}/bin/curriculum-publication \
+      ${lib.escapeShellArg "{ «${listener.curriculumEndpoint}» «${listener.admissionDirectory}» "}"$receiver"${lib.escapeShellArg " ${toString (listener.admissionTimeout * 1000)} Some.«${receiverWake}» }"}
+  '';
+  # Its socket is left behind when it stops, and binding over it fails.
+  clearEndpoint = "${pkgs.coreutils}/bin/rm -f -- ${lib.escapeShellArg listener.curriculumEndpoint}";
   watchNetwork = role: marker: endpoint: user: startup:
     let
       settings = configuration "${role}-network" ({
@@ -211,6 +233,22 @@ in
         readOnly = true;
         description = "Marker that the configured Curriculum listener announces after binding.";
       };
+      owner = mkOption {
+        type = types.str;
+        default = curriculumOwner;
+        defaultText = lib.literalMD "the one user whose Home on this node runs Curriculum";
+        description = "The node's owner, who runs the admission listener and whose Curriculum reads its admissions.";
+      };
+      curriculum = mkOption {
+        type = types.package;
+        default = config.home-manager.users.${cfg.receiver.owner}.criomosHome.curriculum.package;
+        defaultText = lib.literalMD "the owner's Curriculum, as his Home runs it";
+        description = "The Curriculum whose curriculum-publication is the admission listener.";
+      };
+      admissionDirectory = mkOption {
+        type = types.strMatching "/.+";
+        description = "Absolute directory, the owner's, into which the listener writes each admission for his Curriculum.";
+      };
     };
   };
 
@@ -282,7 +320,30 @@ in
         shell = pkgs.bashInteractive;
         openssh.authorizedKeys.keys = authenticated receive cfg.receiver.authorizedKeys;
       };
-      systemd.tmpfiles.rules = [ "d ${receiverWakeDirectory} 0770 ${receiverName} ${receiverName} -" ];
+      systemd.tmpfiles.rules = [
+        "d ${receiverWakeDirectory} 0770 ${receiverName} ${receiverName} -"
+        # The listener's socket is in a directory of its own, the owner's,
+        # whose sockets take the receiver's group.
+        "d ${dirOf listener.curriculumEndpoint} 2770 ${listener.owner} ${receiverName} -"
+        "d ${listener.admissionDirectory} 0700 ${listener.owner} ${config.users.users.${listener.owner}.group} -"
+      ];
+      # Curriculum's admission listener, as the owner. The receiver's group
+      # lets it write the readiness marker and lets the receiver reach its
+      # socket.
+      systemd.services.git-publication-admission = {
+        wantedBy = [ "multi-user.target" ];
+        after = [ "systemd-tmpfiles-setup.service" ];
+        serviceConfig = {
+          Type = "exec";
+          User = listener.owner;
+          SupplementaryGroups = [ receiverName ];
+          UMask = "0007";
+          ExecStartPre = clearEndpoint;
+          ExecStart = admit;
+          ExecStopPost = clearEndpoint;
+          Restart = "on-failure";
+        };
+      };
       systemd.services.git-publication-receiver-network =
         watchNetwork "receiver" receiverWake cfg.receiver receiverName {};
       systemd.services.git-publication-receiver-connected =

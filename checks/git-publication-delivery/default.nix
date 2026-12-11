@@ -40,10 +40,15 @@ let
     { repositoryName = "sample/mind"; referenceName = "refs/heads/main"; }
   ];
   outboxDirectory = "/var/lib/fixture-publication/nondefault-spool";
+  # The owner's Curriculum, as far as the receiver runs it: its listener.
+  fixtureCurriculum = pkgs.writeShellScriptBin "curriculum-publication" "exit 1";
+  admissionDirectory = "/var/lib/fixture-admissions";
   enabledFor = overlay: routeStreams: configFor {
     services.openssh.enable = true;
     users.groups.git = {};
     users.users.git = { isSystemUser = true; group = "git"; };
+    users.groups.fixture-owner = {};
+    users.users.fixture-owner = { isNormalUser = true; group = "fixture-owner"; };
     criomos.yggdrasil.logLevel = overlay.logLevel;
     criomos.gitPublication = {
       inherit (overlay) overlayJournal;
@@ -52,6 +57,9 @@ let
       receiver = endpoint // {
         curriculumEndpoint = "/run/fixture/curriculum-publication.sock";
         reconnectTargets = [ "fixture-reconnected.target" ];
+        owner = "fixture-owner";
+        curriculum = fixtureCurriculum;
+        inherit admissionDirectory;
       };
     };
   };
@@ -77,6 +85,7 @@ let
       configuration.systemd.services.yggdrasil.serviceConfig.ExecStart;
   keys = user: builtins.head enabled.users.users.${user}.openssh.authorizedKeys.keys;
   receiverCommand = builtins.head (builtins.match ''restrict,command="([^"]+)" .*'' (keys "git-publication-receiver"));
+  admission = enabled.systemd.services.git-publication-admission.serviceConfig;
 in
 assert disabled.criomos.gitPublication.enqueueCommand == null;
 assert !(disabled.systemd.paths ? git-publication-deliver);
@@ -101,6 +110,14 @@ assert !(disabled.systemd.paths ? git-publication-reconnect);
 assert builtins.elem enabled.systemd.services.sshd.serviceConfig.Type [ "notify" "notify-reload" ];
 assert enabled.systemd.paths.git-publication-reconnect.pathConfig.PathExists == enabled.criomos.gitPublication.receiver.readinessMarker;
 assert builtins.elem "fixture-reconnected.target" enabled.systemd.services.git-publication-receiver-return.wantedBy;
+# Curriculum's listener runs as the owner, in the receiver's group, and its
+# socket's directory and its admissions are the owner's.
+assert !(disabled.systemd.services ? git-publication-admission);
+assert admission.User == "fixture-owner";
+assert admission.SupplementaryGroups == [ "git-publication-receiver" ];
+assert admission.ExecStartPre == admission.ExecStopPost;
+assert builtins.elem "d /run/fixture 2770 fixture-owner git-publication-receiver -" enabled.systemd.tmpfiles.rules;
+assert builtins.elem "d ${admissionDirectory} 0700 fixture-owner fixture-owner -" enabled.systemd.tmpfiles.rules;
 pkgs.runCommand "git-publication-delivery" { nativeBuildInputs = [ pkgs.git pkgs.iproute2 pkgs.python3 ]; } ''
   set -euo pipefail
   test ${value enabled.systemd.paths.git-publication-deliver.pathConfig.PathExists} = /var/lib/git-publication-wake/ready
@@ -144,6 +161,11 @@ pkgs.runCommand "git-publication-delivery" { nativeBuildInputs = [ pkgs.git pkgs
   assert sender["unit"] == receiver["unit"] == "yggdrasil.service"
   PYTHON
   "${patchedOverlay}/bin/yggdrasil" -version
+  # The listener's one datom: its socket, the admissions, the receiver's uid
+  # read at start, the receiver's own wait, and the readiness marker.
+  grep -F -- ${value "exec ${fixtureCurriculum}/bin/curriculum-publication"} ${admission.ExecStart}
+  grep -F -- ${value "'{ «/run/fixture/curriculum-publication.sock» «${admissionDirectory}» '\"$receiver\"' 10000 Some.«${enabled.criomos.gitPublication.receiver.readinessMarker}» }'"} ${admission.ExecStart}
+  grep -F -- 'receiver=$(' ${admission.ExecStart} | grep -F -- '/bin/id -u git-publication-receiver)'
   {
     python3 -B ${./.}/contract.py ${../../modules/nixos/git-publication/delivery.py}
     python3 -B ${./.}/network_witness.py ${../../modules/nixos/git-publication}
