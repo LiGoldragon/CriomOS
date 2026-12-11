@@ -26,11 +26,8 @@ let
   useColemak = horizon.node.keyboard == "Colemak";
   size = horizon.node.sizeAtLeast;
 
-  # The retired hasVideoOutput projection was derived exactly from edge. Audio
-  # is the only remaining system consumer, so state its desktop policy here.
-  # A machine model with an audio output turns it on too, until the node's
-  # MediaCenter capability does (model-audio-output.nix).
-  hasAudioOutput = behavesAs.edge || config.criomos.modelAudioOutput;
+  # Edge nodes run PipeWire; other nodes use their projected hardware decision.
+  enablesSoundServer = behavesAs.edge || horizon.node.enablesSoundServer;
 
   jsonHorizonFail = pkgs.writeText "horizon.json" (builtins.toJSON horizon);
 
@@ -81,7 +78,6 @@ let
 
 in
 {
-  imports = [ ./model-audio-output.nix ];
 
   boot = {
     kernelParams = [
@@ -201,7 +197,7 @@ in
       ports = [ 22 ];
     };
 
-    pipewire = mkIf hasAudioOutput {
+    pipewire = mkIf enablesSoundServer {
       enable = true;
       package = pipewireFull;
       alsa.enable = true;

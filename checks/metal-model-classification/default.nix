@@ -21,7 +21,6 @@ let
       modules = [
         inputs.nixpkgs.nixosModules.readOnlyPkgs
         ../../modules/nixos/metal/default.nix
-        ../../modules/nixos/model-audio-output.nix
         ../../modules/nixos/battery-care.nix
         { system.stateVersion = "26.05"; }
       ];
@@ -62,6 +61,37 @@ let
       lowPower = true;
     };
   };
+
+  piEffects = [
+    {
+      flag = "reservesDmaMemory";
+      parameters = [ "cma=32M" ];
+    }
+    {
+      flag = "enablesSerialAndDisplayConsoles";
+      parameters = [
+        "console=ttyS0,115200n8"
+        "console=ttyAMA0,11520n8"
+        "console=tty0"
+      ];
+    }
+    {
+      flag = "enablesDeviceTreeAudio";
+      parameters = [ "dtparam=audio=on" ];
+    }
+  ];
+  piParameters = lib.concatMap (part: part.parameters) piEffects;
+  baseParams = (configurationFor hardware.generic { }).boot.kernelParams;
+  addsOnlyItsParameters =
+    part:
+    let
+      actual = (configurationFor hardware.generic { ${part.flag} = true; }).boot.kernelParams;
+    in
+    # NixOS also contributes kernel parameters. The switch may insert its
+    # ordered block, but must preserve every other parameter in order.
+    lib.any (
+      index: actual == lib.take index baseParams ++ part.parameters ++ lib.drop index baseParams
+    ) (lib.range 0 (builtins.length baseParams));
 
   # A fix supplied on its own must take effect even when Nix cannot inspect
   # the model or generation. The unrelated fan and microcode stay unchanged.
@@ -117,17 +147,12 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   lowPowerEdge.services.logind.settings.Login.HandleLidSwitchDocked == "lock"
 ) "an edge node must lock rather than suspend when docked";
-assert lib.assertMsg (builtins.elem "cma=32M" lowPowerEdge.boot.kernelParams)
-  "an rpi3B projection must keep its Raspberry Pi kernel parameters";
 assert lib.assertMsg (
-  !(builtins.elem "cma=32M" generic.boot.kernelParams)
-) "a non-rpi3B projection must not carry Raspberry Pi kernel parameters";
-
-assert lib.assertMsg center.criomos.modelAudioOutput
-  "the GMKtec EVO-X2 carries sound on its HDMI output until its MediaCenter capability does";
-assert lib.assertMsg (
-  !generic.criomos.modelAudioOutput && !thinkpad.criomos.modelAudioOutput
-) "no other model's row turns the sound server on";
+  lib.all (param: builtins.elem param lowPowerEdge.boot.kernelParams) piParameters
+  && lib.all (param: !(builtins.elem param generic.boot.kernelParams)) piParameters
+) "the Pi projection must keep all original kernel parameters, and generic metal none of them";
+assert lib.assertMsg (lib.all addsOnlyItsParameters piEffects)
+  "each Pi switch must add just its own ordered kernel parameters";
 
 assert lib.assertMsg (
   singleFix.services.throttled.enable

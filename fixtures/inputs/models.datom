@@ -1,7 +1,7 @@
 { alpha [
-  { generic Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.all-x86-64 None None None [] } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [] None }
-  { thinkpadGen2 Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.ThinkPadT14Gen2Intel Some.12 None None [] } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [ HardwareVideo.{} ] None }
-  { thinkpadGen5 Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.ThinkPadT14Gen5Intel Some.12 None None [] } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [ HardwareVideo.{} ] None }
-  { evoX2 Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.«GMKtec EVO-X2» None None None [] } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [] None }
-  { pi3b Installation.{ Uefi [] [] None } Max Max Metal.{ Arm64 { 4 Some.rpi3B None None None [] } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [] None }
+  { generic Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.all-x86-64 None None None [] None } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [] None }
+  { thinkpadGen2 Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.ThinkPadT14Gen2Intel Some.12 None None [] None } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [ HardwareVideo.{} ] None }
+  { thinkpadGen5 Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.ThinkPadT14Gen5Intel Some.12 None None [ Ax211Bluetooth ] None } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [ HardwareVideo.{} ] None }
+  { evoX2 Installation.{ Uefi [] [] None } Max Max Metal.{ X86_64 { 4 Some.«GMKtec EVO-X2» None None None [] None } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [] None }
+  { pi3b Installation.{ Uefi [] [] None } Max Max Metal.{ Arm64 { 4 Some.rpi3B None None None [] None } } { Qwerty None } { [] None None [] None } { «ssh-ed25519 AAAAfixture» None None } Some.True [] None }
 ] [] [] [] { Max [] [] [] } }

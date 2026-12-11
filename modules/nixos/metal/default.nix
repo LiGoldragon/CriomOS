@@ -207,8 +207,6 @@ let
 
 in
 mkIf behavesAs.bareMetal {
-  criomos.modelAudioOutput = node.hasModelAudioOutput;
-
   systemd.sleep.settings.Sleep = mkIf hibernatesOnBattery {
     HibernateDelaySec = config.criomos.sleep.hibernateDelay;
   };
@@ -288,18 +286,13 @@ mkIf behavesAs.bareMetal {
       '';
 
     kernelParams = lib.concatLists [
-      (
-        if node.needsRpi3bBootParameters then
-          [
-            "cma=32M"
-            "console=ttyS0,115200n8"
-            "console=ttyAMA0,11520n8"
-            "console=tty0"
-            "dtparam=audio=on"
-          ]
-        else
-          [ ]
-      )
+      (optional node.reservesDmaMemory "cma=32M")
+      (optionals node.enablesSerialAndDisplayConsoles [
+        "console=ttyS0,115200n8"
+        "console=ttyAMA0,11520n8"
+        "console=tty0"
+      ])
+      (optional node.enablesDeviceTreeAudio "dtparam=audio=on")
       # RDNA 3.5 (gfx1150/1151/1152) stability — MES hang + PSR2-SU freeze workarounds.
       # cwsr_enable=0: prevents MES "failed to respond" hangs during compute.
       # gpu_recovery=1: auto-recover from GPU hangs instead of hard-lock.

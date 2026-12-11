@@ -27,7 +27,6 @@ let
       specialArgs = { inherit inputs horizon; };
       modules = [
         ../../modules/nixos/metal/default.nix
-        ../../modules/nixos/model-audio-output.nix
         { system.stateVersion = "26.05"; }
       ];
     }).config;
@@ -110,7 +109,6 @@ testPkgs.testers.runNixOSTest {
       };
       imports = [
         ../../modules/nixos/metal/default.nix
-        ../../modules/nixos/model-audio-output.nix
       ];
 
       boot.kernelModules = [ "uinput" ];

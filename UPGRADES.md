@@ -1,15 +1,19 @@
-# Hardware fixes from the Horizon 0.26 projection
+# Hardware fixes from the Horizon 0.27.1 projection
 
-The metal modules read the fixes by their projected names, along with ordered
-wake devices and the installation's resume target. The Nix client, builder
-and Rust iteration modules share the projected dedicated-builder decision.
-No capture device has been attested: the existing MS2130 gate is unchanged.
+CriomOS reads each fix by its projected name, with ordered wake devices
+and the installation's resume target. The Nix client, builder and Rust
+iteration modules use the same dedicated-builder decision. MS2130 keeps
+its existing gate: no capture device has been attested.
 
-This hardware branch is not a standalone upgrade from the R pin. Pair it
-with Lojix carrying Horizon 0.26 and the matching cluster definition; older
-projectors do not produce these fields. No deployment is part of this change.
-The authored inputs in `fixtures/inputs` are synthetic. Regenerate their
-committed projections with Horizon 0.26.0's two binaries on PATH:
+The three Raspberry Pi switches separately control the DMA reservation,
+serial and display console arguments, and device-tree audio. PipeWire
+reads `horizon.node.enablesSoundServer` directly alongside the existing
+edge policy. No internal model-audio option is needed.
+
+Deploy neither hardware preview. Use the coordinated Lojix reader and
+cluster definition; the R pin alone does not produce these fields. To
+regenerate the synthetic fixtures, put both 0.27.1 programs
+(`horizon-compose` and `horizon-cli`) and `jq` on PATH, then run:
 
     sh fixtures/generate-fixtures.sh /absolute/path/to/lib/data/hardware-library.datom
 

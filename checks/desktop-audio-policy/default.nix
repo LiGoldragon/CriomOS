@@ -8,7 +8,7 @@ let
   inherit (inputs.nixpkgs) lib;
 
   systemFor =
-    edge: modelAudioOutput:
+    edge: enablesSoundServer:
     lib.nixosSystem {
       inherit pkgs;
       specialArgs = {
@@ -21,6 +21,7 @@ let
               large = false;
               max = false;
             };
+            inherit enablesSoundServer;
             keyboard = "Qwerty";
             behavesAs = {
               inherit edge;
@@ -33,13 +34,12 @@ let
       modules = [
         inputs.nixpkgs.nixosModules.readOnlyPkgs
         ../../modules/nixos/normalize.nix
-        { criomos.modelAudioOutput = modelAudioOutput; }
       ];
     };
 
   desktopSystem = systemFor true false;
-  # A machine model with an audio output, not an edge node (svdg).
-  modelAudioSystem = systemFor false true;
+  # The projection requests the sound server on a non-edge node.
+  hardwareSoundSystem = systemFor false true;
   silentSystem = systemFor false false;
 
   policy = desktopSystem.config.services.pipewire.wireplumber.extraConfig."10-criomos-desktop-audio";
@@ -80,11 +80,11 @@ assert lib.assertMsg desktopSystem.config.services.pipewire.enable
 assert lib.assertMsg desktopSystem.config.services.pipewire.pulse.enable
   "desktop audio must retain PipeWire's PulseAudio compatibility server";
 assert lib.assertMsg (
-  modelAudioSystem.config.services.pipewire.enable && modelAudioSystem.config.services.pipewire.pulse.enable
-) "a machine model's audio output must turn on PipeWire and its PulseAudio server";
+  hardwareSoundSystem.config.services.pipewire.enable && hardwareSoundSystem.config.services.pipewire.pulse.enable
+) "enablesSoundServer must turn on PipeWire and its PulseAudio server on a non-edge node";
 assert lib.assertMsg (
   !silentSystem.config.services.pipewire.enable
-) "a node that is neither edge nor a model with an audio output runs no sound server";
+) "a node that is neither edge nor marked to enable sound runs no sound server";
 
 pkgs.runCommand "desktop-audio-policy-check" { } ''
   touch "$out"
