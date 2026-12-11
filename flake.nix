@@ -272,6 +272,13 @@
       inherit homeConfigurations;
       inherit independentHomeConfigurations;
 
+      # Store-only projection of the existing declaration, not a Home
+      # activation package. The user is selected explicitly in the request.
+      codexSharedSideLanes = import ./lib/codex-shared-side-lanes.nix {
+        inherit lib pkgs;
+        inherit (target.config.home-manager) users;
+      };
+
       nixosConfigurations.target = target;
 
       # For cache-property testing — exposes the parsed horizon
