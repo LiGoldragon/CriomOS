@@ -29,6 +29,7 @@ let
         };
       };
       modules = [
+        inputs.sops-nix.nixosModules.sops
         ../../modules/nixos/nix/default.nix
         { system.stateVersion = "26.05"; }
       ];
