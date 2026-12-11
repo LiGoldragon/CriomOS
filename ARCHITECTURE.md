@@ -211,6 +211,16 @@ socket, store, credential socket, target, or transport route. It exports the
 two configured client socket paths through `LOJIX_ORDINARY_SOCKET` and
 `LOJIX_OWNER_SOCKET`; clients have no runtime fallback location.
 
+The Nexus is `Type=notify`: it says READY once both sockets are bound. The
+paths of `loginctl`, `systemd-run` and `bash` on the activation target are the
+options `services.lojix.targetTools.{loginctl,systemdRun,bash}`, which have no
+default; their values are data in `data/config/lojix/target-tools.json`, read
+where the service is declared for hosts. The oneshot `lojix-target-tools.service`,
+ordered after the Nexus and restarted with it, sends each value through the
+owner socket (`lojix-meta SetTargetTool`) and reads them back, failing itself
+(not the Nexus) when the readback differs or a tool is unset. The effects run
+the configured `bash` by its path, so the Nexus's service PATH carries none.
+
 Deploy requests, not the OS module, own the exact Nix-store URI, SSH
 destination, input mode, output selector, activation backend, and optional
 builder specification. The selected Lojix backend is the only place that may

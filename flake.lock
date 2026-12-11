@@ -3507,11 +3507,11 @@
         "horizon": "horizon_2"
       },
       "locked": {
-        "lastModified": 1796961636,
-        "narHash": "sha256-QZjUr0YPDOhvmlHlXUrV8aYVIpgBhH9P8LK8WcgxSBE=",
+        "lastModified": 1796967379,
+        "narHash": "sha256-sX+vW4KUT3ypMy90FjsZ2XS31v8UfrQCkPfgoKednm0=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "950219a7a1a557e895aeb11656b704baec1942a9",
+        "rev": "5fa151d6ab84d64ca3d8a3a659955efdbb5f4442",
         "type": "github"
       },
       "original": {
