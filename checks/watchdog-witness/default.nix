@@ -1,5 +1,6 @@
-{ pkgs, lib, ... }:
+{ inputs, pkgs, ... }:
 let
+  inherit (inputs.nixpkgs) lib;
   script = ../../modules/nixos/watchdog-witness.sh;
   node = (import ../../fixtures/horizon-node.nix { inherit lib; }).node;
   makeSystem = router: lib.nixosSystem {
