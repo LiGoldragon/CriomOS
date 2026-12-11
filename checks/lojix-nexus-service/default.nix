@@ -37,11 +37,12 @@ let
           stateDirectoryPath = "/var/lib/lojix-fixture";
           runtimeDirectoryPath = "/run/lojix-fixture";
           nexusHost = "fixture-nexus";
-          # Paths with systemd specifiers, a quote and a closing guillemet:
-          # they must reach the Nexus as one string each.
+          # Paths with systemd specifiers, a quote, a closing guillemet and the
+          # word None between spaces: they must reach the Nexus as one string
+          # each, and the seeding must accept them (l8qz).
           targetTools = {
             loginctl = "/target/profile/bin/loginctl";
-            systemdRun = "/target/with..separators/systemd-run";
+            systemdRun = "/target/with..separators/has None here/systemd-run";
             bash = "/target/user's %n/back\\slash/closing» glyph/bash";
           };
         };
@@ -112,16 +113,42 @@ pkgs.runCommand "lojix-nexus-service" { } ''
   export XDG_STATE_HOME="$TMPDIR/state" XDG_RUNTIME_DIR="$TMPDIR/run"
   export LOJIX_OWNER_SOCKET="$XDG_RUNTIME_DIR/lojix/meta.sock"
   mkdir -p "$XDG_RUNTIME_DIR/lojix"
-  ${lojixPackage}/bin/lojix-nexus &
-  nexus=$!
+  coproc NEXUS { exec ${lojixPackage}/bin/lojix-nexus 2>&1; }
+  nexus=$NEXUS_PID
   trap 'kill "$nexus"; wait "$nexus" || true' EXIT
-  for _ in $(seq 100); do
-    test -S "$LOJIX_OWNER_SOCKET" && break
-    sleep 0.1
+  # The Nexus announces itself once both sockets are bound; a Nexus that ends
+  # or says nothing for two minutes fails the check.
+  ready=
+  while read -r -t 120 line <&"''${NEXUS[0]}"; do
+    echo "$line"
+    case "$line" in
+      "(LojixNexusReady "*)
+        ready=1
+        break
+        ;;
+    esac
   done
+  test -n "$ready"
   ${seedService.serviceConfig.ExecStart}
   test "$(${lojixPackage}/bin/lojix-meta ReadTargetTools)" = \
-    ${lib.escapeShellArg "TargetToolsRead.{ Some./target/profile/bin/loginctl Some.«/target/with..separators/systemd-run» Some.«/target/user's %n/back\\slash/closing\\» glyph/bash» }"}
+    ${lib.escapeShellArg "TargetToolsRead.{ Some./target/profile/bin/loginctl Some.«/target/with..separators/has None here/systemd-run» Some.«/target/user's %n/back\\slash/closing\\» glyph/bash» }"}
+  # A readback that differs from the last TargetToolSet answer fails the
+  # seeding: the same script, with a lojix-meta that sets through the Nexus but
+  # reads back a store with two tools unset.
+  cat > lojix-meta <<EOF
+  #!${pkgs.runtimeShell}
+  case "\$1" in
+    ReadTargetTools) echo 'TargetToolsRead.{ Some./target/profile/bin/loginctl None None }' ;;
+    *) exec ${lojixPackage}/bin/lojix-meta "\$@" ;;
+  esac
+  EOF
+  chmod +x lojix-meta
+  sed "s|${lojixPackage}/bin/lojix-meta|$PWD/lojix-meta|g" ${seedService.serviceConfig.ExecStart} > seed-other-readback
+  chmod +x seed-other-readback
+  if ./seed-other-readback; then
+    echo "the seeding passed with a readback other than the last answer" >&2
+    exit 1
+  fi
 
   touch "$out"
 ''

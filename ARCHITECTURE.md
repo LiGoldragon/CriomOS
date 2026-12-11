@@ -217,9 +217,11 @@ options `services.lojix.targetTools.{loginctl,systemdRun,bash}`, which have no
 default; their values are data in `data/config/lojix/target-tools.json`, read
 where the service is declared for hosts. The oneshot `lojix-target-tools.service`,
 ordered after the Nexus and restarted with it, sends each value through the
-owner socket (`lojix-meta SetTargetTool`) and reads them back, failing itself
-(not the Nexus) when the readback differs or a tool is unset. The effects run
-the configured `bash` by its path, so the Nexus's service PATH carries none.
+owner socket (`lojix-meta SetTargetTool`), once each, and requires each answer
+to be `TargetToolSet`. It then reads them back (`ReadTargetTools`), which writes
+nothing, and requires the readback to equal the last answer, compared whole and
+never searched. A failure fails the oneshot, not the Nexus. The effects run the
+configured `bash` by its path, so the Nexus's service PATH carries none.
 
 Deploy requests, not the OS module, own the exact Nix-store URI, SSH
 destination, input mode, output selector, activation backend, and optional

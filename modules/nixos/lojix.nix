@@ -70,9 +70,14 @@ let
     }
   ];
   lojixMeta = "${cfg.package}/bin/lojix-meta";
-  # Seeds the three target tools through the owner socket once the Nexus has
-  # said it is ready, then reads them back. Only the three tool fields are
-  # written; no general Configure, so ordinary authority is left as it is.
+  # Writes the three target tools through the owner socket once the Nexus has
+  # said it is ready, one write each, and confirms them by reading them back.
+  # Only the three tool fields are written; no general Configure, so ordinary
+  # authority is left as it is. Each write is answered TargetToolSet with all
+  # three tools as stored, and no request unsets a tool, so three such answers
+  # mean every tool holds its configured value; the readback, read-only, must
+  # equal the last answer, so nothing wrote between. The text is compared
+  # whole and never searched.
   seedTargetTools = pkgs.writeShellScript "lojix-target-tools-seed" ''
     set -eu
     last_set=
@@ -81,7 +86,7 @@ let
         lib.escapeShellArg "SetTargetTool.${setting.variant}.${datomString setting.path}"
       })
       case "$reply" in
-        TargetToolSet.*) last_set=$reply ;;
+        TargetToolSet.*) last_set=''${reply#TargetToolSet.} ;;
         *)
           echo "SetTargetTool.${setting.variant} was not answered TargetToolSet: $reply" >&2
           exit 1
@@ -96,16 +101,10 @@ let
         exit 1
         ;;
     esac
-    if [ "''${read_back#TargetToolsRead.}" != "''${last_set#TargetToolSet.}" ]; then
-      echo "the stored target tools differ from the last TargetToolSet reply: $read_back / $last_set" >&2
+    if [ "''${read_back#TargetToolsRead.}" != "$last_set" ]; then
+      echo "the stored target tools differ from the last TargetToolSet answer: $read_back, after $last_set" >&2
       exit 1
     fi
-    case "$read_back" in
-      *" None "*)
-        echo "a target tool is still unset: $read_back" >&2
-        exit 1
-        ;;
-    esac
     echo "$read_back"
   '';
   targetToolPath =
