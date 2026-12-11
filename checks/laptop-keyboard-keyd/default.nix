@@ -56,17 +56,16 @@ let
       ];
     }).config;
 
-  horizonNode = import ../../fixtures/horizon-node.nix { inherit lib; };
+  hardware = (import ../../fixtures/horizon-node.nix { inherit lib; }).hardware;
 
   metalConfiguration =
     (lib.nixosSystem {
       inherit pkgs;
       specialArgs = {
         inherit inputs;
-        horizon.node = horizonNode.node {
+        horizon.node = lib.recursiveUpdate hardware.generic {
           keyboard = "Colemak";
           behavesAs.edge = true;
-          machine.hardware.model = "all-x86-64";
           inherit sizeAtLeast;
         };
       };

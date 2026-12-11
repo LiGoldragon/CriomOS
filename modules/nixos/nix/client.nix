@@ -12,11 +12,10 @@ let
   inherit (horizon) node;
   inherit (horizon.node) cacheUrls;
 
-  dedicatedNixBuilder = (node.isRemoteNixBuilder or false) && (node.behavesAs.center or false);
-  localBuildCores = if dedicatedNixBuilder then (node.buildCores or 2) else 2;
+  localBuildCores = if node.isDedicatedNixBuilder then (node.buildCores or 2) else 2;
   # Compilation is served only by the projected center builder. Client and
   # edge roles have no local fallback slot.
-  localMaxJobs = if dedicatedNixBuilder then (node.maxJobs or 4) else 0;
+  localMaxJobs = if node.isDedicatedNixBuilder then (node.maxJobs or 4) else 0;
 
   # A locked github input's `sourceInfo` carries only outPath, rev, narHash
   # and lastModified, so the source identity (type, owner, repo) is read

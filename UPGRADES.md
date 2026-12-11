@@ -1,3 +1,18 @@
+# Hardware fixes from the Horizon 0.26 projection
+
+The metal modules read the fixes by their projected names, along with ordered
+wake devices and the installation's resume target. The Nix client, builder
+and Rust iteration modules share the projected dedicated-builder decision.
+No capture device has been attested: the existing MS2130 gate is unchanged.
+
+This hardware branch is not a standalone upgrade from the R pin. Pair it
+with Lojix carrying Horizon 0.26 and the matching cluster definition; older
+projectors do not produce these fields. No deployment is part of this change.
+The authored inputs in `fixtures/inputs` are synthetic. Regenerate their
+committed projections with Horizon 0.26.0's two binaries on PATH:
+
+    sh fixtures/generate-fixtures.sh /absolute/path/to/lib/data/hardware-library.datom
+
 # Breaking upgrades
 
 ## Horizon fixed location

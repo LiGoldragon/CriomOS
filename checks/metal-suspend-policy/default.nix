@@ -1,47 +1,64 @@
 { inputs, pkgs, ... }:
 let
   inherit (inputs.nixpkgs) lib;
-  horizonNode = import ../../fixtures/horizon-node.nix { inherit lib; };
+  hardware = (import ../../fixtures/horizon-node.nix { inherit lib; }).hardware;
   configFor =
-    model:
+    node:
     (lib.nixosSystem {
       inherit pkgs;
       specialArgs = {
         inherit inputs;
-        horizon.node = horizonNode.node {
-          machine.hardware.model = model;
-        };
+        horizon = { inherit node; };
       };
       modules = [
         inputs.nixpkgs.nixosModules.readOnlyPkgs
         ../../modules/nixos/metal/default.nix
         ../../modules/nixos/model-audio-output.nix
-        { system.stateVersion = "26.05"; }
+        ../../modules/nixos/sleep-options.nix
+        {
+          system.stateVersion = "26.05";
+          criomos.sleep.hibernateDelay = "3h";
+        }
       ];
     }).config;
-  gen5 = configFor "ThinkPadT14Gen5Intel";
-  generic = configFor "all-x86-64";
-  gen2 = import ../../modules/nixos/metal/suspend-wake-policy.nix {
-    inherit lib pkgs;
-    model = "ThinkPadT14Gen2Intel";
-  };
+  gen5 = configFor hardware.thinkpadGen5;
+  generic = configFor hardware.generic;
+  # The offset is supplied by the installation, independently of the model.
+  resumeOn =
+    offset:
+    configFor (
+      lib.recursiveUpdate hardware.thinkpadGen5 {
+        installation.resume = {
+          device = "/dev/test-root";
+          swapFileOffset = offset;
+        };
+      }
+    );
+  withOffset = resumeOn 117;
+  withoutOffset = resumeOn null;
   fakeEthtool = pkgs.writeShellScriptBin "ethtool" ''
     printf '%s\n' "$*" >> "$TEST_LOG"
     test "''${REFUSE_WOL:-0}" = 0
   '';
-  policy = import ../../modules/nixos/metal/suspend-wake-policy.nix {
+  wakeScript = import ../../modules/nixos/metal/suspend-wake-policy.nix {
     inherit lib;
     pkgs = pkgs // {
       ethtool = fakeEthtool;
     };
-    model = "ThinkPadT14Gen5Intel";
+    inherit (hardware.thinkpadGen5) wakeSuppression;
   };
 in
+assert gen5.systemd.sleep.settings.Sleep.HibernateDelaySec == "3h";
+assert !(generic.systemd.sleep.settings ? Sleep.HibernateDelaySec);
+assert withOffset.boot.resumeDevice == "/dev/test-root";
+assert builtins.elem "resume_offset=117" withOffset.boot.kernelParams;
+assert withoutOffset.boot.resumeDevice == "/dev/test-root";
+assert !(lib.any (lib.hasPrefix "resume_offset=") withoutOffset.boot.kernelParams);
 assert gen5.systemd.services.disable-spurious-wakeups.before == [ "sleep.target" ];
 assert gen5.systemd.services.disable-spurious-wakeups.requiredBy == [ "sleep.target" ];
 assert !(generic.systemd.services ? disable-spurious-wakeups);
 assert
-  gen2.policy.acpi == [
+  hardware.thinkpadGen2.wakeSuppression.acpi == [
     "GLAN"
     "TXHC"
     "TDM0"
@@ -50,11 +67,11 @@ assert
     "TRP2"
   ];
 assert
-  policy.policy.acpi == [
+  hardware.thinkpadGen5.wakeSuppression.acpi == [
     "GLAN"
     "XHCI"
   ];
-assert !lib.hasInfix "gpe6D" (builtins.readFile policy.script);
+assert !lib.hasInfix "gpe6D" (builtins.readFile wakeScript);
 pkgs.runCommand "metal-suspend-policy" { } ''
   export TEST_LOG="$PWD/ethtool.log"
   root="$PWD/fixture"
@@ -66,27 +83,27 @@ pkgs.runCommand "metal-suspend-policy" { } ''
   mkdir -p "$root/sys/bus/pci/devices/0000:00:1f.6/net/renamed-ethernet"
   printf 'GLAN S4 *disabled pci:0000:00:1f.6\nXHCI S3 *disabled pci:0000:00:14.0\n' > "$root/proc/acpi/wakeup"
   cp "$root/proc/acpi/wakeup" expected-disabled
-  ${policy.script} "$root"
+  ${wakeScript} "$root"
   cmp "$root/proc/acpi/wakeup" expected-disabled
   grep -qx -- '-s renamed-ethernet wol d' "$TEST_LOG"
   for device in 0000:00:1f.6 0000:00:14.0; do
     grep -qx disabled "$root/sys/bus/pci/devices/$device/power/wakeup"
   done
-  ${policy.script} "$root"
+  ${wakeScript} "$root"
   cmp "$root/proc/acpi/wakeup" expected-disabled
   for source in GLAN XHCI; do
     printf '%s S4 *enabled pci:fixture\n' "$source" > "$root/proc/acpi/wakeup"
-    ${policy.script} "$root"
+    ${wakeScript} "$root"
     test "$(cat "$root/proc/acpi/wakeup")" = "$source"
   done
   echo 'GLAN S4 *disabled pci:fixture' > "$root/proc/acpi/wakeup"
   echo enabled > "$root/sys/bus/pci/devices/0000:00:1f.6/power/wakeup"
-  if REFUSE_WOL=1 ${policy.script} "$root"; then
+  if REFUSE_WOL=1 ${wakeScript} "$root"; then
     echo 'Wake-on-LAN refusal was ignored' >&2; exit 1
   fi
   grep -qx enabled "$root/sys/bus/pci/devices/0000:00:1f.6/power/wakeup"
   rm "$root/sys/bus/pci/devices/0000:00:1f.6/power/wakeup"
-  if ${policy.script} "$root"; then
+  if ${wakeScript} "$root"; then
     echo 'Missing model wake control was ignored' >&2; exit 1
   fi
   touch "$out"

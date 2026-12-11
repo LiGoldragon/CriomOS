@@ -38,6 +38,7 @@ let
 
   baseNode = name: {
     inherit name;
+    isDedicatedNixBuilder = false;
     cacheUrls = [ ];
     capabilities = [ ];
     behavesAs.vmHost = false;

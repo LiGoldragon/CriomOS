@@ -15,6 +15,7 @@ let
     isDispatcher = false;
     isNixCache = false;
     isRemoteNixBuilder = false;
+    isDedicatedNixBuilder = false;
     sizeAtLeast = {
       min = true;
       medium = false;
@@ -53,6 +54,7 @@ let
     isDispatcher = true;
     isNixCache = true;
     isRemoteNixBuilder = true;
+    isDedicatedNixBuilder = true;
     sizeAtLeast = {
       min = true;
       medium = true;
@@ -62,6 +64,7 @@ let
   };
 
   edgeBuilderNode = serviceNode // {
+    isDedicatedNixBuilder = false;
     behavesAs.center = false;
     buildCores = 1;
     maxJobs = 12;

@@ -14,10 +14,9 @@ let
     builderConfigs
     dispatchersSshPublicKeys
     isRemoteNixBuilder
+    isDedicatedNixBuilder
     isDispatcher
     ;
-
-  receivesBuilds = isRemoteNixBuilder && (horizon.node.behavesAs.center or false);
 
   nixSystemName =
     system:
@@ -57,7 +56,7 @@ in
 {
   assertions = [
     {
-      assertion = !isRemoteNixBuilder || receivesBuilds;
+      assertion = !isRemoteNixBuilder || isDedicatedNixBuilder;
       message = "A Nix build receiver must be the designated center builder.";
     }
   ];
@@ -71,7 +70,7 @@ in
 
     # Build receiver: this node serves builds over restricted SSH.
     sshServe = {
-      enable = receivesBuilds;
+      enable = isDedicatedNixBuilder;
       protocol = "ssh-ng";
       write = true;
       trusted = true;

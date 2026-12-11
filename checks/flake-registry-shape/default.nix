@@ -24,6 +24,7 @@ let
             isDispatcher = false;
             isNixCache = false;
             isRemoteNixBuilder = false;
+            isDedicatedNixBuilder = false;
             sizeAtLeast = {
               min = true;
               medium = false;

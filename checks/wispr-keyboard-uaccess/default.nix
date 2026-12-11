@@ -9,10 +9,9 @@ let
     config.allowUnfree = true;
   };
 
-  horizonNode = import ../../fixtures/horizon-node.nix { inherit lib; };
+  hardware = (import ../../fixtures/horizon-node.nix { inherit lib; }).hardware;
 
-  horizon.node = horizonNode.node {
-    machine.hardware.model = "all-x86-64";
+  horizon.node = lib.recursiveUpdate hardware.generic {
     # A Medium size reaches Min and Medium, not Large or Max.
     sizeAtLeast = {
       min = true;

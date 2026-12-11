@@ -12,6 +12,7 @@ let
   };
 
   baseNode = {
+    isDedicatedNixBuilder = false;
     buildCores = 2;
     cacheUrls = [ ];
     sizeAtLeast = {
@@ -24,6 +25,7 @@ let
   };
 
   largeCenterNode = {
+    isDedicatedNixBuilder = false;
     buildCores = 8;
     cacheUrls = [ ];
     sizeAtLeast = {

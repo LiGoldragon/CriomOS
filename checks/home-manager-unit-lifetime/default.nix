@@ -15,6 +15,7 @@ let
       constants = { };
       horizon.node = {
         isRemoteNixBuilder = false;
+        isDedicatedNixBuilder = false;
         behavesAs.center = false;
       };
       horizon.users = {

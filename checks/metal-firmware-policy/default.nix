@@ -6,7 +6,7 @@ let
 
   bool = value: if value then "true" else "false";
 
-  horizonNode = import ../../fixtures/horizon-node.nix { inherit lib; };
+  hardware = (import ../../fixtures/horizon-node.nix { inherit lib; }).hardware;
 
   # A Medium size reaches Min and Medium, not Large or Max.
   mediumSize = {
@@ -16,16 +16,10 @@ let
     max = false;
   };
 
-  baseNode = horizonNode.node {
-    machine.hardware.model = "all-x86-64";
+  baseNode = hardware.generic // {
     sizeAtLeast = mediumSize;
   };
-
-  intelThinkpadNode = horizonNode.node {
-    machine.hardware = {
-      model = "ThinkPadT14Gen5Intel";
-      chipGeneration = 12;
-    };
+  intelThinkpadNode = hardware.thinkpadGen5 // {
     sizeAtLeast = mediumSize;
   };
 

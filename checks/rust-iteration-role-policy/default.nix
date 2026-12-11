@@ -20,13 +20,16 @@ let
 
   builderNode = {
     isRemoteNixBuilder = true;
+    isDedicatedNixBuilder = true;
     behavesAs.center = true;
   };
   edgeBuilderNode = builderNode // {
+    isDedicatedNixBuilder = false;
     behavesAs.center = false;
   };
   laptopNode = {
     isRemoteNixBuilder = false;
+    isDedicatedNixBuilder = false;
     behavesAs.center = false;
   };
 

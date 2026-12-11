@@ -1,20 +1,13 @@
-# What `modules/nixos/metal/default.nix` decides from the Horizon projection
-# alone, now that horizon-rs no longer decides it for us.
-#
-# Three behaviours are at stake, and each was silently lost or silently wrong
-# before: a ThinkPad's thermal handling (which an `or false` default
-# would have switched off estate-wide), the lid-switch policy horizon-rs
-# retired along with the hardware flags, and the refusal to guess when the
-# projection names a machine this system does not classify.
+# Fix gates read the facts from actual Horizon projections. The raw model is not an input to Nix.
 { inputs, pkgs, ... }:
 
 let
   inherit (inputs.nixpkgs) lib;
 
-  horizonNode = import ../../fixtures/horizon-node.nix { inherit lib; };
+  hardware = (import ../../fixtures/horizon-node.nix { inherit lib; }).hardware;
 
   configurationFor =
-    overrides:
+    node: overrides:
     (lib.nixosSystem {
       inherit pkgs;
       specialArgs = {
@@ -23,7 +16,7 @@ let
           includeHome = true;
           includeAllFirmware = true;
         };
-        horizon.node = horizonNode.node overrides;
+        horizon.node = lib.recursiveUpdate node overrides;
       };
       modules = [
         inputs.nixpkgs.nixosModules.readOnlyPkgs
@@ -34,21 +27,17 @@ let
       ];
     }).config;
 
-  thinkpad = configurationFor {
+  thinkpad = configurationFor hardware.thinkpadGen5 {
     behavesAs.edge = true;
-    machine.hardware = {
-      model = "ThinkPadT14Gen5Intel";
-      chipGeneration = 12;
-    };
+    behavesAs.batteryCare = false;
   };
-
-  generic = configurationFor {
+  generic = configurationFor hardware.generic {
     behavesAs.edge = true;
-    machine.hardware.model = "all-x86-64";
+    behavesAs.batteryCare = false;
   };
 
   # Battery care follows the node's capability, not its model.
-  careOnGeneric = configurationFor {
+  careOnGeneric = configurationFor hardware.generic {
     behavesAs = {
       edge = true;
       batteryCare = true;
@@ -58,44 +47,29 @@ let
       limit = 80;
       fullEvery = 30;
     };
-    machine.hardware.model = "all-x86-64";
   };
 
-  careOnThinkpad = configurationFor {
+  center = configurationFor hardware.evoX2 {
     behavesAs = {
-      edge = true;
-      batteryCare = false;
-    };
-    machine.hardware = {
-      model = "ThinkPadT14Gen5Intel";
-      chipGeneration = 12;
+      center = true;
+      edge = false;
     };
   };
-
-  center = configurationFor {
-    behavesAs.center = true;
-    machine.hardware.model = "GMKtec EVO-X2";
-  };
-
-  lowPowerEdge = configurationFor {
+  lowPowerEdge = configurationFor hardware.pi3b {
     behavesAs = {
       center = false;
       edge = true;
       lowPower = true;
     };
-    machine.hardware.model = "rpi3B";
   };
 
-  # `builtins.tryEval` forces the value and reports whether forcing threw. A
-  # `throw` from the model table is what must reach it — not a `false`.
-  unclassified = builtins.tryEval (
-    lib.deepSeq (configurationFor { machine.hardware.model = "AcmeLaptop9000"; }).services.thinkfan
-      "forced"
-  );
-
-  modelless = builtins.tryEval (
-    lib.deepSeq (configurationFor { machine.hardware.model = null; }).services.thinkfan "forced"
-  );
+  # A fix supplied on its own must take effect even when Nix cannot inspect
+  # the model or generation. The unrelated fan and microcode stay unchanged.
+  singleFix = configurationFor hardware.generic {
+    machine.hardware.model = throw "Nix inspected the hardware model";
+    machine.hardware.chipGeneration = throw "Nix inspected the chip generation";
+    needsIntelThrottlingFix = true;
+  };
 in
 assert lib.assertMsg thinkpad.services.thinkfan.enable
   "a ThinkPad projection must keep user-space fan control enabled";
@@ -105,9 +79,6 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   careOnGeneric.systemd.services ? battery-care
 ) "a node that behaves as batteryCare must run the battery care service, whatever its model";
-assert lib.assertMsg (
-  !(careOnThinkpad.systemd.services ? battery-care)
-) "a ThinkPad without the BatteryCare capability must not run battery care";
 assert lib.assertMsg thinkpad.hardware.cpu.intel.updateMicrocode
   "an Intel ThinkPad projection must keep Intel microcode updates";
 assert lib.assertMsg (
@@ -159,12 +130,11 @@ assert lib.assertMsg (
 ) "no other model's row turns the sound server on";
 
 assert lib.assertMsg (
-  !unclassified.success
-) "a machine model this system does not classify must refuse to evaluate, not default to false";
-assert lib.assertMsg (
-  !modelless.success
-) "a bare-metal projection with no model must refuse to evaluate, not default to false";
-
+  singleFix.services.throttled.enable
+  && !singleFix.services.thinkfan.enable
+  && !singleFix.hardware.cpu.intel.updateMicrocode
+  && singleFix.hardware.graphics.extraPackages == [ ]
+) "Nix must apply just the declared Intel throttling fix, without inspecting the model";
 pkgs.runCommand "metal-model-classification" { } ''
   touch "$out"
 ''

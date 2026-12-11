@@ -18,8 +18,12 @@ let
     optionalString
     optionalAttrs
     ;
-  inherit (horizon.node.machine.hardware) model;
-  suspendWakePolicy = import ./suspend-wake-policy.nix { inherit lib pkgs model; };
+  inherit (horizon) node;
+  inherit (node) behavesAs hibernatesOnBattery sizeAtLeast;
+  disableSpuriousWakeups = import ./suspend-wake-policy.nix {
+    inherit lib pkgs;
+    inherit (node) wakeSuppression;
+  };
   fixedLocation = horizon.node.fixedLocation or null;
   geoclueLocation =
     if fixedLocation == null then
@@ -31,121 +35,9 @@ let
       }
     else
       fixedLocation;
-  inherit (horizon.node) behavesAs;
-  size = horizon.node.sizeAtLeast;
 
-  # A Horizon projection says what the machine is: `machine.hardware.model` is
-  # an operator-supplied string.  What it means for this system is CriomOS's
-  # own business.
-  # horizon-rs f1a5eca retired `KnownModel`, `ComputerIs` and `TypeIs` as
-  # "enum-shadow structs" — consumer policy booleans living in the producer's
-  # contract — so the classification sits here, beside the systemd units and
-  # kernel branches that read it.  Add a row when a machine warrants a config
-  # branch.  An unrecognised or absent model is an evaluation error below,
-  # never an all-false default: a default would silently disable every
-  # ThinkPad's battery, thermal and lid handling.
-  modelFactsIndex = {
-    "all-x86-64" = {
-      isThinkpad = false;
-      chipIsIntel = false;
-      isRpi3b = false;
-    };
-    "GMKtec EVO-X2" = {
-      isThinkpad = false;
-      chipIsIntel = false;
-      isRpi3b = false;
-      # Its HDMI output carries sound (svdg). This turns the sound server on
-      # until the node's MediaCenter capability does; the commit that reads
-      # MediaCenter removes it (model-audio-output.nix).
-      audioOutput = true;
-    };
-    rock64 = {
-      isThinkpad = false;
-      chipIsIntel = false;
-      isRpi3b = false;
-    };
-    rpi3B = {
-      isThinkpad = false;
-      chipIsIntel = false;
-      isRpi3b = true;
-    };
-    ThinkPadE15Gen2Intel = {
-      isThinkpad = true;
-      chipIsIntel = true;
-      isRpi3b = false;
-    };
-    ThinkPadT14Gen2Intel = {
-      isThinkpad = true;
-      chipIsIntel = true;
-      isRpi3b = false;
-    };
-    ThinkPadT14Gen5Intel = {
-      isThinkpad = true;
-      chipIsIntel = true;
-      isRpi3b = false;
-      # Its s2idle stops short of the deepest substate, so a suspend on
-      # battery hibernates after a while instead of draining it.
-      hibernatesOnBattery = true;
-      # Where the hibernation image starts inside the swap file on the root
-      # disk: the first physical block of /swapfile, read with
-      # `filefrag -v /swapfile` (row 0, physical_offset, in 4 KiB blocks).
-      # It is the placement of one file on one disk, so it belongs with the
-      # swap device in the cluster data; it is here until Horizon carries it.
-      swapFileResumeOffset = 139919360;
-    };
-    ThinkPadX230 = {
-      isThinkpad = true;
-      chipIsIntel = true;
-      isRpi3b = false;
-    };
-    ThinkPadX240 = {
-      isThinkpad = true;
-      chipIsIntel = true;
-      isRpi3b = false;
-    };
-    ThinkPadX250 = {
-      isThinkpad = true;
-      chipIsIntel = true;
-      isRpi3b = false;
-    };
-  };
-
-  modelFacts =
-    if model == null then
-      throw ''
-        This bare-metal node's Horizon projection leaves machine.hardware.model unset.
-        CriomOS metal policy (battery thresholds, thinkfan, microcode, kernel modules)
-        is selected by model, so there is nothing to select.  Give the node a model in
-        its Horizon definition.
-      ''
-    else
-      modelFactsIndex.${model} or (throw ''
-        CriomOS does not classify the machine model ${model}.
-        Add a row for it to modelFactsIndex in modules/nixos/metal/default.nix
-        saying whether it is a ThinkPad, whether its chip is Intel, and whether
-        it is a Raspberry Pi 3B.
-      '');
-
-  # `chipIsIntel` is a model fact, so it comes from the same row.  The retired
-  # projection derived it as `resolved_arch.is_intel()` — true across the whole
-  # x86_64 architecture — which claimed Intel microcode and Intel GPU drivers
-  # for every AMD machine in the estate.  Reading it per model is both the
-  # correction and one mechanism fewer.
-  inherit (modelFacts) isThinkpad chipIsIntel isRpi3b;
-
-  # systemd-logind lid policy.  This was never hardware classification: the
-  # derivation horizon-rs carried as `BehavesAs::lid_switch_policy` before
-  # f1a5eca reads only center/lowPower/edge, all three of which the current
-  # projection still carries, and its outputs are logind.conf strings.  So it
-  # is reproduced verbatim here, where logind lives.
-  # A model whose s2idle drains the battery suspends then hibernates on
-  # battery: the image goes to the swap file on the root disk, whose device
-  # and offset are declared below. On mains, suspend-then-hibernate does
-  # not hibernate, and the external-power lid policy below stays as it is.
-  hibernatesOnBattery = modelFacts.hibernatesOnBattery or false;
-  # The hibernation image is resumed from the swap file on the root disk,
-  # declared here: the root file system's device and the file's offset.
-  rootDisk = lib.findFirst (disk: disk.mount == "/") null (horizon.node.installation.disks or [ ]);
+  # The physical resume target belongs to this installation, not the hardware catalogue.
+  resume = if node.installation == null then null else node.installation.resume;
   suspendOnBattery = if hibernatesOnBattery then "suspend-then-hibernate" else "suspend";
   lidSwitch = {
     onBattery = if behavesAs.center then "ignore" else suspendOnBattery;
@@ -210,9 +102,6 @@ let
 
   # TODO
   hasTouchpad = true;
-
-  needsIntelThrottlingFix = model == "ThinkPadT14Gen2Intel";
-  needsThinkpadThermalGuard = isThinkpad && chipIsIntel;
 
   thinkpadFanLevels = [
     [
@@ -284,62 +173,6 @@ let
     </ThermalConfiguration>
   '';
 
-  modelFirmwareIndex = with pkgs; {
-    ThinkPadE15Gen2Intel = [ sof-firmware ];
-    ThinkPadT14Gen2Intel = [ sof-firmware ];
-    # ThinkPad T14 Gen 5 Intel / Meteor Lake CNVi exposes Intel AX211
-    # Bluetooth as USB 8087:0033 and needs linux-firmware's
-    # intel/ibt-0180-0041.{sfi,ddc} after resume or module reload. Keep
-    # it in the model-specific firmware set so BaseHost generations do not
-    # drop Bluetooth firmware.
-    ThinkPadT14Gen5Intel = [
-      linux-firmware
-      sof-firmware
-    ];
-    rpi3B = [ raspberrypiWirelessFirmware ];
-  };
-
-  modelSpecificFirmware = modelFirmwareIndex."${model}" or [ ];
-
-  modelSpecificPowerTweaks = {
-    ThinkPadE15Gen2Intel = {
-      powerUpCommands = ''
-        echo 0 > /sys/devices/platform/thinkpad_acpi/leds/tpacpi::power/brightness
-      '';
-      powerDownCommands = "";
-    };
-  };
-
-  hasModelSpecificPowerTweaks = model != null && builtins.hasAttr model modelSpecificPowerTweaks;
-
-  modelKernelModulesIndex = {
-    "GMKtec EVO-X2" = [
-      "nvme"
-      "mt7925e"
-    ];
-    ThinkPadE15Gen2Intel = [
-      "nvme"
-      "thunderbolt"
-    ];
-    ThinkPadT14Gen2Intel = [
-      "nvme"
-      "thunderbolt"
-      "sd_mod"
-    ];
-    ThinkPadT14Gen5Intel = [
-      "nvme"
-      "thunderbolt"
-      "sd_mod"
-      "i915"
-    ];
-    ThinkPadX250 = [
-      "usb_storage"
-      "rtsx_pci_sdmmc"
-    ];
-  };
-
-  modelSpecificKernelModules = modelKernelModulesIndex."${model}" or [ ];
-
   waydroidPackages = with pkgs; [
     # Investigate: Clipboard passing still not working reliably
     wl-clipboard
@@ -372,83 +205,49 @@ let
     i7z
   ];
 
-  isGenericModel = model == "all-x86-64";
-
-  amdGpuModels = [
-    "GMKtec EVO-X2"
-  ];
-
-  gpuUsesAmdGpu = isGenericModel || builtins.elem model amdGpuModels;
-
-  treatAsIntel = chipIsIntel && !gpuUsesAmdGpu;
-
-  gpuUsesVaapi =
-    isGenericModel
-    || builtins.elem model [
-      "ThinkPadX230"
-      "ThinkPadX240"
-      "ThinkPadX250"
-    ];
-
-  # Codec driver decision per Li 2026-04-25 + agent research:
-  # - intel-media-driver (~80MB) is the modern iHD VAAPI backend. Always
-  #   install on Intel iGPU systems; software fallback is silent if
-  #   VAAPI isn't engaged.
-  # - vpl-gpu-rt (~500MB) is the modern VPL runtime — only useful at
-  #   Gen 12+ (Tiger Lake / Alder Lake / Meteor Lake / newer); add only
-  #   when wantsHwVideoAccel is set AND the iGPU is new enough.
-  # - intel-compute-runtime (~100MB OpenCL) is essentially niche on
-  #   Intel iGPUs (Darktable disables by default; Blender doesn't
-  #   support); dropped from default closure pending a real consumer.
-  chipGen = horizon.node.machine.hardware.chipGeneration;
-  igpuIsModern = chipGen != null && chipGen >= 12;
-  wantsHwVideoAccel = behavesAs.hardwareVideo;
-
-  intelGpuDrivers =
-    if gpuUsesVaapi then
-      [ pkgs.intel-vaapi-driver ]
-    else if treatAsIntel then
-      [ pkgs.intel-media-driver ] ++ optionals (wantsHwVideoAccel && igpuIsModern) [ pkgs.vpl-gpu-rt ]
-    else
-      [ ];
-
 in
 mkIf behavesAs.bareMetal {
-  criomos.modelAudioOutput = modelFacts.audioOutput or false;
+  criomos.modelAudioOutput = node.hasModelAudioOutput;
 
   systemd.sleep.settings.Sleep = mkIf hibernatesOnBattery {
     HibernateDelaySec = config.criomos.sleep.hibernateDelay;
   };
-  boot.resumeDevice = mkIf (hibernatesOnBattery && rootDisk != null) rootDisk.device;
+  boot.resumeDevice = mkIf (resume != null) resume.device;
 
-  assertions = optional isThinkpad {
+  assertions = optional node.usesThinkpadFanControl {
     assertion = !(builtins.any (level: builtins.elem "level auto" level) thinkpadFanLevels);
     message = "ThinkPad fan policy must keep user-space fan control at high temperatures; do not use `level auto`.";
   };
 
   hardware = {
-    cpu.intel.updateMicrocode = chipIsIntel;
+    cpu.intel.updateMicrocode = node.needsIntelMicrocode;
 
     # Broad firmware remains enabled for normal deployments, while
     # synthetic/home-off builds can opt out and rely on model-specific
     # firmware below.
     enableAllFirmware = includeAllFirmware;
 
-    firmware = modelSpecificFirmware;
+    firmware =
+      optional node.needsLinuxFirmware pkgs.linux-firmware
+      ++ optional node.needsSofFirmware pkgs.sof-firmware
+      ++ optional node.needsRaspberryPiWirelessFirmware pkgs.raspberrypiWirelessFirmware;
 
     ledger.enable = behavesAs.edge;
 
     graphics.enable = true;
-    graphics.extraPackages = optionals treatAsIntel intelGpuDrivers;
+    graphics.extraPackages =
+      optional node.usesIntelVaapiDriver pkgs.intel-vaapi-driver
+      ++ optional node.usesIntelMediaDriver pkgs.intel-media-driver
+      ++ optional node.needsVplRuntime pkgs.vpl-gpu-rt;
   };
 
-  location.provider = if size.min then "geoclue2" else "manual";
+  location.provider = if sizeAtLeast.min then "geoclue2" else "manual";
 
   boot = {
     extraModulePackages =
       [ ]
-      ++ (optional isThinkpad config.boot.kernelPackages.acpi_call)
-      ++ (optional size.large config.boot.kernelPackages.v4l2loopback);
+      ++ (optional node.needsAcpiCall config.boot.kernelPackages.acpi_call)
+      ++ (optional sizeAtLeast.large config.boot.kernelPackages.v4l2loopback);
 
     initrd = {
       availableKernelModules = [
@@ -460,33 +259,37 @@ mkIf behavesAs.bareMetal {
     kernelModules = [
       "coretemp"
     ]
-    ++ modelSpecificKernelModules
-    ++ (optional gpuUsesAmdGpu "amdgpu")
-    ++ (optional (size.min && behavesAs.edge) "uinput");
+    ++ optional node.loadsNvme "nvme"
+    ++ optional node.loadsMt7925e "mt7925e"
+    ++ optional node.loadsThunderbolt "thunderbolt"
+    ++ optional node.loadsSdMod "sd_mod"
+    ++ optional node.loadsI915 "i915"
+    ++ optional node.loadsUsbStorage "usb_storage"
+    ++ optional node.loadsRtsxPciSdmmc "rtsx_pci_sdmmc"
+    ++ optional node.usesAmdGpuDriver "amdgpu"
+    ++ (optional (sizeAtLeast.min && behavesAs.edge) "uinput");
 
     extraModprobeConfig =
-      (optionalString size.large ''
+      (optionalString sizeAtLeast.large ''
         options v4l2loopback devices=2 card_label="camera","obs" exclusive_caps=1
       '')
-      + (
-        # T14 Gen2 Intel (Tiger Lake) suspend fixes:
-        # MHI (Quectel WWAN modem) returns -EBUSY on suspend, aborting sleep.
-        # IPU6 camera driver breaks s2idle on kernel 6.16+.
-        optionalString (model == "ThinkPadT14Gen2Intel") ''
-          blacklist mhi
-          blacklist mhi_ep
-          blacklist mhi_net
-          blacklist mhi_pci_generic
-          blacklist mhi_wwan_ctrl
-          blacklist mhi_wwan_mbim
-          blacklist intel_ipu6
-          blacklist intel_ipu6_psys
-        ''
-      );
+      # The modem and camera have separate suspend workarounds.
+      + optionalString node.needsMhiBlacklisted ''
+        blacklist mhi
+        blacklist mhi_ep
+        blacklist mhi_net
+        blacklist mhi_pci_generic
+        blacklist mhi_wwan_ctrl
+        blacklist mhi_wwan_mbim
+      ''
+      + optionalString node.needsIpu6Blacklisted ''
+        blacklist intel_ipu6
+        blacklist intel_ipu6_psys
+      '';
 
     kernelParams = lib.concatLists [
       (
-        if isRpi3b then
+        if node.needsRpi3bBootParameters then
           [
             "cma=32M"
             "console=ttyS0,115200n8"
@@ -501,11 +304,9 @@ mkIf behavesAs.bareMetal {
       # cwsr_enable=0: prevents MES "failed to respond" hangs during compute.
       # gpu_recovery=1: auto-recover from GPU hangs instead of hard-lock.
       # dcdebugmask=0x200: disables PSR2-SU (keeps legacy PSR for battery).
-      (optionals gpuUsesAmdGpu [
-        "amdgpu.cwsr_enable=0"
-        "amdgpu.gpu_recovery=1"
-        "amdgpu.dcdebugmask=0x200"
-      ])
+      (optional node.disablesAmdComputeWaveSaveRestore "amdgpu.cwsr_enable=0")
+      (optional node.needsAmdGpuRecovery "amdgpu.gpu_recovery=1")
+      (optional node.needsAmdPanelWorkaround "amdgpu.dcdebugmask=0x200")
       # largeAI GPU tuning — expose 5/6 of unified RAM to GPU via TTM
       # Without this, Vulkan only sees ~64GB on 128GB Strix Halo.
       (optionals (behavesAs.center) [
@@ -515,16 +316,12 @@ mkIf behavesAs.bareMetal {
       # T14 Gen2 Intel (Tiger Lake) — touchpad and suspend fixes.
       # i8042.nomux: fixes erratic cursor / ghost touches from AUX mux conflict.
       # acpi.ec_no_wakeup: prevents spurious EC wakeups on ThinkPads.
-      (optionals (model == "ThinkPadT14Gen2Intel") [
-        "i8042.nomux=1"
-        "acpi.ec_no_wakeup=1"
-      ])
-      (optionals (model == "ThinkPadT14Gen5Intel") [
-        "acpi_mask_gpe=0x6D"
-      ])
-      (optionals (hibernatesOnBattery && modelFacts ? swapFileResumeOffset) [
-        "resume_offset=${toString modelFacts.swapFileResumeOffset}"
-      ])
+      (optional node.disablesAuxMultiplexing "i8042.nomux=1")
+      (optional node.disablesEcWakeup "acpi.ec_no_wakeup=1")
+      (optional node.needsAcpiGpe6dMasked "acpi_mask_gpe=0x6D")
+      (optional (
+        resume != null && resume.swapFileOffset != null
+      ) "resume_offset=${toString resume.swapFileOffset}")
     ];
 
   };
@@ -541,14 +338,14 @@ mkIf behavesAs.bareMetal {
 
   # Reapply model-specific device wake policy at boot and before every sleep.
   # Do not mask shared GPEs: Ethernet/USB wake requests are disabled at source.
-  systemd.services.disable-spurious-wakeups = mkIf suspendWakePolicy.enabled {
+  systemd.services.disable-spurious-wakeups = mkIf node.suppressesSpuriousWake {
     description = "Disable model-specific spurious suspend wake sources";
     before = [ "sleep.target" ];
     wantedBy = [ "multi-user.target" ];
     requiredBy = [ "sleep.target" ];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = suspendWakePolicy.script;
+      ExecStart = disableSpuriousWakeups;
     };
   };
 
@@ -577,23 +374,17 @@ mkIf behavesAs.bareMetal {
     ]
     # Disable XHCI wakeup at PCI level. Gen5 firmware shares GPE 0x6D with
     # other devices: disable this observed wake source, not the shared GPE.
-    ++
-      optionals
-        (builtins.elem model [
-          "ThinkPadT14Gen2Intel"
-          "ThinkPadT14Gen5Intel"
-        ])
-        [
-          "w /sys/devices/pci0000:00/0000:00:14.0/power/wakeup - - - - disabled"
-        ];
+    ++ optional node.disablesXhciPciWake "w /sys/devices/pci0000:00/0000:00:14.0/power/wakeup - - - - disabled";
 
-  powerManagement =
-    let
-      pmBase = {
-        powertop.enable = true;
-      };
-    in
-    pmBase // (optionalAttrs hasModelSpecificPowerTweaks modelSpecificPowerTweaks."${model}");
+  powerManagement = {
+    powertop.enable = true;
+  }
+  // optionalAttrs node.disablesThinkpadPowerLed {
+    powerUpCommands = ''
+      echo 0 > /sys/devices/platform/thinkpad_acpi/leds/tpacpi::power/brightness
+    '';
+    powerDownCommands = "";
+  };
 
   programs = { };
 
@@ -603,9 +394,9 @@ mkIf behavesAs.bareMetal {
     systemPackages =
       with pkgs;
       [ lm_sensors ]
-      ++ optionals chipIsIntel intelUtils
-      ++ optionals size.large [ v4l-utils ]
-      ++ optionals (size.max && behavesAs.edge) waydroidPackages;
+      ++ optionals node.usesIntelTools intelUtils
+      ++ optionals sizeAtLeast.large [ v4l-utils ]
+      ++ optionals (sizeAtLeast.max && behavesAs.edge) waydroidPackages;
 
   };
 
@@ -616,7 +407,7 @@ mkIf behavesAs.bareMetal {
     fwupd.enable = true;
 
     geoclue2 = {
-      enable = size.min;
+      enable = sizeAtLeast.min;
       enableDemoAgent = lib.mkOverride 0 true;
       enableStatic = fixedLocation != null;
       staticLatitude = geoclueLocation.latitude;
@@ -635,16 +426,16 @@ mkIf behavesAs.bareMetal {
     };
 
     localtimed = {
-      enable = size.min;
+      enable = sizeAtLeast.min;
     };
 
     printing = {
       enable = true;
-      cups-pdf.enable = size.min;
+      cups-pdf.enable = sizeAtLeast.min;
       drivers = printingDriversPkgs;
     };
 
-    throttled.enable = needsIntelThrottlingFix;
+    throttled.enable = node.needsIntelThrottlingFix;
 
     udev = {
       packages = [ wisprKeyboardUaccessRules ];
@@ -684,7 +475,7 @@ mkIf behavesAs.bareMetal {
       HandleLidSwitchDocked = lidSwitch.docked;
     };
 
-    thinkfan = mkIf isThinkpad {
+    thinkfan = mkIf node.usesThinkpadFanControl {
       enable = true;
       levels = thinkpadFanLevels;
       sensors = [
@@ -695,7 +486,7 @@ mkIf behavesAs.bareMetal {
       ];
     };
 
-    thermald = mkIf needsThinkpadThermalGuard {
+    thermald = mkIf node.needsThinkpadThermalGuard {
       enable = true;
       configFile = thermaldEightyDegreeConfiguration;
       ignoreCpuidCheck = true;
@@ -750,10 +541,10 @@ mkIf behavesAs.bareMetal {
 
   virtualisation = {
     # libvirtd + waydroid: Max-tier per Li (heavy: ~100MB libvirt,
-    # ~2GB waydroid). isLargeEdge now means size.large so these go
+    # ~2GB waydroid). isLargeEdge now means sizeAtLeast.large so these go
     # inline gated on Max + edge instead.
-    libvirtd.enable = size.max && behavesAs.edge;
-    waydroid.enable = size.max && behavesAs.edge;
-    spiceUSBRedirection.enable = size.large;
+    libvirtd.enable = sizeAtLeast.max && behavesAs.edge;
+    waydroid.enable = sizeAtLeast.max && behavesAs.edge;
+    spiceUSBRedirection.enable = sizeAtLeast.large;
   };
 }

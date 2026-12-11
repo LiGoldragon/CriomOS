@@ -7,14 +7,13 @@
 let
   inherit (inputs.nixpkgs) lib;
 
-  horizonNode = import ../../fixtures/horizon-node.nix { inherit lib; };
+  hardware = (import ../../fixtures/horizon-node.nix { inherit lib; }).hardware;
 
   node =
     fixedLocation:
-    horizonNode.node {
+    lib.recursiveUpdate hardware.generic {
       inherit fixedLocation;
       behavesAs.edge = true;
-      machine.hardware.model = "all-x86-64";
     };
 
   configurationFor =

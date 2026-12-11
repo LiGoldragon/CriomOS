@@ -9,7 +9,7 @@
 }:
 let
   node = horizon.node;
-  receivesBuilds = (node.isRemoteNixBuilder or false) && (node.behavesAs.center or false);
+
   system = pkgs.stdenv.hostPlatform.system;
   cfg = config.criomos.rustIteration;
   baseToolchain = inputs.criomos-home.inputs.base.packages.${system}.toolchain;
@@ -33,8 +33,8 @@ in
   options.criomos.rustIteration = {
     enable = lib.mkOption {
       type = lib.types.bool;
-      default = receivesBuilds;
-      defaultText = lib.literalExpression "horizon.node.isRemoteNixBuilder && horizon.node.behavesAs.center";
+      default = node.isDedicatedNixBuilder;
+      defaultText = lib.literalExpression "horizon.node.isDedicatedNixBuilder";
       description = "Provide build-base's Rust iteration toolchain in the host's system profile.";
     };
     targetDirectory = lib.mkOption {
