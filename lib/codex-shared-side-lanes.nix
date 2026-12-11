@@ -27,9 +27,9 @@ let
       target = "${home.xdg.configHome}/systemd/user/${name}";
       source = home.home.file.${target}.source;
       config = (permissionPlan home.home.activation.mergeCodex0177PermissionDefaults) // {
-        # Hexis also writes a snapshot and lock. The standalone loader sets
-        # XDG_STATE_HOME only for that invocation, not the user manager.
-        stateDirectory = "${shared.homeDirectory}/hexis-state";
+        # Pinned Hexis resolves snapshot/lock under $HOME/.local/state/hexis.
+        # Only that invocation gets this home; the endpoint and manager do not.
+        applyHome = "${shared.homeDirectory}/hexis-home";
       };
       clients = {
         flow = shared.clientExecutable;
@@ -38,7 +38,7 @@ let
       plan = pkgs.writeText "codex-shared-side-lane.json" (builtins.toJSON {
         inherit homeDirectory config clients;
         unit = { inherit name source target; };
-        requiresAbsent = [ config.path config.stateDirectory target ];
+        requiresAbsent = [ config.path config.applyHome target ];
         requiresDirectory = builtins.dirOf target;
         add = [ "createConfig" "linkUnit" "reloadUserManager" ];
         remove = [
