@@ -21,7 +21,7 @@ let
     dns-priority = 90;
   };
 in
-lib.mkIf (policy != null) {
+lib.mkIf horizon.node.behavesAs.preferredWiredInternet {
   assertions = [
     {
       assertion = config.networking.networkmanager.enable;

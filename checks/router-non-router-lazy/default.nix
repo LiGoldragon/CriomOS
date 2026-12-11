@@ -9,7 +9,10 @@ let
     tailnetBaseDomain = "tailnet.goldragon.criome";
     node = {
       name = "router-laziness-fixture";
-      behavesAs = { inherit router; };
+      behavesAs = {
+        inherit router;
+        routerUsbParentPowerOn = false;
+      };
     };
   };
 

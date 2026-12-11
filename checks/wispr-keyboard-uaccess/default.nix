@@ -13,7 +13,13 @@ let
 
   horizon.node = horizonNode.node {
     machine.hardware.model = "all-x86-64";
-    size = "Medium";
+    # A Medium size reaches Min and Medium, not Large or Max.
+    sizeAtLeast = {
+      min = true;
+      medium = true;
+      large = false;
+      max = false;
+    };
   };
 
   configuration =

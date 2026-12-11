@@ -5,18 +5,7 @@
 }:
 let
   inherit (lib) boolToString;
-  sizeMagnitude = horizon.node.size;
-  size = {
-    medium = builtins.elem sizeMagnitude [
-      "Medium"
-      "Large"
-      "Max"
-    ];
-    large = builtins.elem sizeMagnitude [
-      "Large"
-      "Max"
-    ];
-  };
+  size = horizon.node.sizeAtLeast;
 in
 {
   nix = {

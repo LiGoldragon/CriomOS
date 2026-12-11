@@ -16,29 +16,27 @@ let
   bool = value: if value then "true" else "false";
 
   baseNode = {
-    capabilities = [ ];
+    behavesAs = {
+      tailnetClient = false;
+      personaDevelopment = false;
+    };
   };
 
   personaOnlyNode = {
-    capabilities = [
-      {
-        kind = "personaDevelopment";
-        capabilities = [ "GitoliteServer" ];
-      }
-    ];
+    behavesAs = {
+      tailnetClient = false;
+      personaDevelopment = true;
+    };
   };
 
   # The previously mirror-eligible shape: a cluster tailnet member that also
   # carries PersonaDevelopment (ouranos). Before the disable, mirror.service ran
   # here; it must now be absent too.
   mirrorEligibleNode = {
-    capabilities = [
-      { kind = "tailnetClient"; }
-      {
-        kind = "personaDevelopment";
-        capabilities = [ "GitoliteServer" ];
-      }
-    ];
+    behavesAs = {
+      tailnetClient = true;
+      personaDevelopment = true;
+    };
   };
 
   configurationFor =

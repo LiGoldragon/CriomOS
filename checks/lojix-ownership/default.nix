@@ -20,7 +20,20 @@ let
     inherit hasPublicKey name;
     role = "Unlimited";
     size = "Min";
+    sizeAtLeast = {
+      min = true;
+      medium = false;
+      large = false;
+      max = false;
+    };
     trust = "Min";
+    capabilities = [ ];
+    hasEnabled = {
+      agentStack = false;
+      codexCandidate = false;
+      stableCodex = false;
+      nexusDevelopment = false;
+    };
     keyboard = "Colemak";
     style = "Emacs";
     githubId = name;
@@ -68,6 +81,7 @@ let
       behavesAs = {
         edge = false;
         largeAi = false;
+        personaDevelopment = true;
       };
       capabilities = [
         {
@@ -173,12 +187,15 @@ let
       specialArgs = {
         inherit inputs;
         horizon = {
-          node.capabilities = [
-            {
-              kind = "personaDevelopment";
-              capabilities = [ ];
-            }
-          ];
+          node = {
+            behavesAs.personaDevelopment = true;
+            capabilities = [
+              {
+                kind = "personaDevelopment";
+                capabilities = [ ];
+              }
+            ];
+          };
           inherit users;
         };
       };

@@ -23,6 +23,13 @@ let
     iso = false;
     largeAi = false;
     router = false;
+    nordvpn = false;
+    wifiCertificate = false;
+    tailnetClient = false;
+    tailnetController = false;
+    usbDownlink = false;
+    preferredWiredInternet = false;
+    routerUsbParentPowerOn = false;
   };
 
   baseNode = {
@@ -73,6 +80,10 @@ let
   };
 
   tailnetControllerRouterNode = routerNode // {
+    behavesAs = routerNode.behavesAs // {
+      tailnetClient = true;
+      tailnetController = true;
+    };
     capabilities = [
       {
         kind = "tailnetClient";

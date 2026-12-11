@@ -32,22 +32,7 @@ let
     else
       fixedLocation;
   inherit (horizon.node) behavesAs;
-  sizeMagnitude = horizon.node.size;
-  size = {
-    min = builtins.elem sizeMagnitude [
-      "Min"
-      "Medium"
-      "Large"
-      "Max"
-    ];
-    large = builtins.elem sizeMagnitude [
-      "Large"
-      "Max"
-    ];
-    max = sizeMagnitude == "Max";
-  };
-  nodeServices = import ../node-services.nix { inherit lib; };
-  capabilities = horizon.node.capabilities;
+  size = horizon.node.sizeAtLeast;
 
   # A Horizon projection says what the machine is: `machine.hardware.model` is
   # an operator-supplied string.  What it means for this system is CriomOS's
@@ -416,7 +401,7 @@ let
   # Operator opt-in via the projected printing capability. The
   # bundle is ~300-500 MB (hplip, samsung, epson) — only worth installing
   # on nodes that actually have a printer reachable.
-  printingDriversPkgs = lib.optionals (nodeServices.has capabilities "printing") (
+  printingDriversPkgs = lib.optionals behavesAs.printing (
     with pkgs;
     [
       gutenprint # Drivers for many different printers from many different vendors.
@@ -469,7 +454,7 @@ let
   #   support); dropped from default closure pending a real consumer.
   chipGen = horizon.node.machine.hardware.chipGeneration;
   igpuIsModern = chipGen != null && chipGen >= 12;
-  wantsHwVideoAccel = nodeServices.has capabilities "hardwareVideo";
+  wantsHwVideoAccel = behavesAs.hardwareVideo;
 
   intelGpuDrivers =
     if gpuUsesVaapi then

@@ -12,7 +12,12 @@ let
     specialArgs = {
       horizon = {
         node = {
-          size = "Min";
+          sizeAtLeast = {
+            min = true;
+            medium = false;
+            large = false;
+            max = false;
+          };
           behavesAs = {
             edge = true;
             iso = false;

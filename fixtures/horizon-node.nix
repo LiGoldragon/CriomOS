@@ -6,7 +6,11 @@
 #
 #   horizon-cli --node atlas < horizon-definition.datom
 #
-# run against the horizon-rs revision this flake pins.  Lojix's materialized
+# run with horizon-cli 0.23.1, horizon-rs revision
+# 86bbd2134d5551308582b80f21e2159e8c7e3f01
+# (github:LiGoldragon/horizon-rs/86bbd2134d5551308582b80f21e2159e8c7e3f01#horizon-cli).
+# This flake pins no horizon-rs; the revision is the one that produced the
+# committed file.  Lojix's materialized
 # `horizon` input is `builtins.fromJSON (builtins.readFile ./horizon.json)` over
 # that same serialization, so a check reading this file sees precisely the
 # attribute set a deploy-time evaluation sees.  `horizon-definition.datom` is

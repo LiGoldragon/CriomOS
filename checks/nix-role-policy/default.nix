@@ -15,7 +15,12 @@ let
     isDispatcher = false;
     isNixCache = false;
     isRemoteNixBuilder = false;
-    size = "Min";
+    sizeAtLeast = {
+      min = true;
+      medium = false;
+      large = false;
+      max = false;
+    };
   };
 
   serviceNode = baseNode // {
@@ -48,7 +53,12 @@ let
     isDispatcher = true;
     isNixCache = true;
     isRemoteNixBuilder = true;
-    size = "Large";
+    sizeAtLeast = {
+      min = true;
+      medium = true;
+      large = true;
+      max = false;
+    };
   };
 
   edgeBuilderNode = serviceNode // {

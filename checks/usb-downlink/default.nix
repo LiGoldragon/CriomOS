@@ -11,6 +11,11 @@ let
     ipv4Network = network;
   };
 
+  # The fixtures carry only UsbDownlink capabilities, so a node has the
+  # capability exactly when its list is not empty; Horizon projects that as
+  # the boolean the modules read.
+  usbDownlinkOf = capabilities: capabilities != [ ];
+
   edge =
     capabilities:
     lib.nixosSystem {
@@ -23,6 +28,7 @@ let
           behavesAs = {
             router = false;
             center = false;
+            usbDownlink = usbDownlinkOf capabilities;
           };
         };
       };
@@ -45,6 +51,7 @@ let
           behavesAs = {
             router = false;
             center = true;
+            usbDownlink = usbDownlinkOf capabilities;
           };
         };
       };
@@ -65,7 +72,11 @@ let
           node = {
             name = "usb-downlink-router-fixture";
             inherit capabilities;
-            behavesAs.router = true;
+            behavesAs = {
+              router = true;
+              usbDownlink = usbDownlinkOf capabilities;
+              routerUsbParentPowerOn = false;
+            };
             network.routerInterfaces = {
               wan = "eno1";
               wlan = "wlan0";

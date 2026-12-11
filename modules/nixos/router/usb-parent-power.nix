@@ -23,8 +23,12 @@ let
     ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", DEVPATH=="/devices/*/${device.pciControllerAddress}/usb*/[0-9]*-${toString device.rootPort}", ATTR{devpath}=="${toString device.rootPort}", ATTR{idVendor}=="${device.usbVendorId}", ATTR{idProduct}=="${device.usbProductId}", ATTR{bcdDevice}=="${device.usbDeviceRevision}", ATTR{serial}=="${device.usbSerialNumber}", PROGRAM=="${pkgs.coreutils}/bin/cat /proc/sys/kernel/hostname", RESULT=="${hostName}", ATTR{power/control}="on"
   '';
   declaration =
-    lib.findFirst (capability: capability.kind or null == "routerUsbParentPowerOn") { devices = [ ]; }
-      (horizon.node.capabilities or [ ]);
+    if horizon.node.behavesAs.routerUsbParentPowerOn then
+      lib.findFirst (capability: capability.kind or null == "routerUsbParentPowerOn") { devices = [ ]; } (
+        horizon.node.capabilities or [ ]
+      )
+    else
+      { devices = [ ]; };
   apply = device: ''
     ${applyPolicy} ${lib.escapeShellArgs [
       "/sys/bus/pci/devices"

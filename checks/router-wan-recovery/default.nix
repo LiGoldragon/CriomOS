@@ -8,6 +8,7 @@ let
     node = {
       name = "router-wan-recovery-fixture";
       behavesAs.router = true;
+      behavesAs.routerUsbParentPowerOn = false;
       network.routerInterfaces = {
         wan = "eno1";
         wlan = "wlan0";

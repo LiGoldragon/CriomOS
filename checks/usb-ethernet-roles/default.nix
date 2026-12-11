@@ -16,6 +16,7 @@ let
       specialArgs.horizon.node.behavesAs = {
         center = !networkManager;
         router = false;
+        usbDownlink = false;
       };
       modules = [
         ../../modules/nixos/network/usb-ethernet-role-rule.nix

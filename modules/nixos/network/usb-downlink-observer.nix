@@ -2,8 +2,7 @@
 # Kea, resolved, NAT and the firewall remain owned by usb-downlink.nix.
 { config, lib, pkgs, horizon, ... }:
 let
-  capabilities = horizon.node.capabilities or [ ];
-  declared = builtins.any (capability: builtins.isAttrs capability && (capability.kind or null) == "usbDownlink") capabilities;
+  declared = horizon.node.behavesAs.usbDownlink;
   isRouter = horizon.node.behavesAs.router or false;
   observer = pkgs.callPackage ../../../packages/usb-downlink-observer { inherit pkgs; };
 in {

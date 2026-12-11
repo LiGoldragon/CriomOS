@@ -8,6 +8,7 @@ let
     node = {
       name = "prometheus-usb-downlink-fixture";
       behavesAs.router = true;
+      behavesAs.routerUsbParentPowerOn = false;
       network.routerInterfaces = {
         wan = "eno1";
         wlan = "wlan0";
@@ -40,6 +41,7 @@ let
     node.behavesAs = {
       center = true;
       router = false;
+      usbDownlink = false;
     };
   };
   center = lib.nixosSystem {

@@ -82,6 +82,7 @@ let
     node = {
       name = "prometheus";
       network.nodeIp = "10.0.0.2/24";
+      behavesAs.vmTesting = true;
       capabilities = [
         {
           kind = "vmTesting";
@@ -99,6 +100,7 @@ let
     node = {
       name = "gpu-lab";
       network.nodeIp = "10.0.0.9/24";
+      behavesAs.vmTesting = true;
       capabilities = [
         {
           kind = "vmTesting";

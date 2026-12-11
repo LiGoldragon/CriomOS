@@ -7,7 +7,12 @@
 let
   inherit (inputs.nixpkgs) lib;
 
-  size = "Medium";
+  sizeAtLeast = {
+    min = true;
+    medium = true;
+    large = false;
+    max = false;
+  };
 
   edgeConfiguration =
     (lib.nixosSystem {
@@ -15,7 +20,7 @@ let
       specialArgs = {
         horizon = {
           node = {
-            inherit size;
+            inherit sizeAtLeast;
             behavesAs.edge = true;
           };
         };
@@ -34,7 +39,7 @@ let
         horizon = {
           exNodes = { };
           node = {
-            inherit size;
+            inherit sizeAtLeast;
             keyboard = "Colemak";
             behavesAs = {
               edge = true;
@@ -62,7 +67,7 @@ let
           keyboard = "Colemak";
           behavesAs.edge = true;
           machine.hardware.model = "all-x86-64";
-          inherit size;
+          inherit sizeAtLeast;
         };
       };
       modules = [
