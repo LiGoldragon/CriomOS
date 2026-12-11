@@ -1,0 +1,17 @@
+{
+  "store": "/nix/store",
+  "database": "/nix/var/nix/db",
+  "rootDirectory": "/nix/var/nix/gcroots",
+  "indirectRootDirectory": "/nix/var/nix/gcroots/auto",
+  "profileDirectory": "/nix/var/nix/profiles",
+  "registry": "/nix/var/nix/profiles/registry",
+  "registryCommand": "nix-store-registry",
+  "collectorUnit": "nix-store-collection",
+  "stateDirectory": "nix-store-collection",
+  "ledgerFile": "ledger.datom",
+  "useIdentifier": "nix-store-use",
+  "halfLifeDays": 14,
+  "keptLinkNames": [ "current-home", "current-system", "booted-system" ],
+  "keptGenerationTargets": [ "/run/booted-system" ],
+  "absentHeadroomWarning": "This node declares no Headroom, so nothing collects its Nix store."
+}

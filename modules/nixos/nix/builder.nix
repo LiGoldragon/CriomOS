@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   horizon,
   ...
@@ -17,7 +18,7 @@ let
     isDispatcher
     ;
 
-  receivesBuilds = isRemoteNixBuilder && (horizon.node.behavesAs.center or false);
+  inherit (config.criomos.nix) receivesBuilds;
 
   nixSystemName =
     system:
@@ -55,6 +56,8 @@ let
   };
 in
 {
+  imports = [ ./role.nix ];
+
   assertions = [
     {
       assertion = !isRemoteNixBuilder || receivesBuilds;

@@ -51,6 +51,17 @@ let
     size = "Large";
   };
 
+  headroom = {
+    low = 40;
+    high = 80;
+  };
+  collectingBaseNode = baseNode // {
+    inherit headroom;
+  };
+  collectingServiceNode = serviceNode // {
+    inherit headroom;
+  };
+
   edgeBuilderNode = serviceNode // {
     behavesAs.center = false;
     buildCores = 1;
@@ -83,8 +94,21 @@ let
   serviceConfiguration = (configurationFor serviceNode).config;
   edgeBuilderConfiguration = (configurationFor edgeBuilderNode).config;
 
+  collectingBaseConfiguration = (configurationFor collectingBaseNode).config;
+  collectingServiceConfiguration = (configurationFor collectingServiceNode).config;
+
   baseExtraOptions = baseConfiguration.nix.extraOptions;
   serviceExtraOptions = serviceConfiguration.nix.extraOptions;
+
+  collection = lib.importJSON ../../modules/nixos/nix/store-collection.json;
+  collects = configuration: builtins.hasAttr collection.collectorUnit configuration.systemd.services;
+  warnsOfNoHeadroom = configuration: builtins.elem collection.absentHeadroomWarning configuration.warnings;
+  editsRegistry =
+    configuration:
+    builtins.any (
+      package: (package.name or "") == collection.registryCommand
+    ) configuration.environment.systemPackages;
+  recordsBuilds = configuration: (configuration.nix.settings.post-build-hook or null) != null;
 in
 pkgs.runCommand "nix-role-policy" { } ''
   set -eu
@@ -141,8 +165,31 @@ pkgs.runCommand "nix-role-policy" { } ''
 
   printf '%s' ${lib.escapeShellArg baseExtraOptions} | grep -F 'flake-registry ='
   printf '%s' ${lib.escapeShellArg baseExtraOptions} | grep -F 'experimental-features = nix-command flakes recursive-nix'
+  # Retention follows role: only the builder keeps derivations, and no node
+  # keeps outputs by rule.
+  printf '%s' ${lib.escapeShellArg baseExtraOptions} | grep -F 'keep-derivations = false'
+  printf '%s' ${lib.escapeShellArg baseExtraOptions} | grep -F 'keep-outputs = false'
   printf '%s' ${lib.escapeShellArg serviceExtraOptions} | grep -F 'keep-derivations = true'
-  printf '%s' ${lib.escapeShellArg serviceExtraOptions} | grep -F 'keep-outputs = true'
+  printf '%s' ${lib.escapeShellArg serviceExtraOptions} | grep -F 'keep-outputs = false'
+
+  # A node with no Headroom collects nothing, and evaluation says so. The
+  # builder carries the registry's editor whether or not it collects.
+  test ${lib.escapeShellArg (bool (collects baseConfiguration))} = false
+  test ${lib.escapeShellArg (bool (warnsOfNoHeadroom baseConfiguration))} = true
+  test ${lib.escapeShellArg (bool (editsRegistry baseConfiguration))} = false
+  test ${lib.escapeShellArg (bool (collects serviceConfiguration))} = false
+  test ${lib.escapeShellArg (bool (editsRegistry serviceConfiguration))} = true
+  test ${lib.escapeShellArg (bool (recordsBuilds serviceConfiguration))} = false
+
+  # A node with Headroom collects, started by a write to Nix's database. Only
+  # the builder records its builds.
+  test ${lib.escapeShellArg (bool (collects collectingBaseConfiguration))} = true
+  test ${lib.escapeShellArg (bool (warnsOfNoHeadroom collectingBaseConfiguration))} = false
+  test ${lib.escapeShellArg collectingBaseConfiguration.systemd.paths.${collection.collectorUnit}.pathConfig.PathModified} = ${lib.escapeShellArg collection.database}
+  test ${lib.escapeShellArg (bool (recordsBuilds collectingBaseConfiguration))} = false
+  test ${lib.escapeShellArg (bool (editsRegistry collectingBaseConfiguration))} = false
+  test ${lib.escapeShellArg (bool (collects collectingServiceConfiguration))} = true
+  test ${lib.escapeShellArg (bool (recordsBuilds collectingServiceConfiguration))} = true
 
   touch "$out"
 ''

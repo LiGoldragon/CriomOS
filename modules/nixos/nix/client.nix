@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   horizon,
@@ -12,7 +13,7 @@ let
   inherit (horizon) node;
   inherit (horizon.node) cacheUrls;
 
-  dedicatedNixBuilder = (node.isRemoteNixBuilder or false) && (node.behavesAs.center or false);
+  dedicatedNixBuilder = config.criomos.nix.receivesBuilds;
   localBuildCores = if dedicatedNixBuilder then (node.buildCores or 2) else 2;
   # Compilation is served only by the projected center builder. Client and
   # edge roles have no local fallback slot.
@@ -57,6 +58,8 @@ let
   );
 in
 {
+  imports = [ ./role.nix ];
+
   users.groups.nixdev = { };
 
   nix = {
