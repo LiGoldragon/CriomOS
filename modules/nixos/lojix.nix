@@ -244,6 +244,9 @@ in
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
       path = [
+        # Lojix 0.26 runs a local Home activation and profile set through
+        # bash, outer and inner, found on this path.
+        pkgs.bash
         pkgs.coreutils
         pkgs.hostname
         pkgs.gitMinimal

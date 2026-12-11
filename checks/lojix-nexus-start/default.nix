@@ -48,6 +48,14 @@ pkgs.testers.nixosTest {
         "systemctl show lojix.service --property=ExecStart --value | grep -F 'argv[]=${lojixPackage}/bin/lojix-nexus ;'"
     )
 
+    # A local Home activation spawns bash through the running Nexus's own PATH.
+    # The first bash on that PATH is the one the module declares.
+    pid = machine.succeed("systemctl show lojix.service --property=MainPID --value").strip()
+    environment = machine.succeed(f"tr '\\0' '\\n' < /proc/{pid}/environ").splitlines()
+    search = next(entry[len("PATH="):] for entry in environment if entry.startswith("PATH="))
+    bash = next((f"{directory}/bash" for directory in search.split(":") if machine.execute(f"test -x {directory}/bash")[0] == 0), None)
+    assert bash == "${pkgs.bash}/bin/bash", f"the running Nexus's PATH reaches {bash!r}, not the declared bash: {search!r}"
+
     # One ordinary Query, over the ordinary socket, answered by the typed
     # vocabulary. A fresh store knows no node, so the reply is a typed
     # `Queried` carrying nothing — an answer, not a client or frame failure.
