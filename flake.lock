@@ -219,11 +219,11 @@
         "nixpkgs": "nixpkgs_23"
       },
       "locked": {
-        "lastModified": 1796941140,
+        "lastModified": 1796575197,
         "narHash": "sha256-d84SgLtQrdfTATod8y3PWR0qA+ed9/qyfQmW3g+8XVM=",
         "owner": "LiGoldragon",
         "repo": "build-base",
-        "rev": "4c0fca6e41e478eff827784d227dba87a9bab781",
+        "rev": "a019d3d7daedec5f799fbd11ec85b432a36eb15a",
         "type": "github"
       },
       "original": {
@@ -3423,11 +3423,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796943858,
-        "narHash": "sha256-MI/Cky3rRuskc3fI0Qf2lQJv6axKN9EEPKRio8MjHNU=",
+        "lastModified": 1796977368,
+        "narHash": "sha256-BGAwk/4CxFuHi+8rUK67+tMDF7lcCEosqr8pQ9VrXvo=",
         "owner": "LiGoldragon",
         "repo": "horizon-rs",
-        "rev": "86bbd2134d5551308582b80f21e2159e8c7e3f01",
+        "rev": "ebc68d4a0865bd35b68267b1a8868bb311022dac",
         "type": "github"
       },
       "original": {
@@ -3507,11 +3507,11 @@
         "horizon": "horizon_2"
       },
       "locked": {
-        "lastModified": 1796961636,
-        "narHash": "sha256-QZjUr0YPDOhvmlHlXUrV8aYVIpgBhH9P8LK8WcgxSBE=",
+        "lastModified": 1796980693,
+        "narHash": "sha256-P+YkGUmHg1bwtEVyZc+1Aq7RHH66nbR57RUbpIPXreE=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "950219a7a1a557e895aeb11656b704baec1942a9",
+        "rev": "67da66ab53bd622aee6546227d769149e420f41d",
         "type": "github"
       },
       "original": {

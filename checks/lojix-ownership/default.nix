@@ -146,6 +146,7 @@ let
   servicePathEnvironment =
     service: lib.makeBinPath service.path + ":" + lib.makeSearchPath "sbin" service.path;
   nexusEnvironment = nexus.environment;
+  seedService = fixture.config.systemd.services.lojix-target-tools;
   localUserName = fixture.config.services.lojix.user;
   localUserUid = fixture.config.users.users.${localUserName}.uid;
   expectedRuntimeSshAuthSocket = "/run/user/$(${pkgs.coreutils}/bin/id -u)/gnupg/S.gpg-agent.ssh";
@@ -171,6 +172,7 @@ let
           stateDirectoryPath = "/var/lib/lojix-explicit";
           runtimeDirectoryPath = "/run/lojix-explicit";
           nexusHost = "lojix-explicit";
+          targetTools = builtins.fromJSON (builtins.readFile ../../data/config/lojix/target-tools.json);
           sshAuthSocket = {
             mode = "path";
             path = explicitSshAuthSocket;
@@ -264,6 +266,21 @@ assert
     PATH = servicePathEnvironment nexus;
   };
 assert nexus.serviceConfig.User == localUserName;
+# The Nexus sends READY=1 once both sockets are bound; the target tools are
+# seeded by a oneshot ordered after it, and bash is no longer needed on the
+# service PATH since the effects run the configured bash by its path.
+assert nexus.serviceConfig.Type == "notify";
+assert !(builtins.elem pkgs.bash nexus.path);
+assert seedService.wantedBy == [ "lojix.service" ];
+assert seedService.after == [ "lojix.service" ];
+assert seedService.partOf == [ "lojix.service" ];
+assert seedService.serviceConfig.Type == "oneshot";
+assert seedService.serviceConfig.RemainAfterExit;
+assert seedService.serviceConfig.User == localUserName;
+assert seedService.environment.LOJIX_OWNER_SOCKET == "/run/lojix/meta.sock";
+assert
+  fixture.config.services.lojix.targetTools
+  == builtins.fromJSON (builtins.readFile ../../data/config/lojix/target-tools.json);
 assert
   explicitSocketNexus.environment == {
     PATH = servicePathEnvironment explicitSocketNexus;

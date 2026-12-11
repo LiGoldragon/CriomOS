@@ -51,6 +51,8 @@ lib.mkIf personaDevelopmentHost (
         sshAuthSocket.mode = "service-user-gpg-agent";
         # The local user is the Home this host activates through Lojix.
         userBus = "service-user";
+        # The values are data, read from the JSON beside the other Lojix data.
+        targetTools = builtins.fromJSON (builtins.readFile ../../data/config/lojix/target-tools.json);
       };
     })
   ]
