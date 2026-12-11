@@ -15,6 +15,7 @@ let
       modules = [
         inputs.nixpkgs.nixosModules.readOnlyPkgs
         ../../modules/nixos/metal/default.nix
+        ../../modules/nixos/model-audio-output.nix
         { system.stateVersion = "26.05"; }
       ];
     }).config;
