@@ -96,17 +96,9 @@
 
     # Lojix Nexus — deployment authority. Its executable owns the default
     # state directory, store file and both socket paths; the NixOS module
-    # restates them rather than setting them.
-    # 6.0.0, carrying exactly one revision of every contract crate —
-    # `signal-lojix` 5.0.0 (4271b5ce), `meta-signal-lojix` 6.0.0 (35deec4e),
-    # `horizon-lib` 0.10.1 (40d04d25) — so the duplicate `meta-signal-lojix`
-    # that made 23f09f28 uncompilable cannot recur. The Nexus announces
-    # `(LojixNexusReady <ordinary> <meta>)` once both listeners are bound, and
-    # its own startup test now waits for that announcement instead of polling a
-    # five-second deadline: 5.0.0's test failed reproducibly on a loaded remote
-    # builder while passing on an idle one.
+    # restates them rather than setting them. Lojix builds on build-base and
+    # takes no nixpkgs input, so nothing here follows into it.
     lojix.url = "github:LiGoldragon/lojix";
-    lojix.inputs.nixpkgs.follows = "nixpkgs";
 
     # GPG → X.509 cert tool for WiFi PKI + node identity complex.
     # Consumed in modules/nixos/complex.nix.
@@ -114,7 +106,7 @@
     clavifaber.inputs.nixpkgs.follows = "nixpkgs";
     # clavifaber is the only direct LiGoldragon crate input that declares
     # a `rust-build` input — force it onto the top-level nightly rust-build.
-    # brightness-ctl, lojix, mirror, repository-ledger build via crane+fenix
+    # brightness-ctl, mirror, repository-ledger build via crane+fenix
     # directly (no rust-build input), so they take no follows here.
     clavifaber.inputs.rust-build.follows = "rust-build";
 
