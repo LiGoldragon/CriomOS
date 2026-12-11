@@ -675,6 +675,23 @@
         "type": "github"
       }
     },
+    "codex-side-lane-authorization": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797029482,
+        "narHash": "sha256-kpj3P4AgAcfpNkcy9dzp36QIy8Do6xYLVbwnMPqDDQo=",
+        "owner": "LiGoldragon",
+        "repo": "goldragon",
+        "rev": "f16b927508c0f20d63da884dca6c93fe59c0eac4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "goldragon",
+        "rev": "f16b927508c0f20d63da884dca6c93fe59c0eac4",
+        "type": "github"
+      }
+    },
     "core-checkup-source": {
       "flake": false,
       "locked": {
@@ -5059,6 +5076,7 @@
         "blueprint": "blueprint",
         "brightness-ctl": "brightness-ctl",
         "clavifaber": "clavifaber",
+        "codex-side-lane-authorization": "codex-side-lane-authorization",
         "criome": "criome",
         "criomos-home": "criomos-home",
         "criomos-lib": "criomos-lib",

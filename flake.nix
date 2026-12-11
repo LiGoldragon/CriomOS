@@ -31,6 +31,12 @@
     # XDG sockets. CriomOS-home follows this shared immutable release.
     orchestrate.url = "github:LiGoldragon/orchestrate";
 
+    # Standalone side-lane authorization; not a Home role or package selection.
+    codex-side-lane-authorization = {
+      url = "github:LiGoldragon/goldragon/f16b927508c0f20d63da884dca6c93fe59c0eac4";
+      flake = false;
+    };
+
     # Home profile — its own repo, own inputs (niri, noctalia, stylix, emacs…).
     criomos-home.url = "github:LiGoldragon/CriomOS-home";
     criomos-home.inputs.nixpkgs.follows = "nixpkgs";
@@ -278,6 +284,23 @@
         inherit lib pkgs;
         inherit (target.config.home-manager) users;
       };
+
+      codexSharedSideLaneInstaller =
+        let
+          authorization = inputs.codex-side-lane-authorization + "/installers/codex-shared-0177.json";
+          grant = builtins.fromJSON (builtins.readFile authorization);
+        in
+        if
+          horizon.cluster == grant.target.cluster
+          && horizon.node.name == grant.target.node
+          && builtins.hasAttr grant.target.user homeConfigurations
+        then
+          import ./lib/codex-shared-side-lane-installer {
+            inherit pkgs authorization;
+            bundle = inputs.self.codexSharedSideLanes.${grant.target.user};
+          }
+        else
+          throw "The installer authorization does not match the materialized Horizon target.";
 
       nixosConfigurations.target = target;
 
