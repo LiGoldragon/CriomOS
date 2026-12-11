@@ -74,7 +74,7 @@ class Publication:
     def announcement(self):
         stream = self.stream
         return (
-            f"PublicationReceived.{{ {{ {stream.repository_name} {stream.reference_name} }} "
+            f"{{ {{ {stream.repository_name} {stream.reference_name} }} "
             f"{self.old.text} {self.new.text} }}\n"
         ).encode("ascii")
 

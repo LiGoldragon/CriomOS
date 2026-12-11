@@ -13,7 +13,6 @@ Types
   ObjectId.String
   Publication.{ PublicationStream Old.ObjectId New.ObjectId }
   PublicationDigest.String
-  Announcement.[ PublicationReceived.Publication ]
   Refusal.[ Untrusted Invalid Unavailable ]
   Admission.[ Accepted.PublicationDigest Refused.Refusal ] ]
 ```

@@ -23,7 +23,7 @@ class AdmissionFixture:
             with request, request.makefile("rb") as stream:
                 text = stream.read(4096)
                 match = re.fullmatch(
-                    rb"PublicationReceived\.\{ \{ (\S+) (\S+) \} (\S+) (\S+) \}\n",
+                    rb"\{ \{ (\S+) (\S+) \} (\S+) (\S+) \}\n",
                     text,
                 )
                 if match is None:
