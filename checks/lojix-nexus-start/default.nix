@@ -88,11 +88,11 @@ pkgs.testers.nixosTest {
 
     # One ordinary Query, over the ordinary socket, answered by the typed
     # vocabulary. A fresh store knows no node, so the reply is a typed
-    # `Queried` carrying nothing — an answer, not a client or frame failure.
+    # `GenerationsQueried` carrying nothing — an answer, not a client or frame failure.
     reply = machine.succeed(
-        "LOJIX_ORDINARY_SOCKET=/run/lojix/ordinary.sock ${lojixPackage}/bin/lojix 'Query.ByNode.{ fixture-cluster fixture-node None }'"
+        "LOJIX_ORDINARY_SOCKET=/run/lojix/ordinary.sock ${lojixPackage}/bin/lojix 'QueryGenerations.ByNode.{ fixture-cluster fixture-node None }'"
     )
     machine.log(reply)
-    assert reply.startswith("Queried"), f"ordinary Query did not return a typed Queried reply: {reply!r}"
+    assert reply.startswith("GenerationsQueried.{"), f"ordinary Query did not return a typed GenerationsQueried reply: {reply!r}"
   '';
 }

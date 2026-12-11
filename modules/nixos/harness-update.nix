@@ -103,7 +103,7 @@ let
       deploy() {
         coproc WATCH { exec lojix "WatchDeployments.{ None Some.${horizon.cluster} Some.$2 }"; }
         read -r opened <&"''${WATCH[0]}"
-        case "$opened" in Watching.*) ;; *) say "$2 $1: the watch did not open ($opened)"; return 1 ;; esac
+        case "$opened" in DeploymentsWatched.*) ;; *) say "$2 $1: the watch did not open ($opened)"; return 1 ;; esac
         request="Deploy.UserEnvironment.{ ${horizon.cluster} $2 ${lojix.user} $proposal SecretsDirectory.$work/cluster/secrets github:${cfg.systemFlake}?rev=$system { ssh-ng://${lojix.user}@$3 ${lojix.user}@$3 } Horizon { homeConfigurations.${lojix.user}.activationPackage } HomeManagerNixProfileV1 $1 RequireImmutable Some.@/etc/nix/machines [] }"
         identifier="$(lojix-meta "$request" | grep -oE 'DeployAccepted\.\{ [0-9]+' | grep -oE '[0-9]+$')" || {
           say "$2 $1 refused"
