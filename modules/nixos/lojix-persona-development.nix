@@ -53,6 +53,8 @@ lib.mkIf personaDevelopmentHost (
         # The local user is the Home this host activates through Lojix.
         userBus = "service-user";
       };
+      # The harness update runs where Lojix runs; its settings are data.
+      criomos.harnessUpdate = builtins.fromJSON (builtins.readFile ../../data/config/harness-update/settings.json);
     })
   ]
 )

@@ -116,6 +116,7 @@ let
       inputs.home-manager.nixosModules.home-manager
       ../../modules/nixos/lojix.nix
       ../../modules/nixos/lojix-persona-development.nix
+      ../../modules/nixos/harness-update.nix
       ../../modules/nixos/users.nix
       ../../modules/nixos/userHomes.nix
       {
@@ -185,6 +186,7 @@ let
       modules = [
         ../../modules/nixos/lojix.nix
         ../../modules/nixos/lojix-persona-development.nix
+        ../../modules/nixos/harness-update.nix
         {
           system.stateVersion = "26.05";
         }

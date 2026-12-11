@@ -55,7 +55,7 @@ let
       say() { printf '%s\n' "$*" | tee -a "$report"; }
       notify() {
         text="$(tr '\n' ' ' < "$report" | sed 's/«/"/g; s/»/"/g')"
-        ${cfg.notifyCommand} "Send.{ ${cfg.notifyAddress} Soft.Notice.«Harness update: $text» }" || true
+        ${cfg.notifyCommand} "Send.{ ${cfg.notifyAddress} Notice.«Harness update: $text» }" || true
       }
       trap 'say "stopped at line $LINENO"; notify' ERR
 
@@ -196,8 +196,7 @@ in
     };
     notifyAddress = mkOption {
       type = types.str;
-      default = "{ Psyche core Opus }";
-      description = "The address the result is sent to.";
+      description = "The address the result is sent to, a Flow faculty written { Role Domain }. This module has no default; the value is data, data/config/harness-update/settings.json.";
     };
   };
 
