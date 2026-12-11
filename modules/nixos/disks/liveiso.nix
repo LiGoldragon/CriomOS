@@ -1,7 +1,7 @@
 {
-  pkgs,
   lib,
   horizon,
+  modulesPath,
   ...
 }:
 let
@@ -9,11 +9,13 @@ let
   inherit (horizon) node;
   inherit (horizon.node) behavesAs;
 
-  criomosVersion = "unversioned"; # TODO
-
+  # The image is named by its node, as the vision's datom names it
+  # (live-install-minimal, live-install-graphical); the volume label is at
+  # most 32 bytes (ISO 9660), so a node name is at most 32 characters.
+  imageName = node.name;
 in
 {
-  users.users.root.initialPassword = "r";
+  imports = [ (modulesPath + "/installer/cd-dvd/iso-image.nix") ];
 
   boot = {
     supportedFilesystems = mkOverride 10 [
@@ -30,9 +32,10 @@ in
 
   hardware.enableAllFirmware = behavesAs.bareMetal;
 
+  image.baseName = lib.mkForce imageName;
+
   isoImage = {
-    isoBaseName = lib.mkForce "CriomOS-isoImage-${node.criomeDomainName}";
-    volumeID = "CriomOS-${criomosVersion}-${pkgs.stdenv.hostPlatform.uname.processor}";
+    volumeID = imageName;
 
     makeUsbBootable = true;
     makeEfiBootable = true;

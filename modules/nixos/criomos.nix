@@ -4,6 +4,7 @@
 
 {
   lib,
+  horizon,
   deployment ? {
     includeHome = true;
   },
@@ -50,6 +51,9 @@ in
     # plus networking.hosts entries from horizon.exNodes
     ./edge/default.nix
   ]
+  # The live installation image: only a node that behaves as iso (Live on
+  # bare metal) is an image; it carries no installation and no home.
+  ++ lib.optional horizon.node.behavesAs.iso ./disks/liveiso.nix
   ++ lib.optionals includeHome [
     ./userHomes.nix
   ]

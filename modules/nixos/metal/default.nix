@@ -18,7 +18,12 @@ let
     optionalString
     optionalAttrs
     ;
-  inherit (horizon.node.machine.hardware) model;
+  # A live installation image has no model of its own (the generic installer
+  # nodes carry none): it is the generic machine, the one a model-less image
+  # boots on.  Any other bare-metal node without a model is still an error
+  # below.
+  declaredModel = horizon.node.machine.hardware.model;
+  model = if declaredModel == null && horizon.node.behavesAs.iso then "all-x86-64" else declaredModel;
   suspendWakePolicy = import ./suspend-wake-policy.nix { inherit lib pkgs model; };
   fixedLocation = horizon.node.fixedLocation or null;
   geoclueLocation =
@@ -498,8 +503,9 @@ mkIf behavesAs.bareMetal {
 
     # Broad firmware remains enabled for normal deployments, while
     # synthetic/home-off builds can opt out and rely on model-specific
-    # firmware below.
-    enableAllFirmware = includeAllFirmware;
+    # firmware below.  A live installation image boots on any machine, so it
+    # always carries every firmware (liveiso.nix states the same).
+    enableAllFirmware = includeAllFirmware || behavesAs.iso;
 
     firmware = modelSpecificFirmware;
 
