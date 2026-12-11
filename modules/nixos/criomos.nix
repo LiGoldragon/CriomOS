@@ -76,6 +76,9 @@ in
     inputs.microvm.nixosModules.host
   ];
 
+  # Managed Codex policy covers all user homes and app-server versions.
+  environment.etc."codex/requirements.toml".source = ../../data/config/codex/requirements.toml;
+
   # dconf-service is enabled cluster-wide so the system D-Bus always
   # has `ca.desrt.dconf` registered. home-manager's dconfSettings
   # activation (which stylix populates regardless of host role) then
