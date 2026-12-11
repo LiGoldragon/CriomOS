@@ -2,7 +2,9 @@
 let
   node = horizon.node.name;
   takesPart = synchronization: synchronization.master == node || synchronization.replica == node;
-  isReplica = builtins.any (
+  # The users who synchronize a tree to this node: each holds the Unison
+  # program in his own environment here, which his master calls over SSH.
+  replicatingUsers = builtins.filter (
     user: builtins.any (synchronization: synchronization.replica == node) user.synchronizations
   ) horizon.users;
   # Each tree this node holds, as master or replica, is a directory its user
@@ -25,12 +27,16 @@ in
   options.criomos.unisonReplica.package = lib.mkOption {
     type = lib.types.package;
     default = pkgs.unison;
-    description = "Unison program called over SSH when this node is a synchronization replica.";
+    description = "Unison program in a replicating user's own environment, called over SSH by his master.";
   };
   config = lib.mkMerge [
-    (lib.mkIf isReplica {
-      environment.systemPackages = [ config.criomos.unisonReplica.package ];
-    })
+    {
+      users.users = builtins.listToAttrs (
+        map (user: lib.nameValuePair user.name {
+          packages = [ config.criomos.unisonReplica.package ];
+        }) replicatingUsers
+      );
+    }
     (lib.mkIf (roots != [ ]) {
       systemd.tmpfiles.settings.unison-roots = builtins.listToAttrs roots;
     })

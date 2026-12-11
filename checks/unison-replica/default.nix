@@ -10,7 +10,7 @@ let
       ../../modules/nixos/unison.nix
       {
         options.environment.systemPackages = lib.mkOption { type = lib.types.listOf lib.types.package; default = []; };
-        options.users.users = lib.mkOption { type = lib.types.attrs; default = {}; };
+        options.users.users = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = {}; };
         options.home-manager.users = lib.mkOption { type = lib.types.attrs; default = {}; };
         options.systemd.services = lib.mkOption { type = lib.types.attrs; default = {}; };
         options.systemd.tmpfiles.settings = lib.mkOption { type = lib.types.attrs; default = {}; };
@@ -26,18 +26,23 @@ let
   custom = evaluate "replica" [ account ] pkgs.hello;
   root = { "/home/example/Code".d = { user = "example"; group = "users"; }; };
 in
-assert replica.environment.systemPackages == [ pkgs.unison ];
+# The program is in the replicating user's own environment, never the system's.
+assert replica.environment.systemPackages == [];
 assert master.environment.systemPackages == [];
 assert other.environment.systemPackages == [];
 assert empty.environment.systemPackages == [];
-assert custom.environment.systemPackages == [ pkgs.hello ];
-assert replica.users.users == declaredUser;
+assert replica.users.users.example.packages == [ pkgs.unison ];
+assert custom.users.users.example.packages == [ pkgs.hello ];
+assert master.users.users == declaredUser;
+assert other.users.users == declaredUser;
+assert empty.users.users == declaredUser;
+assert removeAttrs replica.users.users.example [ "packages" ] == declaredUser.example;
 assert replica.home-manager.users == {};
 assert replica.systemd.services == {};
 assert replica.systemd.tmpfiles.settings == { unison-roots = root; };
 assert master.systemd.tmpfiles.settings == { unison-roots = root; };
 assert other.systemd.tmpfiles.settings == {};
 assert empty.systemd.tmpfiles.settings == {};
-pkgs.runCommand "unison-replica-system-program-contract" {} ''
+pkgs.runCommand "unison-replica-user-program-contract" {} ''
   touch "$out"
 ''
