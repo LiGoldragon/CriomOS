@@ -18,6 +18,8 @@ let
   homeProjectionBoundary = homeChecks.system-projection-boundary;
   mkProjectedUser = name: hasPublicKey: {
     inherit hasPublicKey name;
+    capabilities = [ ];
+    synchronizations = [ ];
     role = "Unlimited";
     size = "Min";
     trust = "Min";
@@ -89,37 +91,39 @@ let
     ];
   };
   multiUserHomeFixture = lib.nixosSystem {
-    inherit system;
+    inherit pkgs;
     specialArgs = {
       inherit inputs;
       horizon = multiUserHorizon;
       constants = inputs.criomos-lib.lib.constants;
     };
     modules = [
+      inputs.nixpkgs.nixosModules.readOnlyPkgs
       inputs.home-manager.nixosModules.home-manager
       ../../modules/nixos/users.nix
       ../../modules/nixos/userHomes.nix
+      ../../modules/nixos/rust-iteration.nix
       {
-        nixpkgs.config.allowUnfree = true;
         system.stateVersion = "26.05";
         networking.hostName = "lojix-ownership-multi-user-fixture";
       }
     ];
   };
   fixture = lib.nixosSystem {
-    inherit system;
+    inherit pkgs;
     specialArgs = {
       inherit horizon inputs;
       constants = inputs.criomos-lib.lib.constants;
     };
     modules = [
+      inputs.nixpkgs.nixosModules.readOnlyPkgs
       inputs.home-manager.nixosModules.home-manager
       ../../modules/nixos/lojix.nix
       ../../modules/nixos/lojix-persona-development.nix
       ../../modules/nixos/users.nix
       ../../modules/nixos/userHomes.nix
+      ../../modules/nixos/rust-iteration.nix
       {
-        nixpkgs.config.allowUnfree = true;
         system.stateVersion = "26.05";
         networking.hostName = "lojix-ownership-fixture";
       }
@@ -127,7 +131,7 @@ let
   };
   nexus = fixture.config.systemd.services.lojix;
   codexRemoteControl =
-    fixture.config.home-manager.users.li.systemd.user.services.codex-remote-control;
+    fixture.config.home-manager.users.li.systemd.user.services.codex-remote-control-next;
   liHomeActivation = fixture.config.home-manager.users.li.home.activationPackage;
   servicePathEnvironment =
     service: lib.makeBinPath service.path + ":" + lib.makeSearchPath "sbin" service.path;
@@ -230,10 +234,10 @@ assert
   );
 assert codexRemoteControl.Service.WorkingDirectory == "/home/li/primary";
 assert
-  multiUserHomeFixture.config.home-manager.users.li.systemd.user.services.codex-remote-control.Service.WorkingDirectory
+  multiUserHomeFixture.config.home-manager.users.li.systemd.user.services.codex-remote-control-next.Service.WorkingDirectory
   == "/home/li/primary";
 assert
-  multiUserHomeFixture.config.home-manager.users.remote.systemd.user.services.codex-remote-control.Service.WorkingDirectory
+  multiUserHomeFixture.config.home-manager.users.remote.systemd.user.services.codex-remote-control-next.Service.WorkingDirectory
   == "/home/remote/primary";
 assert localUserUid == null;
 assert
