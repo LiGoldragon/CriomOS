@@ -502,6 +502,22 @@
         "type": "github"
       }
     },
+    "browser-tools-nixpkgs": {
+      "locked": {
+        "lastModified": 1796759870,
+        "narHash": "sha256-VOpY2+ZkjM73wWLzA8h/wH6K6oCNd0xkPz/pTEQ4uPE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+        "type": "github"
+      }
+    },
     "buzz-desktop-rust": {
       "inputs": {
         "nixpkgs": [
@@ -1097,6 +1113,7 @@
         "annas-mcp": "annas-mcp",
         "base": "base",
         "blueprint": "blueprint_3",
+        "browser-tools-nixpkgs": "browser-tools-nixpkgs",
         "buzz-desktop-rust": "buzz-desktop-rust",
         "chroma": "chroma",
         "chroma-emacs": "chroma-emacs",
@@ -1198,11 +1215,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1796879584,
-        "narHash": "sha256-uaErEykpxlLLcTEfJb3C99dhGcVgTnPAw2t5yqStPlk=",
+        "lastModified": 1797098640,
+        "narHash": "sha256-3zbaFAqPSlvJIhrG66yaW4OYJSQ3rj7Xaj2Wmts5voo=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "2c4677354a4c38b9dc5250c3aad7f24df93d0135",
+        "rev": "ec442851d6b052824eadf46e207f7613ac2dc644",
         "type": "github"
       },
       "original": {
