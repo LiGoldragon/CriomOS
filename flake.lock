@@ -678,17 +678,17 @@
     "codex-side-lane-authorization": {
       "flake": false,
       "locked": {
-        "lastModified": 1797029482,
-        "narHash": "sha256-kpj3P4AgAcfpNkcy9dzp36QIy8Do6xYLVbwnMPqDDQo=",
+        "lastModified": 1797102834,
+        "narHash": "sha256-KnMVr41W3bfc0PXoL82qrsFius5OmSD1qTetiOlXpBI=",
         "owner": "LiGoldragon",
         "repo": "goldragon",
-        "rev": "f16b927508c0f20d63da884dca6c93fe59c0eac4",
+        "rev": "46b4487034aff09988eb435550271e82515e9f96",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "goldragon",
-        "rev": "f16b927508c0f20d63da884dca6c93fe59c0eac4",
+        "rev": "46b4487034aff09988eb435550271e82515e9f96",
         "type": "github"
       }
     },

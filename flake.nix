@@ -33,7 +33,7 @@
 
     # Standalone side-lane authorization; not a Home role or package selection.
     codex-side-lane-authorization = {
-      url = "github:LiGoldragon/goldragon/f16b927508c0f20d63da884dca6c93fe59c0eac4";
+      url = "github:LiGoldragon/goldragon/46b4487034aff09988eb435550271e82515e9f96";
       flake = false;
     };
 
