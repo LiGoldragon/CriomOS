@@ -33,9 +33,14 @@ pkgs.testers.nixosTest {
         nexusHost = "lojix-nexus-start";
       };
     };
-  testScript = ''
+  testScript = { nodes, ... }: ''
     start_all()
     machine.wait_for_unit("lojix.service")
+    # The path CriomOS's reset unit names is the file the Nexus actually opened.
+    store = "${nodes.machine.services.lojix.storePath}"
+    machine.succeed(f"test -s {store}")
+    assert machine.succeed(f"stat -c '%U:%G' {store}").strip() == "lojix:lojix"
+
     machine.wait_until_succeeds("test -S /run/lojix/ordinary.sock && test -S /run/lojix/meta.sock")
 
     # The unit runs the pinned package's Nexus with no argument at all.

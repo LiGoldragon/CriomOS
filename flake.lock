@@ -842,36 +842,6 @@
         "type": "github"
       }
     },
-    "crane_18": {
-      "locked": {
-        "lastModified": 1780532242,
-        "narHash": "sha256-D+BsdpxmtUwtqGoY0IXPhHgTlmqgcZKCEo1oMyn7ep0=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "59a82a1222dd3b2080b5cc52a1a2e8d5f1b77f37",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
-    "crane_19": {
-      "locked": {
-        "lastModified": 1776635034,
-        "narHash": "sha256-OEOJrT3ZfwbChzODfIH4GzlNTtOFuZFWPtW7jIeR8xU=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "dc7496d8ea6e526b1254b55d09b966e94673750f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
     "crane_2": {
       "locked": {
         "lastModified": 1777242778,
@@ -2446,51 +2416,6 @@
         "type": "github"
       }
     },
-    "fenix_31": {
-      "inputs": {
-        "nixpkgs": [
-          "lojix",
-          "nixpkgs"
-        ],
-        "rust-analyzer-src": "rust-analyzer-src_31"
-      },
-      "locked": {
-        "lastModified": 1781901863,
-        "narHash": "sha256-B3GatmIZGQCnJkYoes3a5OqsMNexf0PO3fpeDJDZND4=",
-        "owner": "nix-community",
-        "repo": "fenix",
-        "rev": "6914a98b7864cb3ef33cb0a2581f8aed3d354e48",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "fenix",
-        "type": "github"
-      }
-    },
-    "fenix_32": {
-      "inputs": {
-        "nixpkgs": [
-          "lojix",
-          "horizon",
-          "nixpkgs"
-        ],
-        "rust-analyzer-src": "rust-analyzer-src_32"
-      },
-      "locked": {
-        "lastModified": 1781901863,
-        "narHash": "sha256-B3GatmIZGQCnJkYoes3a5OqsMNexf0PO3fpeDJDZND4=",
-        "owner": "nix-community",
-        "repo": "fenix",
-        "rev": "6914a98b7864cb3ef33cb0a2581f8aed3d354e48",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "fenix",
-        "type": "github"
-      }
-    },
     "fenix_33": {
       "inputs": {
         "nixpkgs": [
@@ -2896,24 +2821,6 @@
     "flake-utils_10": {
       "inputs": {
         "systems": "systems_15"
-      },
-      "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "type": "github"
-      }
-    },
-    "flake-utils_11": {
-      "inputs": {
-        "systems": "systems_16"
       },
       "locked": {
         "lastModified": 1731533236,
@@ -3483,29 +3390,6 @@
       },
       "parent": []
     },
-    "horizon_2": {
-      "inputs": {
-        "crane": "crane_19",
-        "fenix": "fenix_32",
-        "nixpkgs": [
-          "lojix",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795741962,
-        "narHash": "sha256-sUViJX4ha3KOSpflCTZJCphHFbxK6KoFC0WGapmUL8k=",
-        "owner": "LiGoldragon",
-        "repo": "horizon-rs",
-        "rev": "8336cb6b2477f08dd2595486cac338a04e9d4f22",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LiGoldragon",
-        "repo": "horizon-rs",
-        "type": "github"
-      }
-    },
     "judge-provider": {
       "inputs": {
         "flake-utils": "flake-utils_15",
@@ -3573,25 +3457,115 @@
     },
     "lojix": {
       "inputs": {
-        "crane": "crane_18",
-        "fenix": "fenix_31",
-        "flake-utils": "flake-utils_11",
-        "horizon": "horizon_2",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
+        "base": "lojix-vlau-base",
+        "horizon": "lojix-vlau-horizon"
       },
       "locked": {
-        "lastModified": 1795742626,
-        "narHash": "sha256-DvoOwcTurMGag3QNyYqONd84DQo/V3g9DCg24KAb3lc=",
+        "lastModified": 1797103074,
+        "narHash": "sha256-mHhuYcDfxkyMqIiVwldGYv5Snh1R4nAatnbVVnxZ9aI=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "3588c360930f3c585f3f50865a689116a2506f3d",
+        "rev": "86afd8781709f1fff79206193870638a532efea0",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "lojix",
+        "type": "github"
+      }
+    },
+    "lojix-vlau-base": {
+      "inputs": {
+        "fenix": "lojix-vlau-fenix",
+        "nixpkgs": "lojix-vlau-nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796941140,
+        "narHash": "sha256-d84SgLtQrdfTATod8y3PWR0qA+ed9/qyfQmW3g+8XVM=",
+        "owner": "LiGoldragon",
+        "repo": "build-base",
+        "rev": "4c0fca6e41e478eff827784d227dba87a9bab781",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "build-base",
+        "type": "github"
+      }
+    },
+    "lojix-vlau-fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "lojix",
+          "base",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "lojix-vlau-rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1794142885,
+        "narHash": "sha256-xWFSr7q8IerDAVRk4W7/CgTmi05hMy2qjZ0z3VYpOVk=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "f7d416b5073152c7f2e4de1a28d1a4330dd30a26",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
+    "lojix-vlau-horizon": {
+      "inputs": {
+        "base": [
+          "lojix",
+          "base"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797101950,
+        "narHash": "sha256-5mqXr1Jn8bolrkXqmuEEvZDA04EDsDgwBzq7D4r8mws=",
+        "owner": "LiGoldragon",
+        "repo": "horizon-rs",
+        "rev": "983976d40728089e809966a659a8ea37f166dabd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "horizon-rs",
+        "type": "github"
+      }
+    },
+    "lojix-vlau-nixpkgs": {
+      "locked": {
+        "lastModified": 1786599213,
+        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
+        "owner": "LiGoldragon",
+        "repo": "nixpkgs",
+        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "lojix-vlau-rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794096810,
+        "narHash": "sha256-dWC+YtMX+cwH3e9ndiFB77ijTsKtO5I2OxfcvUY4j3k=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "03ae6be57aa063bb373f69eead3b8e15168a45d2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
         "type": "github"
       }
     },
@@ -5545,40 +5519,6 @@
         "type": "github"
       }
     },
-    "rust-analyzer-src_31": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1781714865,
-        "narHash": "sha256-NIhErKpfs4EUx8N4x8yNYG8/vTzKv9cQn5QmuQI83jM=",
-        "owner": "rust-lang",
-        "repo": "rust-analyzer",
-        "rev": "abb1301c3c14a40645bb2588b1cc858fe374b527",
-        "type": "github"
-      },
-      "original": {
-        "owner": "rust-lang",
-        "ref": "nightly",
-        "repo": "rust-analyzer",
-        "type": "github"
-      }
-    },
-    "rust-analyzer-src_32": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1781714865,
-        "narHash": "sha256-NIhErKpfs4EUx8N4x8yNYG8/vTzKv9cQn5QmuQI83jM=",
-        "owner": "rust-lang",
-        "repo": "rust-analyzer",
-        "rev": "abb1301c3c14a40645bb2588b1cc858fe374b527",
-        "type": "github"
-      },
-      "original": {
-        "owner": "rust-lang",
-        "ref": "nightly",
-        "repo": "rust-analyzer",
-        "type": "github"
-      }
-    },
     "rust-analyzer-src_33": {
       "flake": false,
       "locked": {
@@ -6612,21 +6552,6 @@
       }
     },
     "systems_15": {
-      "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
-      }
-    },
-    "systems_16": {
       "locked": {
         "lastModified": 1681028828,
         "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
