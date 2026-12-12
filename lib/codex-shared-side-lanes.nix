@@ -21,12 +21,12 @@ let
     };
   bundle = _: home:
     let
-      shared = home.criomosHome.codex0177;
+      shared = home.criomosHome.codex01773;
       homeDirectory = home.home.homeDirectory;
       name = shared.unit + ".service";
       target = "${home.xdg.configHome}/systemd/user/${name}";
       source = home.home.file.${target}.source;
-      config = (permissionPlan home.home.activation.mergeCodex0177PermissionDefaults) // {
+      config = (permissionPlan home.home.activation.mergeCodex01773PermissionDefaults) // {
         # Pinned Hexis resolves snapshot/lock under $HOME/.local/state/hexis.
         # Only that invocation gets this home; the endpoint and manager do not.
         applyHome = "${shared.homeDirectory}/hexis-home";
@@ -62,5 +62,5 @@ let
     '';
 in
 lib.mapAttrs bundle (
-  lib.filterAttrs (_: home: builtins.hasAttr home.criomosHome.codex0177.unit home.systemd.user.services) users
+  lib.filterAttrs (_: home: builtins.hasAttr home.criomosHome.codex01773.unit home.systemd.user.services) users
 )

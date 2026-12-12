@@ -287,7 +287,7 @@
 
       codexSharedSideLaneInstaller =
         let
-          authorization = inputs.codex-side-lane-authorization + "/installers/codex-shared-0177.json";
+          authorization = inputs.codex-side-lane-authorization + "/installers/codex-shared-01773.json";
           grant = builtins.fromJSON (builtins.readFile authorization);
         in
         if
