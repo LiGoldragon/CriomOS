@@ -8,7 +8,7 @@ let
   inherit (inputs.nixpkgs) lib;
 
   systemFor =
-    edge: modelAudioOutput:
+    edge: mediaCenter:
     lib.nixosSystem {
       inherit pkgs;
       specialArgs = {
@@ -18,7 +18,7 @@ let
             size = "Min";
             keyboard = "Qwerty";
             behavesAs = {
-              inherit edge;
+              inherit edge mediaCenter;
               iso = false;
             };
             enableNetworkManager = false;
@@ -28,13 +28,12 @@ let
       modules = [
         inputs.nixpkgs.nixosModules.readOnlyPkgs
         ../../modules/nixos/normalize.nix
-        { criomos.modelAudioOutput = modelAudioOutput; }
       ];
     };
 
   desktopSystem = systemFor true false;
-  # A machine model with an audio output, not an edge node (svdg).
-  modelAudioSystem = systemFor false true;
+  # A media center that is not an edge node (svdg).
+  mediaCenterSystem = systemFor false true;
   silentSystem = systemFor false false;
 
   policy = desktopSystem.config.services.pipewire.wireplumber.extraConfig."10-criomos-desktop-audio";
@@ -75,11 +74,12 @@ assert lib.assertMsg desktopSystem.config.services.pipewire.enable
 assert lib.assertMsg desktopSystem.config.services.pipewire.pulse.enable
   "desktop audio must retain PipeWire's PulseAudio compatibility server";
 assert lib.assertMsg (
-  modelAudioSystem.config.services.pipewire.enable && modelAudioSystem.config.services.pipewire.pulse.enable
-) "a machine model's audio output must turn on PipeWire and its PulseAudio server";
+  mediaCenterSystem.config.services.pipewire.enable
+  && mediaCenterSystem.config.services.pipewire.pulse.enable
+) "a media center must turn on PipeWire and its PulseAudio server";
 assert lib.assertMsg (
   !silentSystem.config.services.pipewire.enable
-) "a node that is neither edge nor a model with an audio output runs no sound server";
+) "a node that is neither edge nor a media center runs no sound server";
 
 pkgs.runCommand "desktop-audio-policy-check" { } ''
   touch "$out"
