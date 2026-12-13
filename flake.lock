@@ -277,11 +277,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796879193,
-        "narHash": "sha256-K0F++WiSOmG7M4KnHELvr4MCivBhC9D3FCEZ5DnVVI4=",
+        "lastModified": 1796941140,
+        "narHash": "sha256-d84SgLtQrdfTATod8y3PWR0qA+ed9/qyfQmW3g+8XVM=",
         "owner": "LiGoldragon",
         "repo": "build-base",
-        "rev": "c39451d0b28f5e0a5fd010d443b7f4d4301f4b17",
+        "rev": "4c0fca6e41e478eff827784d227dba87a9bab781",
         "type": "github"
       },
       "original": {
@@ -1215,11 +1215,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1797120541,
-        "narHash": "sha256-gL5YipZJ65enXMO6Dk51N8VGT1eziEPmwkP9wRlJLG8=",
+        "lastModified": 1797123630,
+        "narHash": "sha256-1e7rl6aolUilWTJADO6iiSmrhIgBWiwI++hxlLWpMSY=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "0f3dda0ee852963d10889d6f7d36840654d4632f",
+        "rev": "6db3a176e301829b3a7e38b70c40b70e4d06e580",
         "type": "github"
       },
       "original": {
@@ -1334,16 +1334,17 @@
         "base": "base_4"
       },
       "locked": {
-        "lastModified": 1796879317,
-        "narHash": "sha256-qUMq9qBYro3fK1KmgLJF1gJQTSYoChgr6UljkCuoDX8=",
+        "lastModified": 1797110378,
+        "narHash": "sha256-TDj1J/DTNxB/jfmwmGV0/dI07vAG/1uAhYhqU68AClg=",
         "owner": "LiGoldragon",
         "repo": "Curriculum",
-        "rev": "d7b6729141acd6f7e582379284e54acd48d92ed1",
+        "rev": "209df6d086d48cc0d32583577d9a43c2923eba3b",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "Curriculum",
+        "rev": "209df6d086d48cc0d32583577d9a43c2923eba3b",
         "type": "github"
       }
     },
@@ -3278,17 +3279,17 @@
         "translator": "translator_4"
       },
       "locked": {
-        "lastModified": 1797109414,
-        "narHash": "sha256-wK9zUAX1Wjoc/G+yAGPa+h8uul6iTBmkzba1SfNq8jk=",
+        "lastModified": 1797123375,
+        "narHash": "sha256-mrVi+2ycquIoIoCh+UuxZ6FT9qf+p0vOBkfnUwTX6D4=",
         "owner": "LiGoldragon",
         "repo": "flow",
-        "rev": "eb713a5ec80c504fea5a5af37b08e78a635233de",
+        "rev": "6ed686b1653f3415c7ffa292d08768919342118f",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "flow",
-        "rev": "eb713a5ec80c504fea5a5af37b08e78a635233de",
+        "rev": "6ed686b1653f3415c7ffa292d08768919342118f",
         "type": "github"
       }
     },
