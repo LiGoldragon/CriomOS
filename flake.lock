@@ -3464,11 +3464,11 @@
         "horizon": "lojix-vlau-horizon"
       },
       "locked": {
-        "lastModified": 1797103074,
-        "narHash": "sha256-mHhuYcDfxkyMqIiVwldGYv5Snh1R4nAatnbVVnxZ9aI=",
+        "lastModified": 1797187634,
+        "narHash": "sha256-R0313wQXLBsrSiKNdXt+d/x3HZWWz86nve+TwZy8c8A=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "86afd8781709f1fff79206193870638a532efea0",
+        "rev": "505668b138a08ca543a28f9a06ab12c6557ca75a",
         "type": "github"
       },
       "original": {
