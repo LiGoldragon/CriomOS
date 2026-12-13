@@ -11,6 +11,9 @@ let
 
   usersByName = inputs.criomos-home.horizonUsersByName horizon.users;
 
+  hasAgentStack = user: builtins.elem "AgentStack" user.capabilities;
+  retiredUserNexusUnits = builtins.fromJSON (builtins.readFile ./retired-user-nexus-units.json);
+
   mkUserConfig = name: user: { lib, osConfig, ... }: {
     _module.args = {
       inherit user;
@@ -25,7 +28,7 @@ let
       '';
     };
     # What a user runs on this node is the capability vector of its key here.
-    criomosHome.curriculum.enable = builtins.elem "AgentStack" user.capabilities;
+    criomosHome.curriculum.enable = hasAgentStack user;
     criomosHome.codexNextCandidate.enable = builtins.elem "CodexCandidate" user.capabilities;
     # A Home on the builder uses the system toolchain.
     criomosHome.rustIteration.enable = osConfig.criomos.rustIteration.enable;
@@ -45,6 +48,12 @@ let
 
 in
 {
+  # Mask retired user units at system scope so a boot-only host generation
+  # preserves the guard without changing the embedded Home activation package.
+  systemd.user.services = lib.mkIf (lib.any hasAgentStack (lib.attrValues homeUsers)) (
+    lib.genAttrs retiredUserNexusUnits (_: { enable = false; })
+  );
+
   # A Home profile installation on a slow disk runs past the upstream
   # five-minute activation deadline; the allowance is bounded.  Its own /tmp
   # holds the profile tree `nix profile` builds and leaves behind there, about
