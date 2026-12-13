@@ -737,16 +737,17 @@
         "ethos": "ethos"
       },
       "locked": {
-        "lastModified": 1796965762,
-        "narHash": "sha256-EpOLFvKJ3uyW74AZd7d7wvG4D5vie0aPJ+Yk0JrTccI=",
+        "lastModified": 1797183266,
+        "narHash": "sha256-2ji9wf/g/YgGSkoERp8r14nqoEpejsF4reJZiiIo2QY=",
         "owner": "LiGoldragon",
         "repo": "communication-nexus",
-        "rev": "6bc7b678b1303915cad61a5d10a58846ff9eaf8a",
+        "rev": "3a6138f6865c36cad6f5adcc96b3f2660f06aa9f",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "communication-nexus",
+        "rev": "3a6138f6865c36cad6f5adcc96b3f2660f06aa9f",
         "type": "github"
       }
     },
@@ -1276,11 +1277,11 @@
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1797186974,
-        "narHash": "sha256-xty9Vbi2Q97KjiggASZZ6WwbJuwh5om2tJxUVSO2eGU=",
+        "lastModified": 1797189520,
+        "narHash": "sha256-vMOW4J0rFcXUPSwgFV4mxC5KPYIrBGppHwX3VQgu/Sk=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "6b14c517549bdc35af3751feb883e804dec66b04",
+        "rev": "b3ab03c0ae2a7f9d21758ecf10ab303d41ed9fb6",
         "type": "github"
       },
       "original": {
