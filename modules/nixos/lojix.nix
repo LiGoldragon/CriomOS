@@ -244,6 +244,8 @@ in
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
       path = [
+        # Local Home activation and profile writes invoke bash on this path.
+        pkgs.bash
         pkgs.coreutils
         pkgs.hostname
         pkgs.gitMinimal
