@@ -180,25 +180,6 @@ let
   includeHome = deployment.includeHome or true;
   includeAllFirmware = deployment.includeAllFirmware or includeHome;
 
-  wisprKeyboardUaccessRule = ''
-    # Physical keyboard capture belongs to the active local seat only.  uaccess
-    # lets logind grant that session an ACL without exposing all input devices.
-    SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", ATTRS{phys}=="?*", TAG+="uaccess"
-
-    # keyd exclusively owns the selected physical keyboard and emits the
-    # logical stream which the Wispr helper must read.  Its exact identity is
-    # intentionally admitted without opening unrelated virtual keyboards.
-    SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", ATTRS{name}=="keyd virtual keyboard", ATTRS{id/vendor}=="0fac", ATTRS{id/product}=="0ade", TAG+="uaccess"
-  '';
-
-  # This rule must precede systemd's 71-seat and 73-seat-late rules: the
-  # former derives the `seat` tag and the latter invokes the uaccess builtin.
-  wisprKeyboardUaccessRules = pkgs.writeTextFile {
-    name = "wispr-physical-keyboard-uaccess-rules";
-    destination = "/etc/udev/rules.d/70-wispr-physical-keyboard-uaccess.rules";
-    text = wisprKeyboardUaccessRule;
-  };
-
   batteryCtl = pkgs.writeShellScriptBin "battery-ctl" ''
     set -eu
     usage() { echo "usage: battery-ctl care | full | restore | status"; exit 1; }
@@ -629,22 +610,6 @@ mkIf behavesAs.bareMetal {
     };
   };
 
-  systemd.services.wispr-keyboard-uaccess-refresh = {
-    description = "Refresh physical keyboard uaccess state";
-    wantedBy = [ "multi-user.target" ];
-    wants = [ "systemd-udevd.service" ];
-    after = [ "systemd-udevd.service" ];
-    restartTriggers = [ wisprKeyboardUaccessRules ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-    script = ''
-      ${pkgs.systemd}/bin/udevadm trigger --action=add --subsystem-match=input --sysname-match=event* --property-match=ID_INPUT_KEYBOARD=1
-      ${pkgs.systemd}/bin/udevadm settle
-    '';
-  };
-
   # Headless nodes: set EPP to "power" for aggressive idle downclocking.
   # The sysfs file only exists on CPUs with EPP support (AMD amd-pstate,
   # Intel intel_pstate HWP), so the rule is a no-op on unsupported hardware.
@@ -731,7 +696,6 @@ mkIf behavesAs.bareMetal {
     throttled.enable = needsIntelThrottlingFix;
 
     udev = {
-      packages = [ wisprKeyboardUaccessRules ];
       extraRules = ''
         # Battery charge threshold — grant group write so unprivileged users can toggle
         SUBSYSTEM=="power_supply", KERNEL=="BAT*", RUN+="${pkgs.bash}/bin/bash -c '${pkgs.coreutils}/bin/chgrp power /sys%p/charge_control_start_threshold /sys%p/charge_control_end_threshold 2>/dev/null; ${pkgs.coreutils}/bin/chmod g+w /sys%p/charge_control_start_threshold /sys%p/charge_control_end_threshold 2>/dev/null'"

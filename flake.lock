@@ -1262,15 +1262,14 @@
           "system"
         ],
         "uv2nix": "uv2nix",
-        "wispr-flow-linux": "wispr-flow-linux",
         "yt-dlp": "yt-dlp"
       },
       "locked": {
-        "lastModified": 1797296137,
-        "narHash": "sha256-DwLxMrYJbbUo6vKubugABfhtLyUDBR6oUGm0EFg8L34=",
+        "lastModified": 1797298932,
+        "narHash": "sha256-BuB4TijYbUkOP0/lQ5IRh/SBxVwGoMlLCokJdjqD7hM=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "a65900a814bec4d3a333ff6be3783925bcbcc62a",
+        "rev": "4a84fbe5045e6c7c2435efe2c06a45328a0ada81",
         "type": "github"
       },
       "original": {
@@ -7468,28 +7467,6 @@
       "original": {
         "owner": "LiGoldragon",
         "repo": "version-projection",
-        "type": "github"
-      }
-    },
-    "wispr-flow-linux": {
-      "inputs": {
-        "nixpkgs": [
-          "criomos-home",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796987902,
-        "narHash": "sha256-XqzetlmKXQzgGYKF7FUoy6sSjQ0LhR4zKPk6mrcDs24=",
-        "owner": "LiGoldragon",
-        "repo": "wispr-flow-linux",
-        "rev": "387f8a4a0bbd42e582af1e15dd06a54c05d95821",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LiGoldragon",
-        "repo": "wispr-flow-linux",
-        "rev": "387f8a4a0bbd42e582af1e15dd06a54c05d95821",
         "type": "github"
       }
     },
