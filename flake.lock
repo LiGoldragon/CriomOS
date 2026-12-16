@@ -1462,15 +1462,14 @@
         "system": [
           "system"
         ],
-        "uv2nix": "uv2nix",
-        "yt-dlp": "yt-dlp"
+        "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797437814,
-        "narHash": "sha256-xj+g07OM4xz3M6kE8iEYZjg1lIutvz9vkLC218Z2Sgg=",
+        "lastModified": 1797438369,
+        "narHash": "sha256-ZvM6kygEvhzgBSzBWV1IONKbJ0tM9JPe2MvJGlRvcbU=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "a837fc165396f6c897ad953b92e7235dd2179dfd",
+        "rev": "9bbaf8821e01314b64982d39b0e9ecba36d7a612",
         "type": "github"
       },
       "original": {
@@ -10015,22 +10014,6 @@
       "original": {
         "owner": "Supreeeme",
         "repo": "xwayland-satellite",
-        "type": "github"
-      }
-    },
-    "yt-dlp": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797292381,
-        "narHash": "sha256-/lzlGLBDq4KUjSM1Z+EOe2vM/EE2ZTtGwTbnS/wdYms=",
-        "owner": "yt-dlp",
-        "repo": "yt-dlp",
-        "rev": "484e9d210aa1133f5dd59c27276526089cdf71c2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "yt-dlp",
-        "repo": "yt-dlp",
         "type": "github"
       }
     }
