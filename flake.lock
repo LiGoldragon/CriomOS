@@ -14,16 +14,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796177967,
-        "narHash": "sha256-zAVaAwuMCOUB3VObcNhLKglBRuKubgCOXUF/nketyN4=",
+        "lastModified": 1786045227,
+        "narHash": "sha256-+Mk6xYzTGZAM0hpbDb2bAzzXMFPo2FT+0TIwjuxr0+c=",
         "owner": "LiGoldragon",
         "repo": "agent",
-        "rev": "ac0c674921b3ee53bcfaf6c55b08d0f449a0fd8d",
+        "rev": "3a3534931be790e63d3db01bbd238ad044b2d35f",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "agent",
+        "rev": "3a3534931be790e63d3db01bbd238ad044b2d35f",
         "type": "github"
       }
     },
@@ -1463,11 +1464,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797439292,
-        "narHash": "sha256-pj/vkdZE1GcN7YCLIRql6pNKFkqHsNxZMMU6aVe+D7A=",
+        "lastModified": 1797445008,
+        "narHash": "sha256-gYecOv7pMJDgGgPyNJ6tuhKbFLHYzIcqYE+JDeSP5Dc=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "450e13d1a28eab30ec3ec216385f89cf77693349",
+        "rev": "8f3d4a50ccb2f875d042c4391e4eda69e6c464c8",
         "type": "github"
       },
       "original": {
