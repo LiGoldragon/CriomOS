@@ -35,14 +35,23 @@ let
 
   tailscale = lib.getExe' config.services.tailscale.package "tailscale";
   jq = lib.getExe pkgs.jq;
+  sleep = lib.getExe' pkgs.coreutils "sleep";
   tailnetServe = pkgs.writeShellScript "opencode-tailnet-serve" ''
     set -euo pipefail
-    # Serve needs a running backend; the unit restarts until it has one.
-    state=$(${tailscale} status --json --peers=false | ${jq} -r '.BackendState')
-    if [ "$state" != Running ]; then
-      echo "opencode-tailnet-serve: backend state $state; not yet serving"
-      exit 1
-    fi
+    # The daemon can accept status requests before it has a running backend.
+    # Stay in the same start job; systemd bounds the entire one-shot.
+    previous=
+    while :; do
+      state=$(${tailscale} status --json --peers=false | ${jq} -er '.BackendState | strings') || state=unavailable
+      if [ "$state" = Running ]; then
+        break
+      fi
+      if [ "$state" != "$previous" ]; then
+        echo "opencode-tailnet-serve: waiting for Tailscale (backend: $state)"
+        previous=$state
+      fi
+      ${sleep} ${toString cfg.tailnetServePollSeconds}
+    done
     ${tailscale} serve --bg --yes --http=${toString port} ${localUrl}
     # Funnel would carry the server past the tailnet; refuse any.
     funnel=$(${tailscale} serve status --json | ${jq} -r '.AllowFunnel // {} | length')
@@ -54,7 +63,19 @@ let
   '';
 in
 {
-  options.criomos.testing.opencode.enable = lib.mkEnableOption "OpenCode CLI for testing";
+  options.criomos.testing.opencode = {
+    enable = lib.mkEnableOption "OpenCode CLI for testing";
+    tailnetServePollSeconds = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 1;
+      description = "Seconds between Tailscale backend readiness probes.";
+    };
+    tailnetServeStartTimeout = lib.mkOption {
+      type = lib.types.str;
+      default = "60s";
+      description = "Systemd deadline for the Tailscale backend and installation of the Serve mapping.";
+    };
+  };
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
@@ -102,6 +123,7 @@ in
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
+          TimeoutStartSec = cfg.tailnetServeStartTimeout;
           ExecStart = tailnetServe;
           ExecStop = "${tailscale} serve --http=${toString port} off";
           Restart = "on-failure";
