@@ -40,9 +40,13 @@ let
   policy = desktopSystem.config.services.pipewire.wireplumber.extraConfig."10-criomos-desktop-audio";
   bluetoothPolicy = policy."monitor.bluez.properties";
   loopbackRules = policy."monitor.alsa.rules";
-  loopbackMatches = builtins.concatMap (rule: rule.matches or [ ]) loopbackRules;
-  loopbackMatchNames = map (match: match."node.name" or "") loopbackMatches;
-  loopbackActions = builtins.concatMap (rule: [ (rule.actions.update-props or { }) ]) loopbackRules;
+  loopbackNodeDisabled =
+    nodeName:
+    lib.any (
+      rule:
+      builtins.elem { "node.name" = nodeName; } (rule.matches or [ ])
+      && (rule.actions.update-props."node.disabled" or false)
+    ) loopbackRules;
 in
 assert lib.assertMsg (lib.all (role: builtins.elem role bluetoothPolicy."bluez5.roles") [
   "hsp_ag"
@@ -57,16 +61,10 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   bluetoothPolicy."bluez5.hfphsp-backend" == "native"
 ) "desktop Bluetooth policy must use PipeWire's native HFP/HSP backend";
-assert lib.assertMsg (builtins.elem "~alsa_output.platform-snd_aloop.*" loopbackMatchNames)
-  "desktop audio policy must match ALSA loopback output nodes";
-assert lib.assertMsg (builtins.elem "~alsa_input.platform-snd_aloop.*" loopbackMatchNames)
-  "desktop audio policy must match ALSA loopback input nodes";
-assert lib.assertMsg (lib.any (
-  action: (action."priority.driver" or null) == 1 && (action."priority.session" or null) == 1
-) loopbackActions) "desktop audio policy must demote ALSA loopback nodes in PipeWire";
-assert lib.assertMsg (lib.all (
-  action: !(action."node.disabled" or false)
-) loopbackActions) "desktop audio policy must leave ALSA loopback nodes selectable";
+assert lib.assertMsg (loopbackNodeDisabled "~alsa_output.platform-snd_aloop.*")
+  "desktop audio policy must exclude ALSA Loopback sinks";
+assert lib.assertMsg (loopbackNodeDisabled "~alsa_input.platform-snd_aloop.*")
+  "desktop audio policy must exclude ALSA Loopback sources";
 assert lib.assertMsg (
   !(builtins.elem pkgs.pulseaudioFull desktopSystem.config.environment.systemPackages)
 ) "desktop audio must not expose PulseAudio's XDG autostart beside PipeWire";
