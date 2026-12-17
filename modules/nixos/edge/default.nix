@@ -134,7 +134,6 @@ mkIf behavesAs.edge {
   programs = {
     browserpass.enable = size.large;
 
-    droidcam.enable = size.large;
     # evolution.enable: Max-tier per Li (heavy ~250MB email client).
     evolution.enable = size.max;
 
