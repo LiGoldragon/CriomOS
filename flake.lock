@@ -1464,11 +1464,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797538964,
-        "narHash": "sha256-mRy0/Xm7vpZMMkmHoPgnyHjBWv5hhDVq4K3gQyir1e8=",
+        "lastModified": 1797560365,
+        "narHash": "sha256-CNGs4jdqfx9F4WZcbMJhGVEW+kctAQ/v+N/31wQp+Ds=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "dd48282a6c3d103a23f0d6a86aef6d1280004713",
+        "rev": "a157c11bb11d25a496eed96eb4ee35e2f760228a",
         "type": "github"
       },
       "original": {
@@ -4684,17 +4684,17 @@
         "translator": "translator"
       },
       "locked": {
-        "lastModified": 1797526590,
-        "narHash": "sha256-4IgekB67XfwOprxbn9QBaMoAOs8/ZGZeLcXuU9usutQ=",
-        "ref": "refs/heads/1y8z-handover-owner-d08c19",
-        "rev": "2219e1b8f6c96c0a9113b41210115a96e4526b92",
-        "revCount": 1564,
+        "lastModified": 1797558741,
+        "narHash": "sha256-XJq8eD0hy7evf0DjMjt2uUSkhCY67zPaFwjwJ2730w0=",
+        "ref": "refs/heads/kfr5-i5zg-handover-0f46a8",
+        "rev": "d94880e840aee9a75ea2371a2664588a16338787",
+        "revCount": 1565,
         "type": "git",
         "url": "https://github.com/LiGoldragon/flow"
       },
       "original": {
-        "ref": "refs/heads/1y8z-handover-owner-d08c19",
-        "rev": "2219e1b8f6c96c0a9113b41210115a96e4526b92",
+        "ref": "refs/heads/kfr5-i5zg-handover-0f46a8",
+        "rev": "d94880e840aee9a75ea2371a2664588a16338787",
         "type": "git",
         "url": "https://github.com/LiGoldragon/flow"
       }
