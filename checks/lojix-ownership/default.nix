@@ -16,8 +16,8 @@ let
   homeApps = inputs.criomos-home.apps.${system} or { };
   homeChecks = inputs.criomos-home.checks.${system} or { };
   homeProjectionBoundary = homeChecks.system-projection-boundary;
-  mkProjectedUser = name: hasPublicKey: {
-    inherit hasPublicKey name;
+  mkProjectedUser = name: hasPublicKey: capabilities: {
+    inherit capabilities hasPublicKey name;
     role = "Unlimited";
     size = "Min";
     trust = "Min";
@@ -48,8 +48,15 @@ let
     sshPublicKeys = lib.optional hasPublicKey "ssh-ed25519 fixture-ssh-key";
     sshPublicKey = if hasPublicKey then "ssh-ed25519 fixture-ssh-key" else null;
     extraGroups = [ ];
+    synchronizations = [ ];
     enableLinger = false;
   };
+  # Exercise the per-user working directory with the Home that actually
+  # declares an app-server; it requires both projected capabilities.
+  appServerCapabilities = [
+    "AgentStack"
+    "CodexCandidate"
+  ];
   horizon = {
     node = {
       name = "lojix-ownership-fixture";
@@ -78,16 +85,22 @@ let
     };
     exNodes = { };
     users = [
-      (mkProjectedUser "li" true)
-      (mkProjectedUser "remote" false)
+      (mkProjectedUser "li" true appServerCapabilities)
+      (mkProjectedUser "remote" false [ ])
     ];
   };
   multiUserHorizon = horizon // {
     users = [
-      (mkProjectedUser "li" true)
-      (mkProjectedUser "remote" true)
+      (mkProjectedUser "li" true appServerCapabilities)
+      (mkProjectedUser "remote" true appServerCapabilities)
     ];
   };
+  homeFixtureModules = [
+    inputs.home-manager.nixosModules.home-manager
+    ../../modules/nixos/users.nix
+    ../../modules/nixos/rust-iteration.nix
+    ../../modules/nixos/userHomes.nix
+  ];
   multiUserHomeFixture = lib.nixosSystem {
     inherit system;
     specialArgs = {
@@ -95,10 +108,7 @@ let
       horizon = multiUserHorizon;
       constants = inputs.criomos-lib.lib.constants;
     };
-    modules = [
-      inputs.home-manager.nixosModules.home-manager
-      ../../modules/nixos/users.nix
-      ../../modules/nixos/userHomes.nix
+    modules = homeFixtureModules ++ [
       {
         nixpkgs.config.allowUnfree = true;
         system.stateVersion = "26.05";
@@ -112,12 +122,9 @@ let
       inherit horizon inputs;
       constants = inputs.criomos-lib.lib.constants;
     };
-    modules = [
-      inputs.home-manager.nixosModules.home-manager
+    modules = homeFixtureModules ++ [
       ../../modules/nixos/lojix.nix
       ../../modules/nixos/lojix-persona-development.nix
-      ../../modules/nixos/users.nix
-      ../../modules/nixos/userHomes.nix
       {
         nixpkgs.config.allowUnfree = true;
         system.stateVersion = "26.05";
@@ -126,8 +133,13 @@ let
     ];
   };
   nexus = fixture.config.systemd.services.lojix;
-  codexRemoteControl =
-    fixture.config.home-manager.users.li.systemd.user.services.codex-remote-control;
+  # Resolve Home's declared current lane rather than the retired unversioned unit.
+  currentCodexWorkDir =
+    home:
+    let
+      unit = home.criomosHome.codexCurrent.server.unit;
+    in
+    home.systemd.user.services.${unit}.Service.WorkingDirectory;
   liHomeActivation = fixture.config.home-manager.users.li.home.activationPackage;
   servicePathEnvironment =
     service: lib.makeBinPath service.path + ":" + lib.makeSearchPath "sbin" service.path;
@@ -193,21 +205,27 @@ let
   noLocalUserAssertions = (invalidIdentityFixture [ ]).config.assertions;
   multipleLocalUserAssertions =
     (invalidIdentityFixture [
-      (mkProjectedUser "alpha" true)
-      (mkProjectedUser "beta" true)
+      (mkProjectedUser "alpha" true [ ])
+      (mkProjectedUser "beta" true [ ])
     ]).config.assertions;
 in
 assert sourceIdentity (rootLocked "lojix") == "github:LiGoldragon/lojix";
 assert (rootLocked "lojix").rev == inputs.lojix.rev;
 assert lib.getName lojix == "lojix";
 assert sourceIdentity (rootLocked "criomos-home") == "github:LiGoldragon/CriomOS-home";
-assert !(builtins.hasAttr "lojix" (rootLock.nodes.${rootLock.nodes.${rootLock.root}.inputs."criomos-home"}.inputs or { }));
+assert
+  !(builtins.hasAttr "lojix" (
+    rootLock.nodes.${rootLock.nodes.${rootLock.root}.inputs."criomos-home"}.inputs or { }
+  ));
 assert !(builtins.hasAttr "lojix" homeLock.nodes);
 assert sourceIdentity (rootLocked "orchestrate") == sourceIdentity (homeLocked "orchestrate");
 assert (rootLocked "orchestrate").rev == (homeLocked "orchestrate").rev;
 # schema-rust-source is a transitive node (not a root input) in both locks.
-assert sourceIdentity rootLock.nodes."schema-rust-source".locked == sourceIdentity homeLock.nodes."schema-rust-source".locked;
-assert rootLock.nodes."schema-rust-source".locked.rev == homeLock.nodes."schema-rust-source".locked.rev;
+assert
+  sourceIdentity rootLock.nodes."schema-rust-source".locked
+  == sourceIdentity homeLock.nodes."schema-rust-source".locked;
+assert
+  rootLock.nodes."schema-rust-source".locked.rev == homeLock.nodes."schema-rust-source".locked.rev;
 assert fixture.config.services.lojix.package == lojix;
 assert !(builtins.hasAttr "lojix" homePackages);
 assert !(builtins.hasAttr "lojix-client" homePackages);
@@ -228,13 +246,10 @@ assert
   !(
     multiUserHomeFixture.config.home-manager.users.remote.systemd.user.services ? claude-remote-control
   );
-assert codexRemoteControl.Service.WorkingDirectory == "/home/li/primary";
+assert currentCodexWorkDir fixture.config.home-manager.users.li == "/home/li/primary";
+assert currentCodexWorkDir multiUserHomeFixture.config.home-manager.users.li == "/home/li/primary";
 assert
-  multiUserHomeFixture.config.home-manager.users.li.systemd.user.services.codex-remote-control.Service.WorkingDirectory
-  == "/home/li/primary";
-assert
-  multiUserHomeFixture.config.home-manager.users.remote.systemd.user.services.codex-remote-control.Service.WorkingDirectory
-  == "/home/remote/primary";
+  currentCodexWorkDir multiUserHomeFixture.config.home-manager.users.remote == "/home/remote/primary";
 assert localUserUid == null;
 assert
   fixture.config.services.lojix.sshAuthSocket == {
