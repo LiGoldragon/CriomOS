@@ -517,8 +517,7 @@ mkIf behavesAs.bareMetal {
   boot = {
     extraModulePackages =
       [ ]
-      ++ (optional isThinkpad config.boot.kernelPackages.acpi_call)
-      ++ (optional size.large config.boot.kernelPackages.v4l2loopback);
+      ++ (optional isThinkpad config.boot.kernelPackages.acpi_call);
 
     initrd = {
       availableKernelModules = [
@@ -534,25 +533,19 @@ mkIf behavesAs.bareMetal {
     ++ (optional gpuUsesAmdGpu "amdgpu")
     ++ (optional (size.min && behavesAs.edge) "uinput");
 
-    extraModprobeConfig =
-      (optionalString size.large ''
-        options v4l2loopback devices=2 card_label="camera","obs" exclusive_caps=1
-      '')
-      + (
-        # T14 Gen2 Intel (Tiger Lake) suspend fixes:
-        # MHI (Quectel WWAN modem) returns -EBUSY on suspend, aborting sleep.
-        # IPU6 camera driver breaks s2idle on kernel 6.16+.
-        optionalString (model == "ThinkPadT14Gen2Intel") ''
-          blacklist mhi
-          blacklist mhi_ep
-          blacklist mhi_net
-          blacklist mhi_pci_generic
-          blacklist mhi_wwan_ctrl
-          blacklist mhi_wwan_mbim
-          blacklist intel_ipu6
-          blacklist intel_ipu6_psys
-        ''
-      );
+    # T14 Gen2 Intel (Tiger Lake) suspend fixes:
+    # MHI (Quectel WWAN modem) returns -EBUSY on suspend, aborting sleep.
+    # IPU6 camera driver breaks s2idle on kernel 6.16+.
+    extraModprobeConfig = optionalString (model == "ThinkPadT14Gen2Intel") ''
+      blacklist mhi
+      blacklist mhi_ep
+      blacklist mhi_net
+      blacklist mhi_pci_generic
+      blacklist mhi_wwan_ctrl
+      blacklist mhi_wwan_mbim
+      blacklist intel_ipu6
+      blacklist intel_ipu6_psys
+    '';
 
     kernelParams = lib.concatLists [
       (

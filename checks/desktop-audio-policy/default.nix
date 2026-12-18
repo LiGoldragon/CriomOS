@@ -38,14 +38,6 @@ let
 
   policy = desktopSystem.config.services.pipewire.wireplumber.extraConfig."10-criomos-desktop-audio";
   bluetoothPolicy = policy."monitor.bluez.properties";
-  loopbackRules = policy."monitor.alsa.rules";
-  loopbackNodeDisabled =
-    nodeName:
-    lib.any (
-      rule:
-      builtins.elem { "node.name" = nodeName; } (rule.matches or [ ])
-      && (rule.actions.update-props."node.disabled" or false)
-    ) loopbackRules;
 in
 assert lib.assertMsg (lib.all (role: builtins.elem role bluetoothPolicy."bluez5.roles") [
   "hsp_ag"
@@ -60,10 +52,6 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   bluetoothPolicy."bluez5.hfphsp-backend" == "native"
 ) "desktop Bluetooth policy must use PipeWire's native HFP/HSP backend";
-assert lib.assertMsg (loopbackNodeDisabled "~alsa_output.platform-snd_aloop.*")
-  "desktop audio policy must exclude ALSA Loopback sinks";
-assert lib.assertMsg (loopbackNodeDisabled "~alsa_input.platform-snd_aloop.*")
-  "desktop audio policy must exclude ALSA Loopback sources";
 assert lib.assertMsg (
   !(builtins.elem pkgs.pulseaudioFull desktopSystem.config.environment.systemPackages)
 ) "desktop audio must not expose PulseAudio's XDG autostart beside PipeWire";

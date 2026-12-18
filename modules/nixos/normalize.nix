@@ -69,17 +69,6 @@ let
       ];
       "bluez5.hfphsp-backend" = "native";
     };
-
-    "monitor.alsa.rules" = [
-      {
-        matches = [
-          { "node.name" = "~alsa_output.platform-snd_aloop.*"; }
-          { "node.name" = "~alsa_input.platform-snd_aloop.*"; }
-        ];
-        # Keep Loopback out of the graph even when a saved default names it.
-        actions.update-props."node.disabled" = true;
-      }
-    ];
   };
 
 in
