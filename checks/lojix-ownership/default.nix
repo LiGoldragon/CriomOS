@@ -95,14 +95,16 @@ let
       (mkProjectedUser "remote" true appServerCapabilities)
     ];
   };
+  # Match the deployed package set: Home's packages require its overlays.
   homeFixtureModules = [
+    inputs.nixpkgs.nixosModules.readOnlyPkgs
     inputs.home-manager.nixosModules.home-manager
     ../../modules/nixos/users.nix
     ../../modules/nixos/rust-iteration.nix
     ../../modules/nixos/userHomes.nix
   ];
   multiUserHomeFixture = lib.nixosSystem {
-    inherit system;
+    inherit pkgs;
     specialArgs = {
       inherit inputs;
       horizon = multiUserHorizon;
@@ -110,14 +112,13 @@ let
     };
     modules = homeFixtureModules ++ [
       {
-        nixpkgs.config.allowUnfree = true;
         system.stateVersion = "26.05";
         networking.hostName = "lojix-ownership-multi-user-fixture";
       }
     ];
   };
   fixture = lib.nixosSystem {
-    inherit system;
+    inherit pkgs;
     specialArgs = {
       inherit horizon inputs;
       constants = inputs.criomos-lib.lib.constants;
@@ -126,7 +127,6 @@ let
       ../../modules/nixos/lojix.nix
       ../../modules/nixos/lojix-persona-development.nix
       {
-        nixpkgs.config.allowUnfree = true;
         system.stateVersion = "26.05";
         networking.hostName = "lojix-ownership-fixture";
       }
