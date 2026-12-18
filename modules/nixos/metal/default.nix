@@ -85,6 +85,11 @@ let
       chipIsIntel = true;
       isRpi3b = false;
     };
+    ThinkPadT14Gen1Intel = {
+      isThinkpad = true;
+      chipIsIntel = true;
+      isRpi3b = false;
+    };
     ThinkPadT14Gen2Intel = {
       isThinkpad = true;
       chipIsIntel = true;
@@ -349,6 +354,7 @@ let
 
   modelFirmwareIndex = with pkgs; {
     ThinkPadE15Gen2Intel = [ sof-firmware ];
+    ThinkPadT14Gen1Intel = [ sof-firmware ];
     ThinkPadT14Gen2Intel = [ sof-firmware ];
     # ThinkPad T14 Gen 5 Intel / Meteor Lake CNVi exposes Intel AX211
     # Bluetooth as USB 8087:0033 and needs linux-firmware's
@@ -375,6 +381,12 @@ let
 
   hasModelSpecificPowerTweaks = model != null && builtins.hasAttr model modelSpecificPowerTweaks;
 
+  intelT14StorageAndThunderboltModules = [
+    "nvme"
+    "thunderbolt"
+    "sd_mod"
+  ];
+
   modelKernelModulesIndex = {
     "GMKtec EVO-X2" = [
       "nvme"
@@ -384,11 +396,8 @@ let
       "nvme"
       "thunderbolt"
     ];
-    ThinkPadT14Gen2Intel = [
-      "nvme"
-      "thunderbolt"
-      "sd_mod"
-    ];
+    ThinkPadT14Gen1Intel = intelT14StorageAndThunderboltModules;
+    ThinkPadT14Gen2Intel = intelT14StorageAndThunderboltModules;
     ThinkPadT14Gen5Intel = [
       "nvme"
       "thunderbolt"

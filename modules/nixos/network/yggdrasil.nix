@@ -44,6 +44,53 @@ let
 
   configFile = mkConfigFile yggdrasilConfig;
 
+  # Scoped IPv6 addresses in the cluster proposal advertise trusted, directly
+  # reachable underlays. The peer's zone is not the dialing host's interface.
+  underlayPeers = lib.optionals (hasYggPubKey && (horizon.node.behavesAs.edge or false)) (
+    lib.concatLists (lib.mapAttrsToList (_: peer:
+      let
+        identity = peer.keys.yggdrasil or null;
+      in
+      lib.optionals (identity != null && builtins.match "[a-fA-F0-9]{64}" identity.publicKey != null) (
+        lib.concatMap (address:
+          let matched = builtins.match "(fe80:[a-fA-F0-9:]+)%[a-zA-Z0-9_.-]{1,15}" address;
+          in lib.optional (matched != null) {
+            address = builtins.head matched;
+            key = identity.publicKey;
+          }
+        ) (peer.network.linkLocalIps or [ ])
+      )
+    ) (horizon.exNodes or { }))
+  );
+  underlayPeersFile = pkgs.writeText "yggdrasil-underlay-peers.json" (builtins.toJSON underlayPeers);
+
+  # Wi-Fi can pass unicast while filtering Yggdrasil's multicast beacons.
+  # Yggdrasil's dialer takes the IPv6 zone from InterfacePeers' source
+  # interface, not from the peer URI. Preserve ordinary peers and multicast.
+  mergeUnderlayPeers =
+    if underlayPeers == [ ] then ''
+      ${pkgs.jq}/bin/jq --slurp add ${preCriadJson} ${configFile} > ${combinedConfigJson}
+    '' else ''
+      set -o pipefail
+      peers=$(
+        ${pkgs.iproute2}/bin/ip -json link show |
+          ${pkgs.jq}/bin/jq -c --slurpfile peers ${underlayPeersFile} --argjson port ${toString ports.linkLocalTCP} '
+            reduce (
+              .[] | select(.link_type == "ether" and (.flags | index("MULTICAST")))
+              | .ifname | select(test("^[a-zA-Z0-9_.-]{1,15}$"))
+            ) as $link ({}; .[$link] = (
+              [$peers[0][] | "tls://[\(.address)]:\($port)?key=\(.key)"] | unique
+            ))
+          '
+      )
+      ${pkgs.jq}/bin/jq --slurp --argjson peers "$peers" '
+        add | .InterfacePeers |= reduce ($peers | to_entries[]) as $link (
+          . // {};
+          .[$link.key] |= reduce $link.value[] as $peer (. // []; if index($peer) then . else . + [$peer] end)
+        )
+      ' ${preCriadJson} ${configFile} > ${combinedConfigJson}
+    '';
+
   seedYggdrasil = !hasYggPubKey;
 
   seedYggdrasilScript = pkgs.writeScript "createYggdrasilKeys.sh" ''
@@ -81,7 +128,7 @@ in
 
           preStart = ''
             ${optionalString seedYggdrasil seedYggdrasilScript}
-            ${pkgs.jq}/bin/jq --slurp add ${preCriadJson} ${configFile} > ${combinedConfigJson}
+            ${mergeUnderlayPeers}
           '';
 
           postStart = optionalString seedYggdrasil "${yggCtlExec} -json getself > ${pubKeyJson}";
