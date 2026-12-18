@@ -14,16 +14,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796177967,
-        "narHash": "sha256-zAVaAwuMCOUB3VObcNhLKglBRuKubgCOXUF/nketyN4=",
+        "lastModified": 1786045227,
+        "narHash": "sha256-+Mk6xYzTGZAM0hpbDb2bAzzXMFPo2FT+0TIwjuxr0+c=",
         "owner": "LiGoldragon",
         "repo": "agent",
-        "rev": "ac0c674921b3ee53bcfaf6c55b08d0f449a0fd8d",
+        "rev": "3a3534931be790e63d3db01bbd238ad044b2d35f",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "agent",
+        "rev": "3a3534931be790e63d3db01bbd238ad044b2d35f",
         "type": "github"
       }
     },
@@ -819,17 +820,17 @@
         "ethos": "ethos_2"
       },
       "locked": {
-        "lastModified": 1797381297,
-        "narHash": "sha256-gOIlfbocgXi5cyrbYw0UOnH1XscdwxGD+Oy3567Xa14=",
+        "lastModified": 1797446794,
+        "narHash": "sha256-FNLUa21rhdquYOCOtDR1OYOaGd3W9BBLFyragtMwjkk=",
         "owner": "LiGoldragon",
         "repo": "communication-nexus",
-        "rev": "1ce5236e310005b175afc665bc3d156805c63c74",
+        "rev": "6088c59baa0b71dd7dfc94eb1fb69c2cc1a5608f",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "communication-nexus",
-        "rev": "1ce5236e310005b175afc665bc3d156805c63c74",
+        "rev": "6088c59baa0b71dd7dfc94eb1fb69c2cc1a5608f",
         "type": "github"
       }
     },
@@ -1463,11 +1464,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797439292,
-        "narHash": "sha256-pj/vkdZE1GcN7YCLIRql6pNKFkqHsNxZMMU6aVe+D7A=",
+        "lastModified": 1797621242,
+        "narHash": "sha256-BoUh5uiMH0VduC8v03wE4F+cJEwNQiuh1bFyBOtZ5as=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "450e13d1a28eab30ec3ec216385f89cf77693349",
+        "rev": "ffabf619f683142e5c82caa2b2fa278e1bb41433",
         "type": "github"
       },
       "original": {
@@ -1582,17 +1583,17 @@
         "base": "base_6"
       },
       "locked": {
-        "lastModified": 1797188843,
-        "narHash": "sha256-i2R+mAeeiqMcdaCWLgclRgWtoubmi40FqvAtYcqmPlY=",
+        "lastModified": 1797523073,
+        "narHash": "sha256-ZR0eDObqtnQ6IJVPOEc/YraH0GPc9ZGxb0SCtO4E9Tw=",
         "owner": "LiGoldragon",
         "repo": "Curriculum",
-        "rev": "92f4fdcdf40d237d9ae4df352b6f6f935d98537c",
+        "rev": "8ba1f1eeef5e08457bcac579ee9caa02c703def8",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "Curriculum",
-        "rev": "92f4fdcdf40d237d9ae4df352b6f6f935d98537c",
+        "rev": "8ba1f1eeef5e08457bcac579ee9caa02c703def8",
         "type": "github"
       }
     },
@@ -4683,17 +4684,17 @@
         "translator": "translator"
       },
       "locked": {
-        "lastModified": 1797365236,
-        "narHash": "sha256-TAMacAKm8kcudQWLD0KVTxOOvu9jPI4q1+zA1Fhs6Fs=",
-        "ref": "refs/heads/w4wf-harness-reset",
-        "rev": "24c0c6ac75f2323fb2cd11a21b7c2b1b1f00e3ac",
-        "revCount": 1563,
+        "lastModified": 1797526590,
+        "narHash": "sha256-4IgekB67XfwOprxbn9QBaMoAOs8/ZGZeLcXuU9usutQ=",
+        "ref": "refs/heads/1y8z-handover-owner-d08c19",
+        "rev": "2219e1b8f6c96c0a9113b41210115a96e4526b92",
+        "revCount": 1564,
         "type": "git",
         "url": "https://github.com/LiGoldragon/flow"
       },
       "original": {
-        "ref": "refs/heads/w4wf-harness-reset",
-        "rev": "24c0c6ac75f2323fb2cd11a21b7c2b1b1f00e3ac",
+        "ref": "refs/heads/1y8z-handover-owner-d08c19",
+        "rev": "2219e1b8f6c96c0a9113b41210115a96e4526b92",
         "type": "git",
         "url": "https://github.com/LiGoldragon/flow"
       }
@@ -5051,16 +5052,17 @@
         "base": "base_14"
       },
       "locked": {
-        "lastModified": 1797393013,
-        "narHash": "sha256-aeSXvO20pEZ4AEHUlmPIxq+J2fb6GEr0QhPfO0w1WR4=",
+        "lastModified": 1797538674,
+        "narHash": "sha256-zJRfI6BMIa7It8J/u4I8Gako31zxJj6Iz5g6w9l/Bn4=",
         "owner": "LiGoldragon",
         "repo": "listener",
-        "rev": "2a5dbb7327e1331d452be82c28d32f6728a35180",
+        "rev": "752e60e8814c81f8164df1448370c35be1e1d8aa",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "listener",
+        "rev": "752e60e8814c81f8164df1448370c35be1e1d8aa",
         "type": "github"
       }
     },

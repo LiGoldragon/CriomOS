@@ -207,7 +207,6 @@ in
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnCalendar = cfg.interval;
-        Persistent = true;
       };
     };
     systemd.services.harness-update = {

@@ -58,23 +58,38 @@ let
     "first"
     "second"
   ];
+  # A Home's packages reach its account as declared packages, and its
+  # activation runs no Nix step: it installs, removes and roots nothing.
+  activations = map (name: cfg.home-manager.users.${name}.home.activationPackage) names;
   valid =
     name:
     let
-      service = cfg.systemd.services."home-manager-${name}";
+      home = cfg.home-manager.users.${name}.home;
       unit = cfg.systemd.units."home-manager-${name}.service".text;
     in
-    assert service.serviceConfig.PrivateTmp;
-    assert !service.serviceConfig.RemainAfterExit;
-    assert service.serviceConfig.TimeoutStartSec == "20min";
-    assert lib.hasInfix "RemainAfterExit=false" unit;
-    assert lib.hasInfix "PrivateTmp=true" unit;
-    assert lib.hasInfix "TimeoutStartSec=20min" unit;
-    assert service.serviceConfig.Type == "oneshot";
+    assert builtins.elem home.path cfg.users.users.${name}.packages;
+    assert home.profileDirectory == "/etc/profiles/per-user/${name}";
+    assert home.activation.installPackages.data == "";
+    assert !home.activationGenerateGcRoot;
+    assert !(lib.hasInfix "PrivateTmp" unit);
+    assert lib.hasInfix "RemainAfterExit=yes" unit;
     true;
 in
+assert cfg.home-manager.useUserPackages;
+assert !cfg.home-manager.enableLegacyProfileManagement;
 assert builtins.all valid names;
 assert !(cfg.systemd.services ? home-manager-absent);
-pkgs.runCommand "home-manager-unit-lifetime-check" { } ''
+pkgs.runCommand "home-packages-declared-check" { inherit activations; } ''
+  for activation in $activations; do
+    script="$activation/activate"
+    for step in 'nixReplaceProfile' 'nixProfileRemove home-manager-path' \
+      'nix profile install' 'nix-env -i' '--add-root "$newGenGcPath"' \
+      '--add-root "$currentGenGcPath"'; do
+      if grep -n -F -- "$step" "$script"; then
+        echo "activation runs a Nix step: $step" >&2
+        exit 1
+      fi
+    done
+  done
   touch "$out"
 ''

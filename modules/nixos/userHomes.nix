@@ -16,13 +16,19 @@ let
       inherit user;
     };
     home.stateVersion = "26.05";
+    # The Home's packages are the account's declared packages (useUserPackages):
+    # activation installs nothing, removes nothing, and roots nothing, since
+    # the system closure already holds the generation.
+    home.activationGenerateGcRoot = false;
     # The deployed Home activation package runs directly, outside the NixOS
     # home-manager service environment. Carry the consumer's backup policy
     # into that activation DAG so collision handling remains managed.
-    home.activation = lib.optionalAttrs (osConfig.home-manager.backupFileExtension != null) {
+    home.activation = (lib.optionalAttrs (osConfig.home-manager.backupFileExtension != null) {
       exportBackupFileExtension = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
         export HOME_MANAGER_BACKUP_EXT=${lib.escapeShellArg osConfig.home-manager.backupFileExtension}
       '';
+    }) // {
+      installPackages = lib.mkForce (lib.hm.dag.entryAfter [ "writeBoundary" ] "");
     };
     # What a user runs on this node is the capability vector of its key here.
     criomosHome.curriculum.enable = builtins.elem "AgentStack" user.capabilities;
@@ -45,21 +51,6 @@ let
 
 in
 {
-  # A Home profile installation on a slow disk runs past the upstream
-  # five-minute activation deadline; the allowance is bounded.  Its own /tmp
-  # holds the profile tree `nix profile` builds and leaves behind there, about
-  # a million entries for a full Home, and goes when the service ends.
-  systemd.services = lib.mapAttrs' (
-    name: _:
-    lib.nameValuePair "home-manager-${name}" {
-      serviceConfig = {
-        TimeoutStartSec = lib.mkForce "20min";
-        PrivateTmp = true;
-        RemainAfterExit = lib.mkForce false;
-      };
-    }
-  ) homeUsers;
-
   home-manager = {
     backupFileExtension = "backup";
     # `inputs` deliberately NOT in extraSpecialArgs — CriomOS-home's
@@ -76,6 +67,7 @@ in
     };
     sharedModules = [ inputs.criomos-home.homeModules.default ];
     useGlobalPkgs = true;
+    useUserPackages = true;
     users = mapAttrs mkUserConfig homeUsers;
   };
 }
