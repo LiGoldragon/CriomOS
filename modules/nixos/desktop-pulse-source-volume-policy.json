@@ -1,0 +1,12 @@
+{
+  "pulse.rules": [
+    {
+      "matches": [
+        { "application.process.binary": "chrome" }
+      ],
+      "actions": {
+        "quirks": [ "block-source-volume" ]
+      }
+    }
+  ]
+}
