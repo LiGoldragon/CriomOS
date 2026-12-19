@@ -42,7 +42,7 @@ in
     ./complex.nix
     ./nspawn.nix
     ./llm.nix
-    ./testing/opencode.nix
+    ./opencode-testing.nix
     ./users.nix
     ./unison.nix
     ./hardware-adjustments

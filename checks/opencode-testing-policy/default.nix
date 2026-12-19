@@ -23,7 +23,7 @@ let
         inputs.secrets.sopsFiles = sopsFiles;
       };
       modules = [
-        ../../modules/nixos/testing/opencode.nix
+        inputs.self.nixosModules.opencode-testing
         {
           options.sops.secrets = lib.mkOption {
             type = lib.types.attrsOf (
