@@ -72,8 +72,10 @@ let
     };
   };
 
-  ouranosUsbMac = "52:54:00:44:00:02";
-  prometheusUsbMac = "52:54:00:18:00:03";
+  # Globally administered: the role rule takes a locally administered USB
+  # Ethernet address for a phone's tether, an uplink.
+  ouranosUsbMac = "00:54:00:44:00:02";
+  prometheusUsbMac = "00:54:00:18:00:03";
 
   # Every node's only NICs are the ones the test declares: no user-mode
   # network, no automatic test addresses.
@@ -159,6 +161,7 @@ pkgs.testers.runNixOSTest {
       {
         imports = [
           (integratedNic 1)
+          ../../modules/nixos/network/usb-ethernet-role-rule.nix
           ../../modules/nixos/network/usb-downlink.nix
           ../../modules/nixos/network/usb-downlink-observer.nix
           ../../modules/nixos/network/resolver.nix
@@ -301,7 +304,7 @@ pkgs.testers.runNixOSTest {
         prometheus.wait_for_unit("kea-dhcp4-server.service")
         prometheus.wait_for_unit("dnsmasq.service")
         prometheus.fail("iptables -w -t nat -S 2>/dev/null | grep -q MASQUERADE")
-        assert prometheus.succeed("nft list ruleset | grep -c masquerade").strip() == "1", "exactly one NAT owner on prometheus"
+        assert prometheus.succeed("nft list ruleset | awk '/^table /{t=$2\" \"$3} /masquerade/{print t}' | sort -u | wc -l").strip() == "1", "exactly one NAT owner on prometheus"
 
     with subtest("hop D: the client fetches through the chain over its wired NIC"):
         client.wait_until_succeeds("ip -4 route show default | grep -q 'via 10.18.0.1 dev eth1'", timeout=180)

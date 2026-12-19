@@ -153,26 +153,36 @@ in
 pkgs.runCommand "resolver-role-policy" { } ''
   set -eu
 
+  # set -e ignores a negated pipeline, so an absence is tested here.
+  absent() {
+    if printf '%s' "$1" | grep -qF -- "$2"; then
+      echo "unexpected $2 in $1" >&2
+      exit 1
+    fi
+  }
+
   test ${lib.escapeShellArg desktopUnboundEnabled} = false
   test ${lib.escapeShellArg desktopResolvedEnabled} = true
   test ${lib.escapeShellArg desktopNetworkManagerDns} = systemd-resolved
   test ${lib.escapeShellArg desktopNameservers} = '[]'
   echo ${lib.escapeShellArg desktopHosts} | grep -F '"edge-test.goldragon.criome"'
   echo ${lib.escapeShellArg desktopHosts} | grep -F '"wg.peer-test.goldragon.criome"'
-  ! echo ${lib.escapeShellArg desktopHosts} | grep -F '/32'
-  ! echo ${lib.escapeShellArg desktopHosts} | grep -F '/64'
+  absent ${lib.escapeShellArg desktopHosts} '/32'
+  absent ${lib.escapeShellArg desktopHosts} '/64'
   test ${lib.escapeShellArg desktopResolvconfEnabled} = false
 
   test ${lib.escapeShellArg routerUnboundEnabled} = false
   test ${lib.escapeShellArg routerDnsmasqEnabled} = true
-  test ${lib.escapeShellArg routerResolvedEnabled} = false
+  # dnsmasq forwards to the resolved stub on a router (621dac97).
+  test ${lib.escapeShellArg routerResolvedEnabled} = true
+  echo ${lib.escapeShellArg routerDnsmasqServers} | grep -F '"127.0.0.53"'
   echo ${lib.escapeShellArg routerDnsmasqInterfaces} | grep -F br-lan
   echo ${lib.escapeShellArg routerDnsmasqListenAddresses} | grep -F ${lib.escapeShellArg constants.network.lan.gateway}
   echo ${lib.escapeShellArg routerDnsmasqAddressRecords} | grep -F '/router-test.goldragon.criome/200:db8::1'
   echo ${lib.escapeShellArg routerDnsmasqAddressRecords} | grep -F '/router-test.goldragon.criome.net/200:db8::1'
   echo ${lib.escapeShellArg routerDnsmasqAddressRecords} | grep -F '/peer-test.goldragon.criome/200:db8::51'
   echo ${lib.escapeShellArg routerDnsmasqAddressRecords} | grep -F '/peer-test.goldragon.criome.net/200:db8::51'
-  ! echo ${lib.escapeShellArg routerDnsmasqServers} | grep -F '/tailnet.goldragon.criome/100.100.100.100'
+  absent ${lib.escapeShellArg routerDnsmasqServers} '/tailnet.goldragon.criome/100.100.100.100'
   echo ${lib.escapeShellArg tailnetControllerRouterDnsmasqServers} | grep -F '/tailnet.goldragon.criome/100.100.100.100'
 
   touch "$out"

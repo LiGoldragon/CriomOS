@@ -64,6 +64,15 @@ let
   );
   underlayPeersFile = pkgs.writeText "yggdrasil-underlay-peers.json" (builtins.toJSON underlayPeers);
 
+  # The node's own scoped addresses are the ones its peers dial, so they never
+  # change: each interface they name takes the link-local derived from its
+  # hardware address (EUI-64), not one derived from the connection profile,
+  # which changes whenever the profile is made again.
+  ownUnderlayInterfaces = lib.unique (lib.concatMap (address:
+    let matched = builtins.match "fe80:[a-fA-F0-9:]+%([a-zA-Z0-9_.-]{1,15})" address;
+    in lib.optional (matched != null) (builtins.head matched)
+  ) (horizon.node.network.linkLocalIps or [ ]));
+
   # Wi-Fi can pass unicast while filtering Yggdrasil's multicast beacons.
   # Yggdrasil's dialer takes the IPv6 zone from InterfacePeers' source
   # interface, not from the peer URI. Preserve ordinary peers and multicast.
@@ -111,6 +120,14 @@ in
 
   config = {
     environment.systemPackages = [ package ];
+
+    networking.networkmanager.settings = lib.listToAttrs (map (interface: {
+      name = "connection-underlay-${interface}";
+      value = {
+        match-device = "interface-name:${interface}";
+        "ipv6.addr-gen-mode" = "eui64";
+      };
+    }) ownUnderlayInterfaces);
 
     networking.firewall = {
       allowedUDPPorts = [ ports.multicast ];
