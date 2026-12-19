@@ -83,9 +83,10 @@
     router.inputs.nixpkgs.follows = "nixpkgs";
 
     # criome BLS-attestation daemon. Consumed by modules/nixos/criome.nix on
-    # nodes carrying a criome service. On main: configurable distinct
-    # node_identity + group-accessible working socket.
-    criome.url = "github:LiGoldragon/criome";
+    # nodes carrying a criome service. Held at 0.8.3, the last criome that
+    # builds: from 2eb50508 on, criome pins a meta-signal-criome without the
+    # Input/Output contract its source still uses, until criome is ported.
+    criome.url = "github:LiGoldragon/criome/775e1a0998d69dd9093232bc3871d3a7251d6d23";
     criome.inputs.nixpkgs.follows = "nixpkgs";
 
     # Maintained Spirit release — the single pin authority for the daemon,

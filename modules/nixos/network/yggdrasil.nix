@@ -72,6 +72,9 @@ let
     let matched = builtins.match "fe80:[a-fA-F0-9:]+%([a-zA-Z0-9_.-]{1,15})" address;
     in lib.optional (matched != null) (builtins.head matched)
   ) (horizon.node.network.linkLocalIps or [ ]));
+  # NetworkManager reads a connection default as the integer of its enum, and
+  # takes a name such as "eui64" for unset: 0 is EUI-64.
+  eui64AddressGeneration = 0;
 
   # Wi-Fi can pass unicast while filtering Yggdrasil's multicast beacons.
   # Yggdrasil's dialer takes the IPv6 zone from InterfacePeers' source
@@ -125,7 +128,7 @@ in
       name = "connection-underlay-${interface}";
       value = {
         match-device = "interface-name:${interface}";
-        "ipv6.addr-gen-mode" = "eui64";
+        "ipv6.addr-gen-mode" = eui64AddressGeneration;
       };
     }) ownUnderlayInterfaces);
 

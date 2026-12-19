@@ -1324,16 +1324,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1794163435,
-        "narHash": "sha256-NC4Vlrd4S5Y/LylRueh5I3qRYyFCLAFjtKlxQPc0doA=",
+        "lastModified": 1784556048,
+        "narHash": "sha256-7q2ba0WAM06M2LxkX58QQC8QCYPMGgao7qsK1P+WqlQ=",
         "owner": "LiGoldragon",
         "repo": "criome",
-        "rev": "1f3a2508c643c23a0a48237ffadaceec204fc7a7",
+        "rev": "775e1a0998d69dd9093232bc3871d3a7251d6d23",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "criome",
+        "rev": "775e1a0998d69dd9093232bc3871d3a7251d6d23",
         "type": "github"
       }
     },
