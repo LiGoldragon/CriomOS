@@ -12,7 +12,7 @@ let
     head
     length
     ;
-  nodeServices = import ../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../nix-helpers/node-services.nix { inherit lib; };
   personaDevelopmentHost = nodeServices.has horizon.node.capabilities "personaDevelopment";
   usersByName = inputs.criomos-home.horizonUsersByName horizon.users;
   localUserNames = attrNames (lib.filterAttrs (_name: user: user.hasPublicKey) usersByName);

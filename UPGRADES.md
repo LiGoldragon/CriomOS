@@ -2,11 +2,17 @@
 
 ## OpenCode testing module
 
-Use `criomos.opencode-testing` in place of `criomos.testing.opencode`.
+Use `criomos.openCodeTesting` in place of `criomos.testing.opencode` or
+`criomos.opencode-testing`.
 The loopback address and port are now in
 `data/config/opencode-testing/endpoint.json`; the binding and Tailscale
 Serve mapping are unchanged. `node-services` is a library helper, not a
 published NixOS module.
+
+## Git publication
+
+The sender's wake directory is `/var/lib/git-publication-wake`. This
+restores the state path before the helper relocation in dg7x.
 
 ## Horizon fixed location
 

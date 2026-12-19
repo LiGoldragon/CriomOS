@@ -10,7 +10,7 @@ let
   inherit (builtins) head length;
   inherit (lib) mkIf;
 
-  nodeServices = import ../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../nix-helpers/node-services.nix { inherit lib; };
   repositoryReceiveEnabled = nodeServices.personaDevelopmentHas horizon.node.capabilities "GitoliteServer";
 
   adminSshPubKeys = horizon.node.adminSshPublicKeys;

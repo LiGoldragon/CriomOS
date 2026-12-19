@@ -10,7 +10,7 @@ let
   inherit (constants.fileSystem.wifiPki) caCertFile certsDir;
   inherit (constants.fileSystem.complex) keyFile;
 
-  nodeServices = import ../../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../../nix-helpers/node-services.nix { inherit lib; };
   hasWifiCertPubKey = nodeServices.has horizon.node.capabilities "wifiCertificate";
 
   nodeCertFile = "${certsDir}/${node.name}.pem";

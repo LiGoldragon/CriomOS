@@ -11,7 +11,7 @@
   ...
 }:
 let
-  nodeServices = import ../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../nix-helpers/node-services.nix { inherit lib; };
   inherit (horizon.node) behavesAs;
   mediaCenter = nodeServices.payload horizon.node.capabilities "mediaCenter";
   soundServer = [

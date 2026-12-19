@@ -15,8 +15,8 @@
 }:
 
 let
-  cfg = config.criomos.opencode-testing;
-  nodeServices = import ../../support/node-services.nix { inherit lib; };
+  cfg = config.criomos.openCodeTesting;
+  nodeServices = import ../../nix-helpers/node-services.nix { inherit lib; };
   enabled = nodeServices.has horizon.node.capabilities "openCodeTesting";
   # The user who runs the node's OpenCode server and owns its password.
   owner = (nodeServices.payload horizon.node.capabilities "openCodeTesting").owner;
@@ -62,7 +62,7 @@ let
   '';
 in
 {
-  options.criomos.opencode-testing = {
+  options.criomos.openCodeTesting = {
     enable = lib.mkEnableOption "OpenCode CLI for testing";
     tailnetServePollSeconds = lib.mkOption {
       type = lib.types.ints.positive;
@@ -91,7 +91,7 @@ in
           message = "OpenCode testing is served by Tailscale Serve, so the node must be a tailnet client";
         }
       ];
-      criomos.opencode-testing.enable = true;
+      criomos.openCodeTesting.enable = true;
       sops.secrets.${secretName} = {
         format = "binary";
         sopsFile = inputs.secrets.sopsFiles.${secretName};

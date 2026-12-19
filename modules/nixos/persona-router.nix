@@ -22,7 +22,7 @@ let
     concatMapStringsSep
     ;
 
-  nodeServices = import ../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../nix-helpers/node-services.nix { inherit lib; };
   capabilities = horizon.node.capabilities;
   personaRouterEnabled = nodeServices.has capabilities "personaRouter";
   settings = nodeServices.payload capabilities "personaRouter";

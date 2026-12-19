@@ -2,13 +2,13 @@
 let
   inherit (lib) mkEnableOption mkIf mkMerge mkOption types;
   cfg = config.criomos.gitPublication;
-  implementation = ../../support/git-publication;
+  implementation = ../../git-publication;
   protocol = implementation + "/delivery.py";
   senderName = "git-publication-wake";
   receiverName = "git-publication-receiver";
   receiverWakeDirectory = "/run/git-publication-reconnect";
   receiverWake = "${receiverWakeDirectory}/ready";
-  wakeDirectory = "/var/support/git-publication-wake";
+  wakeDirectory = "/var/lib/git-publication-wake";
   outbox = cfg.sender.outboxDirectory;
   validRef = reference:
     lib.hasPrefix "refs/" reference

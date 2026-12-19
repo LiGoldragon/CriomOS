@@ -80,7 +80,7 @@ let
   # `horizon.node.capabilities` carries one tagged record per capability.
   # Read the VmHost payload from the current projected capability rather than
   # reconstructing the cluster's declaration here.
-  nodeServices = import ../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../nix-helpers/node-services.nix { inherit lib; };
   capabilities = horizon.node.capabilities;
   vmHost =
     if nodeServices.has capabilities "vmHost" then nodeServices.payload capabilities "vmHost" else null;

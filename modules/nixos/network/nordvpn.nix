@@ -11,7 +11,7 @@ let
   inherit (horizon) node;
   inherit (constants.fileSystem.nordvpn) privateKeyFile;
 
-  nodeServices = import ../../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../../nix-helpers/node-services.nix { inherit lib; };
   hasNordvpnPubKey = nodeServices.has horizon.node.capabilities "nordvpn";
 
   /*

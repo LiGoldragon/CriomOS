@@ -60,7 +60,7 @@ let
 in
 assert lib.assertMsg (!(hasOpenCode { })) "OpenCode testing must be disabled by default";
 assert lib.assertMsg (hasOpenCode {
-  settings.criomos.opencode-testing.enable = true;
+  settings.criomos.openCodeTesting.enable = true;
 }) "Enabling OpenCode testing must install pkgs.opencode";
 assert lib.assertMsg (hasOpenCode enabledSettings) "OpenCode capability must install pkgs.opencode";
 assert lib.assertMsg (

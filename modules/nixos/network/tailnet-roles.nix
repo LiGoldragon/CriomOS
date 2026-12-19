@@ -25,7 +25,7 @@ let
     toString
     ;
   inherit (horizon) node;
-  nodeServices = import ../../../support/node-services.nix { inherit lib; };
+  nodeServices = import ../../../nix-helpers/node-services.nix { inherit lib; };
 
   allNodes = [ node ] ++ attrValues (horizon.exNodes or { });
   controllers = filter (candidate: nodeServices.has candidate.capabilities "tailnetController") allNodes;
