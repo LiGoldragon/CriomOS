@@ -20,9 +20,9 @@ let
   ];
 
   # The Nexus starts with no arguments and self-configures: it opens its own
-  # Memory store at the built-in location, persists the built-in configuration on
+  # Matrix store at the built-in location, persists the built-in configuration on
   # a fresh store, and resumes the persisted configuration on a populated one.
-  # Nothing on this side writes that configuration. The values below are the
+  # Target-tool seeding leaves that configuration and authority alone. The values below are the
   # Nexus's own built-in defaults restated so that CriomOS's environment
   # variables, tmpfiles ownership and reset unit name exactly what the Nexus
   # opens; `checks/lojix-nexus-start` witnesses the agreement at runtime.
@@ -49,6 +49,71 @@ let
   );
   nexusExecStart = if serviceUserGpgAgent || serviceUserBus then "${serviceUserWrapper}" else nexusCommand;
 
+  # A datom string for a path: wrapped in guillemets, with `\` written `\\` and
+  # `»` written `\»`, so any path is one string. Each setting is sent to the
+  # owner socket as one shell argument, never as systemd command-line text.
+  datomString =
+    value:
+    "«" + lib.replaceStrings [ "\\" "»" ] [ "\\\\" "\\»" ] value + "»";
+  targetToolSettings = [
+    {
+      variant = "Loginctl";
+      path = cfg.targetTools.loginctl;
+    }
+    {
+      variant = "SystemdRun";
+      path = cfg.targetTools.systemdRun;
+    }
+    {
+      variant = "Bash";
+      path = cfg.targetTools.bash;
+    }
+  ];
+  lojixMeta = "${cfg.package}/bin/lojix-meta";
+  # Writes the three target tools through the owner socket once the Nexus has
+  # said it is ready, one write each, and confirms them by reading them back.
+  # Only the three tool fields are written; no general Configure, so ordinary
+  # authority is left as it is. Each write is answered TargetToolSet with all
+  # three tools as stored, and no request unsets a tool, so three such answers
+  # mean every tool holds its configured value; the readback, read-only, must
+  # equal the last answer, so nothing wrote between. The text is compared
+  # whole and never searched.
+  seedTargetTools = pkgs.writeShellScript "lojix-target-tools-seed" ''
+    set -eu
+    last_set=
+    ${lib.concatMapStringsSep "\n" (setting: ''
+      reply=$(${lojixMeta} ${
+        lib.escapeShellArg "SetTargetTool.${setting.variant}.${datomString setting.path}"
+      })
+      case "$reply" in
+        TargetToolSet.*) last_set=''${reply#TargetToolSet.} ;;
+        *)
+          echo "SetTargetTool.${setting.variant} was not answered TargetToolSet: $reply" >&2
+          exit 1
+          ;;
+      esac
+    '') targetToolSettings}
+    read_back=$(${lojixMeta} ReadTargetTools)
+    case "$read_back" in
+      TargetToolsRead.*) ;;
+      *)
+        echo "ReadTargetTools was not answered TargetToolsRead: $read_back" >&2
+        exit 1
+        ;;
+    esac
+    if [ "''${read_back#TargetToolsRead.}" != "$last_set" ]; then
+      echo "the stored target tools differ from the last TargetToolSet answer: $read_back, after $last_set" >&2
+      exit 1
+    fi
+    echo "$read_back"
+  '';
+  targetToolPath =
+    tool:
+    mkOption {
+      type = types.addCheck types.str (lib.hasPrefix "/");
+      description = "Absolute path of ${tool} on the activation target, as the host running a command has it. Set by the owner after the Nexus is ready; this module has no default.";
+    };
+
   # `lojix-reset-store` takes no path: it reads the exact store from a generated
   # startup archive named by LOJIX_CONFIGURATION. That archive is the reset
   # unit's own private input, written immediately before the reset and never
@@ -72,6 +137,12 @@ in
     group = mkOption {
       type = types.str;
       description = "Existing group used by the Lojix Nexus and owner socket.";
+    };
+
+    targetTools = {
+      loginctl = targetToolPath "loginctl";
+      systemdRun = targetToolPath "systemd-run";
+      bash = targetToolPath "bash";
     };
 
     stateDirectoryPath = mkOption {
@@ -103,8 +174,8 @@ in
     storePath = mkOption {
       type = types.str;
       readOnly = true;
-      default = "${cfg.stateDirectoryPath}/lojix.memory";
-      description = "The exact Memory file the Nexus opens. Derived; the Nexus fixes the basename.";
+      default = "${cfg.stateDirectoryPath}/${cfg.package.storeFileName}";
+      description = "The exact Matrix file the Nexus opens. Derived: the package carries the basename the Nexus opens.";
     };
 
     ordinarySocketPath = mkOption {
@@ -255,7 +326,7 @@ in
         SSH_AUTH_SOCK = cfg.sshAuthSocket.path;
       };
       serviceConfig = {
-        Type = "simple";
+        Type = "notify";
         User = cfg.user;
         Group = cfg.group;
         WorkingDirectory = cfg.stateDirectoryPath;
@@ -263,6 +334,27 @@ in
         Restart = "on-failure";
         RestartSec = "5s";
         UMask = "0077";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+      };
+    };
+
+    # The Nexus sends READY=1 once both sockets are bound, so this oneshot,
+    # ordered after it, finds the owner socket answering. A restart of the
+    # Nexus restarts it (partOf) and seeds again; a failure here fails only
+    # this unit, and the Nexus keeps serving.
+    systemd.services.lojix-target-tools = {
+      description = "Seed the Lojix target tools through the owner socket";
+      wantedBy = [ "lojix.service" ];
+      after = [ "lojix.service" ];
+      partOf = [ "lojix.service" ];
+      environment.LOJIX_OWNER_SOCKET = cfg.ownerSocketPath;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        User = cfg.user;
+        Group = cfg.group;
+        ExecStart = "${seedTargetTools}";
         NoNewPrivileges = true;
         PrivateTmp = true;
       };

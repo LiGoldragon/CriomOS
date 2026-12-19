@@ -1,0 +1,5 @@
+{
+  "loginctl": "/run/current-system/sw/bin/loginctl",
+  "systemdRun": "/run/current-system/sw/bin/systemd-run",
+  "bash": "/run/current-system/sw/bin/bash"
+}
