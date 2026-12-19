@@ -9,7 +9,7 @@
 let
   inherit (lib) mkIf;
 
-  nodeServices = import ./node-services.nix { inherit lib; };
+  nodeServices = import ../../support/node-services.nix { inherit lib; };
   capabilities = horizon.node.capabilities;
 
   # The node shapes that WOULD run the legacy standalone mirror daemon: cluster

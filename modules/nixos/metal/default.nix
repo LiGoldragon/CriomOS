@@ -46,7 +46,7 @@ let
     ];
     max = sizeMagnitude == "Max";
   };
-  nodeServices = import ../node-services.nix { inherit lib; };
+  nodeServices = import ../../../support/node-services.nix { inherit lib; };
   capabilities = horizon.node.capabilities;
 
   # A Horizon projection says what the machine is: `machine.hardware.model` is

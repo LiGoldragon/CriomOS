@@ -1,5 +1,13 @@
 # Breaking upgrades
 
+## OpenCode testing module
+
+Use `criomos.opencode-testing` in place of `criomos.testing.opencode`.
+The loopback address and port are now in
+`data/config/opencode-testing/endpoint.json`; the binding and Tailscale
+Serve mapping are unchanged. `node-services` is a library helper, not a
+published NixOS module.
+
 ## Horizon fixed location
 
 CriomOS reads the optional `horizon.node.fixedLocation` fact and configures

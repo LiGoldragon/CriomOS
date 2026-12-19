@@ -42,7 +42,7 @@ let
     ;
   inherit (horizon) node;
 
-  nodeServices = import ../node-services.nix { inherit lib; };
+  nodeServices = import ../../../support/node-services.nix { inherit lib; };
 
   enabled = nodeServices.has node.capabilities "vmTesting";
   payload = nodeServices.payload node.capabilities "vmTesting";

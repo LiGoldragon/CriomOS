@@ -15,15 +15,14 @@
 }:
 
 let
-  cfg = config.criomos.testing.opencode;
-  nodeServices = import ./node-services.nix { inherit lib; };
+  cfg = config.criomos.opencode-testing;
+  nodeServices = import ../../support/node-services.nix { inherit lib; };
   enabled = nodeServices.has horizon.node.capabilities "openCodeTesting";
   # The user who runs the node's OpenCode server and owns its password.
   owner = (nodeServices.payload horizon.node.capabilities "openCodeTesting").owner;
   secretName = "opencodeServerPassword";
   secretAvailable = inputs.secrets.sopsFiles ? ${secretName};
-  listenAddress = "127.0.0.1";
-  port = 4096;
+  inherit (lib.importJSON ../../data/config/opencode-testing/endpoint.json) listenAddress port;
   localUrl = "http://${listenAddress}:${toString port}";
   serverConfig = builtins.toJSON { share = "disabled"; };
   serve = pkgs.writeShellScript "opencode-serve" ''
@@ -63,7 +62,7 @@ let
   '';
 in
 {
-  options.criomos.testing.opencode = {
+  options.criomos.opencode-testing = {
     enable = lib.mkEnableOption "OpenCode CLI for testing";
     tailnetServePollSeconds = lib.mkOption {
       type = lib.types.ints.positive;
@@ -92,7 +91,7 @@ in
           message = "OpenCode testing is served by Tailscale Serve, so the node must be a tailnet client";
         }
       ];
-      criomos.testing.opencode.enable = true;
+      criomos.opencode-testing.enable = true;
       sops.secrets.${secretName} = {
         format = "binary";
         sopsFile = inputs.secrets.sopsFiles.${secretName};

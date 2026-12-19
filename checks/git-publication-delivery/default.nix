@@ -103,7 +103,7 @@ assert enabled.systemd.paths.git-publication-reconnect.pathConfig.PathExists == 
 assert builtins.elem "fixture-reconnected.target" enabled.systemd.services.git-publication-receiver-return.wantedBy;
 pkgs.runCommand "git-publication-delivery" { nativeBuildInputs = [ pkgs.git pkgs.iproute2 pkgs.python3 ]; } ''
   set -euo pipefail
-  test ${value enabled.systemd.paths.git-publication-deliver.pathConfig.PathExists} = /var/lib/git-publication-wake/ready
+  test ${value enabled.systemd.paths.git-publication-deliver.pathConfig.PathExists} = /var/support/git-publication-wake/ready
   printf '%s\n' ${value (keys "git-publication-wake")} | grep -E '^restrict,command="[^"]+git-publication-wake" ssh-ed25519 '
   printf '%s\n' ${value (keys "git-publication-receiver")} | grep -E '^restrict,command="[^"]+git-publication-receive" ssh-ed25519 '
   python3 -B - ${value enabled.criomos.gitPublication.enqueueCommand} \
@@ -145,9 +145,9 @@ pkgs.runCommand "git-publication-delivery" { nativeBuildInputs = [ pkgs.git pkgs
   PYTHON
   "${patchedOverlay}/bin/yggdrasil" -version
   {
-    python3 -B ${./.}/contract.py ${../../modules/nixos/git-publication/delivery.py}
-    python3 -B ${./.}/network_witness.py ${../../modules/nixos/git-publication}
-    python3 -B ${./.}/journal_witness.py ${../../modules/nixos/git-publication} \
+    python3 -B ${./.}/contract.py ${../../support/git-publication/delivery.py}
+    python3 -B ${./.}/network_witness.py ${../../support/git-publication}
+    python3 -B ${./.}/journal_witness.py ${../../support/git-publication} \
       ${value (connectedSettings enabled "sender")} ${value (connectedSettings custom "receiver")}
   } | tee "$out"
 ''

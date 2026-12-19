@@ -2,12 +2,13 @@
 let
   inherit (lib) mkEnableOption mkIf mkMerge mkOption types;
   cfg = config.criomos.gitPublication;
-  protocol = ./git-publication/delivery.py;
+  implementation = ../../support/git-publication;
+  protocol = implementation + "/delivery.py";
   senderName = "git-publication-wake";
   receiverName = "git-publication-receiver";
   receiverWakeDirectory = "/run/git-publication-reconnect";
   receiverWake = "${receiverWakeDirectory}/ready";
-  wakeDirectory = "/var/lib/git-publication-wake";
+  wakeDirectory = "/var/support/git-publication-wake";
   outbox = cfg.sender.outboxDirectory;
   validRef = reference:
     lib.hasPrefix "refs/" reference
@@ -127,7 +128,7 @@ let
       after = [ "systemd-tmpfiles-setup.service" ];
       serviceConfig = {
         User = user;
-        ExecStart = "${pkgs.python3}/bin/python3 -B ${./git-publication}/network.py ${settings}";
+        ExecStart = "${pkgs.python3}/bin/python3 -B ${implementation}/network.py ${settings}";
       };
     };
   watchConnected = role: marker: user:
@@ -142,7 +143,7 @@ let
         Type = "notify";
         User = user;
         SupplementaryGroups = [ "systemd-journal" ];
-        ExecStart = "${python}/bin/python3 -B ${./git-publication}/connected.py ${settings}";
+        ExecStart = "${python}/bin/python3 -B ${implementation}/connected.py ${settings}";
       };
     };
   listenForReturn = endpoint: command: user: {

@@ -23,7 +23,7 @@ let
         inputs.secrets.sopsFiles = sopsFiles;
       };
       modules = [
-        inputs.self.nixosModules.opencode-testing
+        ../../modules/nixos/opencode-testing.nix
         {
           options.sops.secrets = lib.mkOption {
             type = lib.types.attrsOf (
@@ -60,7 +60,7 @@ let
 in
 assert lib.assertMsg (!(hasOpenCode { })) "OpenCode testing must be disabled by default";
 assert lib.assertMsg (hasOpenCode {
-  settings.criomos.testing.opencode.enable = true;
+  settings.criomos.opencode-testing.enable = true;
 }) "Enabling OpenCode testing must install pkgs.opencode";
 assert lib.assertMsg (hasOpenCode enabledSettings) "OpenCode capability must install pkgs.opencode";
 assert lib.assertMsg (
