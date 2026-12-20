@@ -123,7 +123,7 @@ the requested deploy.
 
 ## Layout
 
-Blueprint conventions for everything except the orchestration stubs:
+Blueprint-discovered paths:
 
 - `packages/<name>.nix` → `packages.<system>.<name>`
 - `modules/nixos/<name>.nix` → `nixosModules.<name>`
@@ -134,8 +134,11 @@ CriomOS-specific:
 - `modules/nixos/criomos.nix` — the platform module aggregate.
 - `modules/nixos/userHomes.nix` — wraps CriomOS-home for per-user
   home-manager activations.
+- `nix-helpers/` — Nix helper library, outside Blueprint's discovery roots.
+- `git-publication/` — Git publication protocol, outside Blueprint's discovery roots.
 - `stubs/{no-system,no-horizon,default-deployment}/` — default
   orchestration inputs.
+
 No `modules/home/` here — it lives in `CriomOS-home`. No `hosts/` —
 network-neutral.
 
