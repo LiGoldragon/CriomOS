@@ -44,6 +44,7 @@ in
     ./llm.nix
     ./opencode-testing.nix
     ./users.nix
+    ./local-mounts.nix
     ./unison.nix
     ./hardware-adjustments
     ./network

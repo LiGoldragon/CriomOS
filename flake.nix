@@ -95,18 +95,10 @@
     spirit.url = "github:LiGoldragon/spirit";
     spirit.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Lojix Nexus — deployment authority. Its executable owns the default
-    # state directory, store file and both socket paths; the NixOS module
-    # restates them rather than setting them.
-    # 6.0.0, carrying exactly one revision of every contract crate —
-    # `signal-lojix` 5.0.0 (4271b5ce), `meta-signal-lojix` 6.0.0 (35deec4e),
-    # `horizon-lib` 0.10.1 (40d04d25) — so the duplicate `meta-signal-lojix`
-    # that made 23f09f28 uncompilable cannot recur. The Nexus announces
-    # `(LojixNexusReady <ordinary> <meta>)` once both listeners are bound, and
-    # its own startup test now waits for that announcement instead of polling a
-    # five-second deadline: 5.0.0's test failed reproducibly on a loaded remote
-    # builder while passing on an idle one.
-    lojix.url = "github:LiGoldragon/lojix";
+    # Lojix 0.26 maintenance line: the serving Matrix v5 reader is shared
+    # by the daemon and its clients. LocalMounts proposals use its matched
+    # Horizon reader without replacing the archived proposal schema.
+    lojix.url = "github:LiGoldragon/lojix/release/0.26";
 
     # GPG → X.509 cert tool for WiFi PKI + node identity complex.
     # Consumed in modules/nixos/complex.nix.

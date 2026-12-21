@@ -261,7 +261,7 @@
     "base_14": {
       "inputs": {
         "fenix": "fenix_40",
-        "nixpkgs": "nixpkgs_33"
+        "nixpkgs": "nixpkgs_34"
       },
       "locked": {
         "lastModified": 1796957779,
@@ -280,7 +280,7 @@
     "base_15": {
       "inputs": {
         "fenix": "fenix_41",
-        "nixpkgs": "nixpkgs_34"
+        "nixpkgs": "nixpkgs_35"
       },
       "locked": {
         "lastModified": 1794286093,
@@ -299,7 +299,7 @@
     "base_16": {
       "inputs": {
         "fenix": "fenix_42",
-        "nixpkgs": "nixpkgs_36"
+        "nixpkgs": "nixpkgs_37"
       },
       "locked": {
         "lastModified": 1794634196,
@@ -318,7 +318,7 @@
     "base_17": {
       "inputs": {
         "fenix": "fenix_44",
-        "nixpkgs": "nixpkgs_37"
+        "nixpkgs": "nixpkgs_38"
       },
       "locked": {
         "lastModified": 1796941140,
@@ -337,7 +337,7 @@
     "base_18": {
       "inputs": {
         "fenix": "fenix_46",
-        "nixpkgs": "nixpkgs_39"
+        "nixpkgs": "nixpkgs_40"
       },
       "locked": {
         "lastModified": 1796575197,
@@ -1394,6 +1394,7 @@
         "harness": "harness",
         "herdr": "herdr",
         "herdr-0609": "herdr-0609",
+        "hermes-agent": "hermes-agent",
         "hexis": "hexis",
         "home-manager": [
           "home-manager"
@@ -1449,8 +1450,8 @@
         "plannotator-capability": "plannotator-capability",
         "primary": "primary",
         "prompt-relay-source": "prompt-relay-source",
-        "pyproject-build-systems": "pyproject-build-systems",
-        "pyproject-nix": "pyproject-nix",
+        "pyproject-build-systems": "pyproject-build-systems_2",
+        "pyproject-nix": "pyproject-nix_2",
         "rust-overlay": [
           "rust-overlay"
         ],
@@ -1462,14 +1463,14 @@
         "system": [
           "system"
         ],
-        "uv2nix": "uv2nix"
+        "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1797710260,
-        "narHash": "sha256-2ilzqS3mnqKJ/VcVuZnSoSfKcVuM5jPqx1GCkqhpBmk=",
+        "lastModified": 1797872759,
+        "narHash": "sha256-4bSQqhsn2ai2XOBxIF3E89pZ9JNMJSkbNfyadJKtCY4=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "19482224566f1420948fe4da27ddd29957ed4798",
+        "rev": "b34a1a97b00ad69c7f374e9d839ca53beca16f5c",
         "type": "github"
       },
       "original": {
@@ -4100,6 +4101,28 @@
       "inputs": {
         "nixpkgs-lib": [
           "criomos-home",
+          "hermes-agent",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1790898470,
+        "narHash": "sha256-zTwuwezD0w3hpga6a6P8emidzAZFyWqlNeRBlpWOOl8=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "024633cd702b10285db5cb19b40ad48d2399ba60",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_2": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "criomos-home",
           "stylix",
           "nixpkgs"
         ]
@@ -4933,6 +4956,30 @@
         "type": "github"
       }
     },
+    "hermes-agent": {
+      "inputs": {
+        "flake-parts": "flake-parts",
+        "home-manager": "home-manager",
+        "nixpkgs": "nixpkgs_33",
+        "pyproject-build-systems": "pyproject-build-systems",
+        "pyproject-nix": "pyproject-nix",
+        "uv2nix": "uv2nix"
+      },
+      "locked": {
+        "lastModified": 1797748423,
+        "narHash": "sha256-XPBY/+2rEMFjb7LDEuLmRB6KKmWOGb8NNS7LJlBf6wM=",
+        "owner": "NousResearch",
+        "repo": "hermes-agent",
+        "rev": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NousResearch",
+        "ref": "v1.0.8",
+        "repo": "hermes-agent",
+        "type": "github"
+      }
+    },
     "hexis": {
       "inputs": {
         "blueprint": "blueprint_4",
@@ -4958,6 +5005,28 @@
       }
     },
     "home-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "criomos-home",
+          "hermes-agent",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792703141,
+        "narHash": "sha256-3X34FaSeMJXMx8CK/BN6sZ9knwNauuiJXQhLM+bQQuI=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "6750249c69969d09d952efaf3fab88a2bdac7ec6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager_2": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
@@ -5073,15 +5142,16 @@
         "horizon": "horizon_2"
       },
       "locked": {
-        "lastModified": 1797623489,
-        "narHash": "sha256-RCqbmp3LIuDafSLJcHpDD+gbKPLjjDh4iyl3lsOHAPM=",
+        "lastModified": 1797874062,
+        "narHash": "sha256-Ita7xnL1danLYRgDYNjc8wc+AYrWeWNUTHGj6gwwVkA=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "b432377d5ce462fca5c00cef390536ed9b4a84e8",
+        "rev": "547b42435effa499a277eb9fda1e044a468fdf0d",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
+        "ref": "release/0.26",
         "repo": "lojix",
         "type": "github"
       }
@@ -5089,7 +5159,7 @@
     "makeshift-tools": {
       "inputs": {
         "ethos-zero": "ethos-zero_13",
-        "nixpkgs": "nixpkgs_35",
+        "nixpkgs": "nixpkgs_36",
         "tree-sitter-datom": "tree-sitter-datom",
         "tree-sitter-ethos": "tree-sitter-ethos"
       },
@@ -5948,15 +6018,16 @@
     },
     "nixpkgs_33": {
       "locked": {
-        "lastModified": 1786599213,
-        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
-        "owner": "LiGoldragon",
+        "lastModified": 1792502884,
+        "narHash": "sha256-IoNisKcGbUjdd45qCqywGMCYmZ5EnkxezvLII0FWwNA=",
+        "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
+        "rev": "02c087f3fe673c9e317f206a627cb6b910336dbe",
         "type": "github"
       },
       "original": {
-        "owner": "LiGoldragon",
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -5978,6 +6049,21 @@
     },
     "nixpkgs_35": {
       "locked": {
+        "lastModified": 1786599213,
+        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
+        "owner": "LiGoldragon",
+        "repo": "nixpkgs",
+        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_36": {
+      "locked": {
         "lastModified": 1794840529,
         "narHash": "sha256-ySrWnmZB5UsZTYGHHnBjllT05O5iFjElCRS+mabtfP0=",
         "owner": "NixOS",
@@ -5988,21 +6074,6 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_36": {
-      "locked": {
-        "lastModified": 1786599213,
-        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
-        "owner": "LiGoldragon",
-        "repo": "nixpkgs",
-        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LiGoldragon",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -6024,11 +6095,11 @@
     },
     "nixpkgs_38": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1786599213,
+        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
         "owner": "LiGoldragon",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
         "type": "github"
       },
       "original": {
@@ -6039,11 +6110,11 @@
     },
     "nixpkgs_39": {
       "locked": {
-        "lastModified": 1786599213,
-        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "LiGoldragon",
         "repo": "nixpkgs",
-        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -6064,6 +6135,21 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_40": {
+      "locked": {
+        "lastModified": 1786599213,
+        "narHash": "sha256-yNJd40f11EzXBjSByCB7IPpeFFAdeoSKKM67dGkfFoU=",
+        "owner": "LiGoldragon",
+        "repo": "nixpkgs",
+        "rev": "0e251e24a4f24e036a084b6b4b2d2491af4167f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -7129,6 +7215,38 @@
       "inputs": {
         "nixpkgs": [
           "criomos-home",
+          "hermes-agent",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "criomos-home",
+          "hermes-agent",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "criomos-home",
+          "hermes-agent",
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792499785,
+        "narHash": "sha256-mGOkvueuMGSRiD75ccxFzfEvSlIU9ztjFluHMKOtogY=",
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "rev": "a17819c85163988e063806ffc4f6d2716bc8ead8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-build-systems_2": {
+      "inputs": {
+        "nixpkgs": [
+          "criomos-home",
           "nixpkgs"
         ],
         "pyproject-nix": [
@@ -7155,6 +7273,28 @@
       }
     },
     "pyproject-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "criomos-home",
+          "hermes-agent",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791657700,
+        "narHash": "sha256-vcCAvhtA7hG+/gOge29hYHy7I/dLkIsr5nLx4sFEQic=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "ddc400a6883b042646d0940e65971bb7f7e96107",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
+    "pyproject-nix_2": {
       "inputs": {
         "nixpkgs": [
           "criomos-home",
@@ -7207,13 +7347,13 @@
         "criomos-home": "criomos-home",
         "criomos-lib": "criomos-lib",
         "deployment": "deployment",
-        "home-manager": "home-manager",
+        "home-manager": "home-manager_2",
         "horizon": "horizon",
         "lojix": "lojix",
         "messenger-clj": "messenger-clj",
         "microvm": "microvm",
         "mirror": "mirror",
-        "nixpkgs": "nixpkgs_38",
+        "nixpkgs": "nixpkgs_39",
         "orchestrate": "orchestrate",
         "pkgs": "pkgs",
         "repository-ledger": "repository-ledger",
@@ -8984,7 +9124,7 @@
         "base16-helix": "base16-helix",
         "base16-vim": "base16-vim",
         "firefox-gnome-theme": "firefox-gnome-theme",
-        "flake-parts": "flake-parts",
+        "flake-parts": "flake-parts_2",
         "gnome-shell": "gnome-shell",
         "nixpkgs": [
           "criomos-home",
@@ -9945,6 +10085,33 @@
       }
     },
     "uv2nix": {
+      "inputs": {
+        "nixpkgs": [
+          "criomos-home",
+          "hermes-agent",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "criomos-home",
+          "hermes-agent",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792666911,
+        "narHash": "sha256-UWo7wDPi00YXOI1Io7g4vGKuCSPJ863kHJVDzsgqtoM=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "0fdaa03ea3c3c16dbb1fe4d69108f07227a4b42d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "uv2nix_2": {
       "inputs": {
         "nixpkgs": [
           "criomos-home",
