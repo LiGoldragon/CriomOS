@@ -1466,11 +1466,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1797872759,
-        "narHash": "sha256-4bSQqhsn2ai2XOBxIF3E89pZ9JNMJSkbNfyadJKtCY4=",
+        "lastModified": 1797955152,
+        "narHash": "sha256-EjqMCRettCDMwtys5p0+YqHmJ9BedKFifFsxVQe/eLQ=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "b34a1a97b00ad69c7f374e9d839ca53beca16f5c",
+        "rev": "2c018f1b972de7e517865935848d884253e4f6bd",
         "type": "github"
       },
       "original": {
@@ -4966,17 +4966,17 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797748423,
-        "narHash": "sha256-XPBY/+2rEMFjb7LDEuLmRB6KKmWOGb8NNS7LJlBf6wM=",
+        "lastModified": 1797884314,
+        "narHash": "sha256-Naj+sXZycjj8eZrWEmOkVyCqhtqWpK7BZVFL6XZgw/s=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
+        "rev": "f586bcb245c065c38a43ff0b07d37b9b53a024ce",
         "type": "github"
       },
       "original": {
         "owner": "NousResearch",
-        "ref": "v1.0.8",
         "repo": "hermes-agent",
+        "rev": "f586bcb245c065c38a43ff0b07d37b9b53a024ce",
         "type": "github"
       }
     },
