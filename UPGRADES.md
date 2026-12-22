@@ -1,5 +1,47 @@
 # Breaking upgrades
 
+## Lojix 0.29.9 — declared startup and store cutover
+
+The Nexus and both clients move together. The service-manager launcher
+translates `NOTIFY_SOCKET` into the Nexus's single typed startup argument.
+The daemon reads no startup environment; it notifies systemd after
+the startup inputs are applied and both sockets can answer. Launch
+directories select the store and seed a fresh configuration; existing
+desired configuration still governs the sockets. The reported store
+path names the pinned Nexus's `lojix.matrix`; the separate manual reset
+still names the old `lojix.memory` and is not part of startup. The installed clients
+also work when invoked by a service without login variables. The launcher
+and both clients share the positive in-progress frame deadline authored
+in `data/config/lojix/exchange.json`. For ordinary generation queries,
+use `QueryGenerations.ByNode`, `QueryGenerations.ByDeployment` or
+`QueryGenerations.ByGeneration` and expect `GenerationsQueried`, not
+the old `Query` and `Queried` heads.
+
+For an authorized cutover:
+
+1. Independently identify the stopped store's writer and, for a 0.28.3
+   writer, whether it carries 0.26.20 jobs. Stop the writer before
+   trial or conversion. Keep its executable and an untouched cold backup.
+   Do not infer the writer from a shared Matrix identity or guess it.
+2. Verify both declared tool paths on the activation targets. Declare
+   the verified writer in `data/config/lojix/store-startup.json` for
+   the cutover generation: `"Writer02620"`, `"Writer0283.NoRetainedJobs"`
+   or `"Writer0283.Writer02620"`. The normal/current value is `null`
+   (Datom `None`). Do not pass a writer to the service by hand.
+3. Evaluate that generation's `services.lojix.storeStartupDatum` and
+   use it unchanged as the second field of the pinned
+   `lojix-inspect-store` request `TrialOpen.{ <cold-copy> <store-startup> }`.
+   Check the trial report before any real activation. Do not use the
+   reset unit for this upgrade. The trial applies the same typed startup
+   as the launcher without running jobs or changing the original.
+4. On the separately authorized activation, the new daemon upgrades on
+   open and commits both target tools before outbox reconciliation, job
+   resumption and readiness. Read back both tools and the carried jobs
+   with the matching tools. After verification, declare the normal
+   writer `null` and restart from that declared generation with the
+   same tool paths. The previous executable applies only to the
+   preserved cold backup, not the upgraded store.
+
 ## OpenCode testing module
 
 Use `criomos.openCodeTesting` in place of `criomos.testing.opencode` or

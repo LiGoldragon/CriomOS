@@ -1,15 +1,12 @@
 { inputs, pkgs, ... }:
 
-# Build-time guard for the typed Lojix Nexus service. The Nexus starts with no
-# arguments and self-configures from its own Sema store, so this unit gets no
-# pre-start at all. Reset remains a separate manual service owning its own
-# generated archive, and must never become an implicit startup mutation.
+# Witness the launch datum and keep reset a separate manual effect.
 let
   inherit (inputs.nixpkgs) lib;
   inherit (pkgs.stdenv.hostPlatform) system;
 
   lojixPackage = inputs.lojix.packages.${system}.default;
-  configuration = lib.nixosSystem {
+  mkConfiguration = package: startup: lib.nixosSystem {
     inherit system;
     specialArgs = {
       inherit inputs;
@@ -29,17 +26,18 @@ let
         };
         services.lojix = {
           enable = true;
-          package = lojixPackage;
+          inherit package;
           user = "lojix-fixture";
           group = "lojix-fixture";
           stateDirectoryPath = "/var/lib/lojix-fixture";
           runtimeDirectoryPath = "/run/lojix-fixture";
           nexusHost = "fixture-nexus";
-        };
+        } // startup;
       }
     ];
   };
 
+  configuration = mkConfiguration lojixPackage { };
   lojixService = configuration.config.systemd.services.lojix;
   resetService = configuration.config.systemd.services.lojix-reset-store;
   settings = configuration.config.services.lojix;
@@ -51,18 +49,33 @@ let
     "d ${settings.stateDirectoryPath} 0750 ${settings.user} ${settings.group} -"
     "d ${settings.runtimeDirectoryPath} 0750 ${settings.user} ${settings.group} -"
   ];
-  resetConfigurationRequest = "ConfigurationWriteRequest.{${settings.ordinarySocketPath} ${toString settings.ordinarySocketMode} ${settings.ownerSocketPath} ${toString settings.ownerSocketMode} ${settings.stateDirectoryPath} ${settings.storePath} ${settings.nexusHost} NoTestDefaults ${settings.resetConfigurationPath}}";
-  roundtripRequest = "ConfigurationWriteRequest.{${settings.ordinarySocketPath} ${toString settings.ordinarySocketMode} ${settings.ownerSocketPath} ${toString settings.ownerSocketMode} ${settings.stateDirectoryPath} ${settings.storePath} ${settings.nexusHost} NoTestDefaults reset-configuration.rkyv}";
+  legacyStorePath = "/var/lib/lojix-fixture/lojix.memory";
+  resetConfigurationRequest = "ConfigurationWriteRequest.{${settings.ordinarySocketPath} ${toString settings.ordinarySocketMode} ${settings.ownerSocketPath} ${toString settings.ownerSocketMode} ${settings.stateDirectoryPath} ${legacyStorePath} ${settings.nexusHost} NoTestDefaults ${settings.resetConfigurationPath}}";
+  roundtripRequest = lib.replaceStrings [ settings.resetConfigurationPath ] [ "reset-configuration.rkyv" ] resetConfigurationRequest;
+  capturePackage = (pkgs.writeShellScriptBin "lojix-nexus" ''
+    test "$#" -eq 1 && test -z "''${NOTIFY_SOCKET+x}" || exit 1
+    printf '%s\n' "$1"
+  '').overrideAttrs (_: {
+    passthru = { inherit (lojixPackage) storeFileName; };
+  });
+  capture = (mkConfiguration capturePackage {
+    frameProgressDeadlineMilliseconds = 4321;
+    predecessorWriter = "Writer0283.Writer02620";
+  }).config.systemd.services.lojix.serviceConfig.ExecStart;
+  expectedLaunch = readiness:
+    "{ { /run/lojix-fixture /var/lib/lojix-fixture } ${readiness} { 4321 } Some.{ Some.Writer0283.Writer02620 { /run/current-system/sw/bin/systemd-run /run/current-system/sw/bin/bash } } }";
 in
 assert (resetService.wantedBy or [ ]) == [ ];
 assert lib.all (
   rule: builtins.elem rule configuration.config.systemd.tmpfiles.rules
 ) expectedTmpfilesRules;
 assert !(builtins.hasAttr "effectTimeoutSeconds" settings);
-# The Nexus takes no argument and no pre-start. Both are asserted at evaluation
-# so a reintroduced argument cannot reach a build.
-assert lojixService.serviceConfig.ExecStart == "${lojixPackage}/bin/lojix-nexus";
+assert lojixService.serviceConfig.Type == "notify";
+assert settings.storePath == "/var/lib/lojix-fixture/lojix.matrix";
 assert (lojixService.serviceConfig.ExecStartPre or [ ]) == [ ];
+assert
+  settings.storeStartupDatum
+  == "Some.{ None { /run/current-system/sw/bin/systemd-run /run/current-system/sw/bin/bash } }";
 pkgs.runCommand "lojix-nexus-service" { } ''
   set -eu
 
@@ -79,6 +92,13 @@ pkgs.runCommand "lojix-nexus-service" { } ''
     ${lib.escapeShellArg settings.ordinarySocketPath}
   test ${lib.escapeShellArg configuration.config.environment.variables.LOJIX_OWNER_SOCKET} = \
     ${lib.escapeShellArg settings.ownerSocketPath}
+  test ${lib.escapeShellArg configuration.config.environment.variables.LOJIX_EXCHANGE_STARTUP} = '{ 30000 }'
+
+  test "$(env -u NOTIFY_SOCKET ${capture})" = ${lib.escapeShellArg (expectedLaunch "None")}
+  test "$(NOTIFY_SOCKET=/run/fixture/notify ${capture})" = \
+    ${lib.escapeShellArg (expectedLaunch "Some.UnixPath.«/run/fixture/notify»")}
+  test "$(NOTIFY_SOCKET=@/fixture/notify ${capture})" = \
+    ${lib.escapeShellArg (expectedLaunch "Some.Abstract.«/fixture/notify»")}
 
   ${lojixPackage}/bin/lojix-write-configuration ${lib.escapeShellArg roundtripRequest} \
     | grep -F 'ConfigurationWritten.{'

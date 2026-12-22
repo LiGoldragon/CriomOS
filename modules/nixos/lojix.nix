@@ -14,29 +14,35 @@ let
     ;
   cfg = config.services.lojix;
   isDotosAtom = value: builtins.match "^[A-Za-z0-9_./:@+?=&%,-]+$" value != null;
+  exchange = builtins.fromJSON (builtins.readFile ../../data/config/lojix/exchange.json);
+  storeStartup = builtins.fromJSON (builtins.readFile ../../data/config/lojix/store-startup.json);
+  legacyReset = builtins.fromJSON (builtins.readFile ../../data/config/lojix/legacy-reset.json);
+  legacyResetStorePath = "${cfg.stateDirectoryPath}/${legacyReset.storeFileName}";
+  exchangeDatum = "{ ${toString cfg.frameProgressDeadlineMilliseconds} }";
+  writerDatum =
+    if cfg.predecessorWriter == null then "None" else "Some.${cfg.predecessorWriter}";
+  targetTool = name: default: mkOption {
+    type = types.addCheck types.str (path: lib.hasPrefix "/" path && isDotosAtom path);
+    inherit default;
+    description = "Absolute path of ${name} on the activation target.";
+  };
   managedDirectories = lib.unique [
     cfg.stateDirectoryPath
     cfg.runtimeDirectoryPath
   ];
 
-  # The Nexus starts with no arguments and self-configures: it opens its own
-  # Memory store at the built-in location, persists the built-in configuration on
-  # a fresh store, and resumes the persisted configuration on a populated one.
-  # Nothing on this side writes that configuration. The values below are the
-  # Nexus's own built-in defaults restated so that CriomOS's environment
-  # variables, tmpfiles ownership and reset unit name exactly what the Nexus
-  # opens; `checks/lojix-nexus-start` witnesses the agreement at runtime.
+  # Launch directories locate the store and seed a fresh configuration.
+  # An existing store retains its own desired configuration.
   nexusCommand = "${cfg.package}/bin/lojix-nexus";
   # The service user's logind runtime directory, read at start from the
   # account the unit runs as.
   serviceUserRuntime = "/run/user/$(${pkgs.coreutils}/bin/id -u)";
   serviceUserGpgAgentSocket = "${serviceUserRuntime}/gnupg/S.gpg-agent.ssh";
   serviceUserGpgAgent = cfg.sshAuthSocket != null && cfg.sshAuthSocket.mode == "service-user-gpg-agent";
-  # The bus alone is given, not XDG_RUNTIME_DIR: the Nexus binds its sockets
-  # under XDG_RUNTIME_DIR when it is set. A transient user unit started over
-  # this bus receives XDG_RUNTIME_DIR from the user manager itself.
+  # A transient user unit started over this bus receives XDG_RUNTIME_DIR
+  # from the user manager itself.
   serviceUserBus = cfg.userBus == "service-user";
-  serviceUserWrapper = pkgs.writeShellScript "lojix-nexus-service-user" (
+  nexusLauncher = pkgs.writeShellScript "lojix-nexus-launcher" (
     lib.optionalString serviceUserGpgAgent ''
       export SSH_AUTH_SOCK=${serviceUserGpgAgentSocket}
     ''
@@ -44,16 +50,39 @@ let
       export DBUS_SESSION_BUS_ADDRESS=unix:path=${serviceUserRuntime}/bus
     ''
     + ''
-      exec ${nexusCommand}
+      case "''${NOTIFY_SOCKET-}" in
+        "") readiness=None ;;
+        @*) readiness="Some.Abstract.«''${NOTIFY_SOCKET#@}»" ;;
+        *) readiness="Some.UnixPath.«$NOTIFY_SOCKET»" ;;
+      esac
+      unset NOTIFY_SOCKET
+      exec ${lib.escapeShellArg nexusCommand} \
+        "{ { ${cfg.runtimeDirectoryPath} ${cfg.stateDirectoryPath} } $readiness ${exchangeDatum} ${cfg.storeStartupDatum} }"
     ''
   );
-  nexusExecStart = if serviceUserGpgAgent || serviceUserBus then "${serviceUserWrapper}" else nexusCommand;
+
+  # The installed command paths also work outside a login shell. Callers may
+  # select another socket explicitly; the exchange deadline is the same datum
+  # used by the daemon.
+  clientPackage = pkgs.symlinkJoin {
+    name = "lojix-client-startup";
+    paths = [ cfg.package ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram "$out/bin/lojix" \
+        --set-default LOJIX_ORDINARY_SOCKET ${lib.escapeShellArg cfg.ordinarySocketPath} \
+        --set LOJIX_EXCHANGE_STARTUP ${lib.escapeShellArg exchangeDatum}
+      wrapProgram "$out/bin/lojix-meta" \
+        --set-default LOJIX_OWNER_SOCKET ${lib.escapeShellArg cfg.ownerSocketPath} \
+        --set LOJIX_EXCHANGE_STARTUP ${lib.escapeShellArg exchangeDatum}
+    '';
+  };
 
   # `lojix-reset-store` takes no path: it reads the exact store from a generated
   # startup archive named by LOJIX_CONFIGURATION. That archive is the reset
   # unit's own private input, written immediately before the reset and never
   # read by the Nexus.
-  resetConfigurationRequest = "ConfigurationWriteRequest.{${cfg.ordinarySocketPath} ${toString cfg.ordinarySocketMode} ${cfg.ownerSocketPath} ${toString cfg.ownerSocketMode} ${cfg.stateDirectoryPath} ${cfg.storePath} ${cfg.nexusHost} NoTestDefaults ${cfg.resetConfigurationPath}}";
+  resetConfigurationRequest = "ConfigurationWriteRequest.{${cfg.ordinarySocketPath} ${toString cfg.ordinarySocketMode} ${cfg.ownerSocketPath} ${toString cfg.ownerSocketMode} ${cfg.stateDirectoryPath} ${legacyResetStorePath} ${cfg.nexusHost} NoTestDefaults ${cfg.resetConfigurationPath}}";
 in
 {
   options.services.lojix = {
@@ -74,25 +103,44 @@ in
       description = "Existing group used by the Lojix Nexus and owner socket.";
     };
 
+    frameProgressDeadlineMilliseconds = mkOption {
+      type = types.ints.positive;
+      default = exchange.frameProgressDeadlineMilliseconds;
+      description = "Positive write and in-progress frame deadline, in milliseconds, shared by the Nexus and both clients.";
+    };
+
+    predecessorWriter = mkOption {
+      type = types.nullOr (types.enum [
+        "Writer02620"
+        "Writer0283.NoRetainedJobs"
+        "Writer0283.Writer02620"
+      ]);
+      default = storeStartup.predecessorWriter;
+      description = "Verified predecessor writer for a cutover activation; null for a current store.";
+    };
+
+    targetTools = {
+      systemdRun = targetTool "systemd-run" storeStartup.targetTools.systemdRun;
+      bash = targetTool "Bash" storeStartup.targetTools.bash;
+    };
+
+    storeStartupDatum = mkOption {
+      type = types.str;
+      readOnly = true;
+      default = "Some.{ ${writerDatum} { ${cfg.targetTools.systemdRun} ${cfg.targetTools.bash} } }";
+      description = "Exact daemon store startup input, reusable for a cold TrialOpen.";
+    };
+
     stateDirectoryPath = mkOption {
       type = types.str;
       default = "/var/lib/lojix";
-      description = ''
-        Absolute directory the Nexus opens as its state base. This must equal
-        the Nexus's own built-in state directory: the Nexus derives it from
-        XDG_STATE_HOME or falls back to this path, and nothing here can change
-        that choice. Changing it requires a matching Lojix change.
-      '';
+      description = "Absolute startup directory locating the Nexus store.";
     };
 
     runtimeDirectoryPath = mkOption {
       type = types.str;
       default = "/run/lojix";
-      description = ''
-        Absolute directory the Nexus binds both sockets in. This must equal the
-        Nexus's own built-in runtime directory: the Nexus derives it from
-        XDG_RUNTIME_DIR or falls back to this path.
-      '';
+      description = "Absolute startup directory seeding a fresh store's socket paths.";
     };
 
     nexusHost = mkOption {
@@ -103,8 +151,8 @@ in
     storePath = mkOption {
       type = types.str;
       readOnly = true;
-      default = "${cfg.stateDirectoryPath}/lojix.memory";
-      description = "The exact Memory file the Nexus opens. Derived; the Nexus fixes the basename.";
+      default = "${cfg.stateDirectoryPath}/${cfg.package.storeFileName}";
+      description = "The Matrix file the Nexus opens. Its basename comes from the pinned Lojix source.";
     };
 
     ordinarySocketPath = mkOption {
@@ -216,6 +264,7 @@ in
             cfg.ownerSocketPath
             cfg.stateDirectoryPath
             cfg.storePath
+            legacyResetStorePath
             cfg.resetConfigurationPath
             cfg.nexusHost
           ]
@@ -228,10 +277,11 @@ in
       }
     ];
 
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = [ clientPackage ];
     environment.variables = {
       LOJIX_ORDINARY_SOCKET = cfg.ordinarySocketPath;
       LOJIX_OWNER_SOCKET = cfg.ownerSocketPath;
+      LOJIX_EXCHANGE_STARTUP = exchangeDatum;
     };
 
     systemd.tmpfiles.rules = map (
@@ -255,11 +305,11 @@ in
         SSH_AUTH_SOCK = cfg.sshAuthSocket.path;
       };
       serviceConfig = {
-        Type = "simple";
+        Type = "notify";
         User = cfg.user;
         Group = cfg.group;
         WorkingDirectory = cfg.stateDirectoryPath;
-        ExecStart = nexusExecStart;
+        ExecStart = "${nexusLauncher}";
         Restart = "on-failure";
         RestartSec = "5s";
         UMask = "0077";
@@ -271,7 +321,8 @@ in
     # This service has no wantedBy relationship and is never part of Nexus
     # startup. Starting it manually stops the Nexus through Conflicts, writes
     # its own private archive naming the exact configured store, and passes one
-    # pathless reset object. It recreates recognised pre-v5 Lojix stores,
+    # pathless reset object. It targets the legacy Memory path, not Matrix,
+    # and recreates recognised pre-v5 Lojix stores,
     # reports current v5 stores without touching their data, and never names or
     # touches a Spirit database.
     systemd.services.lojix-reset-store = {

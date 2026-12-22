@@ -267,9 +267,7 @@ assert
     PATH = servicePathEnvironment explicitSocketNexus;
     SSH_AUTH_SOCK = explicitSshAuthSocket;
   };
-# An explicit SSH-agent path needs no wrapper, so this one starts the Nexus
-# directly - still with no argument.
-assert explicitSocketNexus.serviceConfig.ExecStart == "${lojix}/bin/lojix-nexus";
+assert explicitSocketNexus.serviceConfig.Type == "notify";
 assert builtins.attrNames fixture.config."home-manager".users == [ "li" ];
 assert builtins.any (
   assertion:
@@ -290,7 +288,7 @@ assert fixture.config.services.lojix.ordinarySocketMode == 432;
 assert fixture.config.services.lojix.ownerSocketPath == "/run/lojix/meta.sock";
 assert fixture.config.services.lojix.ownerSocketMode == 384;
 assert fixture.config.services.lojix.stateDirectoryPath == "/var/lib/lojix";
-assert fixture.config.services.lojix.storePath == "/var/lib/lojix/lojix.memory";
+assert fixture.config.services.lojix.storePath == "/var/lib/lojix/lojix.matrix";
 assert fixture.config.services.lojix.runtimeDirectoryPath == "/run/lojix";
 assert
   fixture.config.services.lojix.resetConfigurationPath == "/var/lib/lojix/reset-configuration.rkyv";
@@ -317,9 +315,9 @@ pkgs.runCommand "lojix-ownership"
     grep -F ${lib.escapeShellArg "export SSH_AUTH_SOCK=${expectedRuntimeSshAuthSocket}"} "$nexusWrapper"
     grep -F ${lib.escapeShellArg "export DBUS_SESSION_BUS_ADDRESS=${expectedRuntimeUserBus}"} "$nexusWrapper"
     if grep -F XDG_RUNTIME_DIR "$nexusWrapper"; then
-      echo "The Nexus must not be given XDG_RUNTIME_DIR: it would bind its sockets there." >&2
+      echo "The launcher must not choose the Nexus runtime directory through XDG_RUNTIME_DIR." >&2
       exit 1
     fi
-    grep -F ${lib.escapeShellArg "exec ${expectedNexusCommand}"} "$nexusWrapper"
+    grep -F ${lib.escapeShellArg "exec ${lib.escapeShellArg expectedNexusCommand}"} "$nexusWrapper"
     touch "$out"
   ''

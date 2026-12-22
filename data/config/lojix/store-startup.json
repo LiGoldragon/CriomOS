@@ -1,0 +1,7 @@
+{
+  "predecessorWriter": null,
+  "targetTools": {
+    "systemdRun": "/run/current-system/sw/bin/systemd-run",
+    "bash": "/run/current-system/sw/bin/bash"
+  }
+}
