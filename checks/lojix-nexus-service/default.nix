@@ -51,7 +51,7 @@ let
     "d ${settings.stateDirectoryPath} 0750 ${settings.user} ${settings.group} -"
     "d ${settings.runtimeDirectoryPath} 0750 ${settings.user} ${settings.group} -"
   ];
-  resetConfigurationRequest = "ConfigurationWriteRequest.{${settings.ordinarySocketPath} ${toString settings.ordinarySocketMode} ${settings.ownerSocketPath} ${toString settings.ownerSocketMode} ${settings.stateDirectoryPath} ${settings.storePath} ${settings.nexusHost} NoTestDefaults ${settings.resetConfigurationPath}}";
+  resetConfigurationRequest = "ConfigurationWriteRequest.{${settings.ordinarySocketPath} ${toString settings.ordinarySocketMode} ${settings.ownerSocketPath} ${toString settings.ownerSocketMode} ${settings.stateDirectoryPath} /var/lib/lojix-fixture/lojix.matrix ${settings.nexusHost} NoTestDefaults ${settings.resetConfigurationPath}}";
   roundtripRequest = "ConfigurationWriteRequest.{${settings.ordinarySocketPath} ${toString settings.ordinarySocketMode} ${settings.ownerSocketPath} ${toString settings.ownerSocketMode} ${settings.stateDirectoryPath} ${settings.storePath} ${settings.nexusHost} NoTestDefaults reset-configuration.rkyv}";
 in
 assert (resetService.wantedBy or [ ]) == [ ];

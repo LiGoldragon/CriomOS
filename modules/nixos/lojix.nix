@@ -103,8 +103,8 @@ in
     storePath = mkOption {
       type = types.str;
       readOnly = true;
-      default = "${cfg.stateDirectoryPath}/lojix.memory";
-      description = "The exact Memory file the Nexus opens. Derived; the Nexus fixes the basename.";
+      default = "${cfg.stateDirectoryPath}/${cfg.package.storeFileName}";
+      description = "The exact Matrix file the Nexus opens. Its basename comes from the Lojix package.";
     };
 
     ordinarySocketPath = mkOption {
