@@ -18,6 +18,8 @@ let
   homeProjectionBoundary = homeChecks.system-projection-boundary;
   mkProjectedUser = name: hasPublicKey: capabilities: {
     inherit capabilities hasPublicKey name;
+    # Horizon projects this gate from the capability; Home reads the gate.
+    hasEnabled.agentStack = builtins.elem "AgentStack" capabilities;
     role = "Unlimited";
     size = "Min";
     trust = "Min";
@@ -52,7 +54,7 @@ let
     enableLinger = false;
   };
   # Exercise the per-user working directory with the Home that actually
-  # declares an app-server; it requires both projected capabilities.
+  # declares an app-server; it requires the AgentStack gate and CodexCandidate.
   appServerCapabilities = [
     "AgentStack"
     "CodexCandidate"
