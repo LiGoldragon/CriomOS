@@ -75,14 +75,14 @@ with tempfile.TemporaryDirectory(prefix="admit-proof-") as temporary:
         return subprocess.run(invoke + list(args), input=data, capture_output=True, timeout=8)
 
     failed = run("deliver")
-    assert failed.returncode and b"Refused.Unavailable" in failed.stderr
-    assert run("receive", data=flat).stdout == b"Refused.Unavailable\n"
+    assert failed.returncode and b"Refusal.Unavailable" in failed.stderr
+    assert run("receive", data=flat).stdout == b"Refusal.Unavailable\n"
     assert (outbox / name).read_bytes() == flat
     assert not list(admissions.iterdir())
     with listener(binary, socket, admissions, os.getuid() + 1, ready_marker):
         denied = run("deliver")
-        assert denied.returncode and b"Refused.Untrusted" in denied.stderr
-        assert run("receive", data=flat).stdout == b"Refused.Untrusted\n"
+        assert denied.returncode and b"Refusal.Untrusted" in denied.stderr
+        assert run("receive", data=flat).stdout == b"Refusal.Untrusted\n"
         assert (outbox / name).exists() and not list(admissions.iterdir())
     admitted = admissions / name
     with listener(binary, socket, admissions, os.getuid(), ready_marker):
@@ -114,7 +114,7 @@ with tempfile.TemporaryDirectory(prefix="admit-proof-") as temporary:
         queued, = outbox.iterdir()
         assert queued.name == f"{release_id}.datom" and queued.read_bytes() == release
         assert marker.exists()
-        assert run("receive", data=release.replace(ref.encode(), b"refs/heads/unlisted")).stdout == b"Refused.Invalid\n"
+        assert run("receive", data=release.replace(ref.encode(), b"refs/heads/unlisted")).stdout == b"Refusal.Invalid\n"
         replay = run("deliver")
         assert replay.returncode == 0, replay.stderr
         assert not list(outbox.iterdir())

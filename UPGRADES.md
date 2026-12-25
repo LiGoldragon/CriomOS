@@ -1,5 +1,12 @@
 # Breaking upgrades
 
+## Curriculum 0.7.0 publication at Flow turnover
+
+Move the publication receiver and sender with Curriculum 0.7.0, not ahead
+of it. The admission heads are now `Refusal.Untrusted`, `Refusal.Invalid`
+and `Refusal.Unavailable`. The accepted id and publication data are
+unchanged; rejected or unacknowledged records remain in the outbox.
+
 ## OpenCode testing module
 
 Use `criomos.openCodeTesting` in place of `criomos.testing.opencode` or

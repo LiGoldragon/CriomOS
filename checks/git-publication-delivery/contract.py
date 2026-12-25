@@ -107,9 +107,9 @@ assert marker.exists()
 run("deliver")
 assert not list(outbox.iterdir()) and not marker.exists()
 assert run("receive", data=data) == f"Accepted.{identity}\n".encode()
-assert run("receive", data=data.replace(b"sample/psyche", b"sample/unconfigured")) == b"Refused.Invalid\n"
-assert run("receive", data=data.replace(b"refs/heads/main", b"refs/heads/topic")) == b"Refused.Invalid\n"
-assert run("receive", data=b"invalid") == b"Refused.Invalid\n"
+assert run("receive", data=data.replace(b"sample/psyche", b"sample/unconfigured")) == b"Refusal.Invalid\n"
+assert run("receive", data=data.replace(b"refs/heads/main", b"refs/heads/topic")) == b"Refusal.Invalid\n"
+assert run("receive", data=b"invalid") == b"Refusal.Invalid\n"
 assert not run("wake", data=b"invalid", ok=False)
 assert run("wake") == b""
 marker.unlink()
@@ -124,7 +124,7 @@ assert queued.name == release_id + ".datom" and queued.read_bytes() == release a
 run("enqueue", "sample/mind", data=old + b" " + new + b" " + release_ref + b"\n")
 run("enqueue", "sample/psyche", data=old + b" " + new + b" refs/heads/unlisted\n")
 assert list(outbox.iterdir()) == [queued]
-assert run("receive", data=release.replace(b"sample/psyche", b"sample/mind")) == b"Refused.Invalid\n"
+assert run("receive", data=release.replace(b"sample/psyche", b"sample/mind")) == b"Refusal.Invalid\n"
 run("deliver")
 assert consumer.observed[-1] == release_id.encode()
 assert not list(outbox.iterdir()) and not marker.exists()

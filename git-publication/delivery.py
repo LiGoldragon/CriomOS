@@ -100,7 +100,7 @@ def read_publication(data, streams):
     return publication
 
 
-REFUSALS = (b"Refused.Untrusted\n", b"Refused.Invalid\n", b"Refused.Unavailable\n")
+REFUSALS = (b"Refusal.Untrusted\n", b"Refusal.Invalid\n", b"Refusal.Unavailable\n")
 
 
 def wake(configuration):
@@ -134,7 +134,7 @@ def receive(configuration):
             raise ValueError("publication exceeds its wire budget")
         publication = read_publication(data, configured_streams(configuration))
     except ValueError:
-        reply = b"Refused.Invalid\n"
+        reply = b"Refusal.Invalid\n"
     else:
         reply = announce(configuration, publication)
     sys.stdout.buffer.write(reply)
@@ -151,10 +151,10 @@ def announce(configuration, publication):
             with consumer.makefile("rb") as reply_stream:
                 reply = reply_stream.readline(128)
     except OSError:
-        return b"Refused.Unavailable\n"
+        return b"Refusal.Unavailable\n"
     if reply in REFUSALS or re.fullmatch(rb"Accepted\.[0-9a-f]{64}\n", reply):
         return reply
-    return b"Refused.Unavailable\n"
+    return b"Refusal.Unavailable\n"
 
 
 def call(configuration, data):

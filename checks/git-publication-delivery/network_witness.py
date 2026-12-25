@@ -104,7 +104,7 @@ def sender_start_contract():
         consumer.refuse = True
         with running_sender_observer(observer_config, marker) as original_observer:
             denied = subprocess.run(sender + ["deliver"], capture_output=True)
-            assert denied.returncode != 0 and b"Refused.Unavailable" in denied.stderr
+            assert denied.returncode != 0 and b"Refusal.Unavailable" in denied.stderr
             assert not marker.exists() and queued.read_bytes() == original
         assert original_observer.poll() is not None
 

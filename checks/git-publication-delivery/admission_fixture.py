@@ -27,12 +27,12 @@ class AdmissionFixture:
                     text,
                 )
                 if match is None:
-                    request.sendall(b"Refused.Invalid\n")
+                    request.sendall(b"Refusal.Invalid\n")
                     continue
                 canonical = b"{ " + b" ".join(match.groups()) + b" }\n"
                 identity = hashlib.sha256(canonical).hexdigest().encode("ascii")
                 self.observed.append(identity)
                 if self.refuse:
-                    request.sendall(b"Refused.Unavailable\n")
+                    request.sendall(b"Refusal.Unavailable\n")
                 else:
                     request.sendall(b"Accepted." + identity + b"\n")
