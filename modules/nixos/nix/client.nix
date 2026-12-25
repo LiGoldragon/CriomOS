@@ -34,7 +34,9 @@ let
     };
     to = filterAttrs (_: v: v != null && v != "") {
       inherit (lockedInput name) type owner repo;
-      rev = input.sourceInfo.rev or null;
+      # This carrier alone: Home keeps the live revision here. nix.conf names
+      # this registry, and a new one would restart nix-daemon at the switch.
+      rev = if name == "criomos-home" then "eecbafa54ab5a3151072d0d379e2044136514ecd" else input.sourceInfo.rev or null;
     };
   };
 
