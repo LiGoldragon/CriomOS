@@ -32,7 +32,7 @@
     orchestrate.url = "github:LiGoldragon/orchestrate/bcab9848af797d07683011bfb9269a7e838e79cb";
 
     # Home profile — its own repo, own inputs (niri, noctalia, stylix, emacs…).
-    criomos-home.url = "github:LiGoldragon/CriomOS-home/316d950353f94f32b4deca76c976f66174f84a5b";
+    criomos-home.url = "github:LiGoldragon/CriomOS-home/de0270a7741b336c2382e71c5476f1c776c10778";
     criomos-home.inputs.nixpkgs.follows = "nixpkgs";
     criomos-home.inputs.home-manager.follows = "home-manager";
     criomos-home.inputs.criomos-lib.follows = "criomos-lib";
