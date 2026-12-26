@@ -721,17 +721,17 @@
     },
     "browser-tools-nixpkgs": {
       "locked": {
-        "lastModified": 1796759870,
-        "narHash": "sha256-VOpY2+ZkjM73wWLzA8h/wH6K6oCNd0xkPz/pTEQ4uPE=",
+        "lastModified": 1798133650,
+        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
         "type": "github"
       }
     },
@@ -743,17 +743,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795860178,
-        "narHash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE=",
+        "lastModified": 1798188568,
+        "narHash": "sha256-zR9G53h4TAvsmN52sMBS+rL/vtlmomckxqg9Fj0D1aY=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
         "type": "github"
       },
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
         "type": "github"
       }
     },
@@ -1499,33 +1499,11 @@
           "orchestrate"
         ],
         "pi-continue-src": "pi-continue-src",
-        "pi-linkup-src": "pi-linkup-src",
         "pi-session-namer": "pi-session-namer",
         "pi-subagents-src": "pi-subagents-src",
         "pi-ultra-subagents-src": "pi-ultra-subagents-src",
         "pi-ultra-subagents-typebox-src": "pi-ultra-subagents-typebox-src",
-        "pi-utils-ui-src": "pi-utils-ui-src",
-        "pi-web-access-boolbase-src": "pi-web-access-boolbase-src",
-        "pi-web-access-css-select-src": "pi-web-access-css-select-src",
-        "pi-web-access-css-what-src": "pi-web-access-css-what-src",
-        "pi-web-access-cssom-src": "pi-web-access-cssom-src",
-        "pi-web-access-dom-serializer-src": "pi-web-access-dom-serializer-src",
-        "pi-web-access-domelementtype-src": "pi-web-access-domelementtype-src",
-        "pi-web-access-domhandler-src": "pi-web-access-domhandler-src",
-        "pi-web-access-domutils-src": "pi-web-access-domutils-src",
-        "pi-web-access-entities-src": "pi-web-access-entities-src",
-        "pi-web-access-html-escaper-src": "pi-web-access-html-escaper-src",
         "pi-web-access-htmlparser2-src": "pi-web-access-htmlparser2-src",
-        "pi-web-access-linkedom-src": "pi-web-access-linkedom-src",
-        "pi-web-access-mixmark-io-domino-src": "pi-web-access-mixmark-io-domino-src",
-        "pi-web-access-mozilla-readability-src": "pi-web-access-mozilla-readability-src",
-        "pi-web-access-nth-check-src": "pi-web-access-nth-check-src",
-        "pi-web-access-p-limit-src": "pi-web-access-p-limit-src",
-        "pi-web-access-src": "pi-web-access-src",
-        "pi-web-access-turndown-src": "pi-web-access-turndown-src",
-        "pi-web-access-uhyphen-src": "pi-web-access-uhyphen-src",
-        "pi-web-access-unpdf-src": "pi-web-access-unpdf-src",
-        "pi-web-access-yocto-queue-src": "pi-web-access-yocto-queue-src",
         "pkgs": [
           "pkgs"
         ],
@@ -1548,17 +1526,16 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1798246979,
-        "narHash": "sha256-CCctZtQrOqSAvmgz6U/3z7VcDmLSFzSdLj4vas6WE1Y=",
+        "lastModified": 1798248823,
+        "narHash": "sha256-7d7C4RBzkPet7uL8CXzMsHDUB8s4kHS6BbdUpKQRDlA=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "5e77e79d3835813091daab7e00f02b429e7edd79",
+        "rev": "056f42795cb6c132fb5d8f052d3f7a53dcc74aed",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "5e77e79d3835813091daab7e00f02b429e7edd79",
         "type": "github"
       }
     },
@@ -5134,17 +5111,17 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797884314,
-        "narHash": "sha256-Naj+sXZycjj8eZrWEmOkVyCqhtqWpK7BZVFL6XZgw/s=",
+        "lastModified": 1798140634,
+        "narHash": "sha256-bak/RxrGK/Kq12yJQ5s3ACrW9XU5UsEUtqtFP8Y/PLs=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "f586bcb245c065c38a43ff0b07d37b9b53a024ce",
+        "rev": "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec",
         "type": "github"
       },
       "original": {
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "f586bcb245c065c38a43ff0b07d37b9b53a024ce",
+        "rev": "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec",
         "type": "github"
       }
     },
@@ -5749,11 +5726,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798090793,
-        "narHash": "sha256-Jp5vjhhbxkLofz+5g1VrqKh4j8/jy0kByfDxEALPk40=",
+        "lastModified": 1798176205,
+        "narHash": "sha256-HKnWgwphldVFfs+G2V+0YVHX+LC1ad6aYtTqPGfEfnc=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "0a162fe6c1afa612a4b48bcaffa7b488d15f73c0",
+        "rev": "7b1f029cd3308e20a0485eda9ea62b88cb1b11dd",
         "type": "github"
       },
       "original": {
@@ -6308,11 +6285,11 @@
     },
     "nixpkgs_40": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798133650,
+        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
         "owner": "LiGoldragon",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
         "type": "github"
       },
       "original": {
@@ -6524,18 +6501,6 @@
         "url": "https://registry.npmjs.org/pi-continue/-/pi-continue-0.9.3.tgz"
       }
     },
-    "pi-linkup-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-rxyaL8vBVQQFoyNlhPOUAUqzlZXBHZfcXHTnzrBKpOc=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/@aliou/pi-linkup/-/pi-linkup-0.11.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/@aliou/pi-linkup/-/pi-linkup-0.11.0.tgz"
-      }
-    },
     "pi-session-namer": {
       "inputs": {
         "nixpkgs": [
@@ -6588,145 +6553,13 @@
     "pi-ultra-subagents-typebox-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-rC5tVD5KCgApBcWKCOQlU2G/36vetIQGaU2JsUYUKQE=",
+        "narHash": "sha256-l18QRD+F736gjd/ANwdRWwXZAQNeYZ73aVIHb64W15c=",
         "type": "file",
-        "url": "https://registry.npmjs.org/typebox/-/typebox-1.1.38.tgz"
+        "url": "https://registry.npmjs.org/typebox/-/typebox-1.4.12.tgz"
       },
       "original": {
         "type": "file",
-        "url": "https://registry.npmjs.org/typebox/-/typebox-1.1.38.tgz"
-      }
-    },
-    "pi-utils-ui-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-yAcpXSQy1gsxDwgv8u9UHDCyJq6KNxyS64fBOWObhoE=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/@aliou/pi-utils-ui/-/pi-utils-ui-0.5.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/@aliou/pi-utils-ui/-/pi-utils-ui-0.5.0.tgz"
-      }
-    },
-    "pi-web-access-boolbase-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-siip6CIxFJI7Inp4flNb0nO8sxzLiwAV42ssT9RFDUI=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/boolbase/-/boolbase-1.0.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/boolbase/-/boolbase-1.0.0.tgz"
-      }
-    },
-    "pi-web-access-css-select-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-ZtvtifQvVctbzZ4z2EOt7MYFxGnpOJ4CI5XyQIFaDXM=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/css-select/-/css-select-5.2.2.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/css-select/-/css-select-5.2.2.tgz"
-      }
-    },
-    "pi-web-access-css-what-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-rmeaarah8W6w+49Whl1Iig0Y67cAIQOsXH7K02CRW+M=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/css-what/-/css-what-6.2.2.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/css-what/-/css-what-6.2.2.tgz"
-      }
-    },
-    "pi-web-access-cssom-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-IM4luYZFf9T6YcjotkTO+WYX3c/yCuNLQoV7NzOhooM=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/cssom/-/cssom-0.5.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/cssom/-/cssom-0.5.0.tgz"
-      }
-    },
-    "pi-web-access-dom-serializer-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-xo2BR2PEfhoZweWaWxbP2mkI4lNEZYgmVWHNwlGuM70=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz"
-      }
-    },
-    "pi-web-access-domelementtype-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-q0Vd7H3IGGn0BEJiGlTqxP9OH/CqCaA8wInb9i1dbIA=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz"
-      }
-    },
-    "pi-web-access-domhandler-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-aogsqUg+GSltaVdLEv/ZkbZYPsWbh/ThRic/Zb7OONA=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/domhandler/-/domhandler-5.0.3.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/domhandler/-/domhandler-5.0.3.tgz"
-      }
-    },
-    "pi-web-access-domutils-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-zQ0yQiwPPVCYrO6fMPb2O8HQJD1kKWxCtJvvnDp8EZI=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/domutils/-/domutils-3.2.2.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/domutils/-/domutils-3.2.2.tgz"
-      }
-    },
-    "pi-web-access-entities-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-VV0PebfI00oH1jEucakcPjPdL7sJ8KeXxvjMDXhmgBo=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/entities/-/entities-4.5.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/entities/-/entities-4.5.0.tgz"
-      }
-    },
-    "pi-web-access-html-escaper-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-ejYg8a6IVbVUI4oAB2CRg/bzhzO/QyoSLBp7YPhdX9w=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/html-escaper/-/html-escaper-3.0.3.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/html-escaper/-/html-escaper-3.0.3.tgz"
+        "url": "https://registry.npmjs.org/typebox/-/typebox-1.4.12.tgz"
       }
     },
     "pi-web-access-htmlparser2-src": {
@@ -6741,126 +6574,6 @@
         "url": "https://registry.npmjs.org/htmlparser2/-/htmlparser2-9.1.0.tgz"
       }
     },
-    "pi-web-access-linkedom-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-4XCQxYT7s79NuQVEDAwl9fzFzIoVNjaGhC93Oj/Ybok=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/linkedom/-/linkedom-0.16.11.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/linkedom/-/linkedom-0.16.11.tgz"
-      }
-    },
-    "pi-web-access-mixmark-io-domino-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-kBYHZPdbsESwPM1KsLiHvRfsDgVz7aL61SfmeX97yB8=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/@mixmark-io/domino/-/domino-2.2.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/@mixmark-io/domino/-/domino-2.2.0.tgz"
-      }
-    },
-    "pi-web-access-mozilla-readability-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-5CsTthd0++SCx/TO0g48mr/ONszpUBAHfn9Nw7Gv9rE=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/@mozilla/readability/-/readability-0.6.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/@mozilla/readability/-/readability-0.6.0.tgz"
-      }
-    },
-    "pi-web-access-nth-check-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-BKkID87W4NBC5c2iiMSG0y5lpHQtyPyLGT9J21ki4Sw=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/nth-check/-/nth-check-2.1.1.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/nth-check/-/nth-check-2.1.1.tgz"
-      }
-    },
-    "pi-web-access-p-limit-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-QqXYXZPjrlej93q/Bl1N8VGlcWVE3xTHQdjUsaod+jg=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/p-limit/-/p-limit-6.2.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/p-limit/-/p-limit-6.2.0.tgz"
-      }
-    },
-    "pi-web-access-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-bK2MSFxfir0NfrQYKnwsfh8LlMOkJicWWCpEW83ljdk=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.13.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.13.0.tgz"
-      }
-    },
-    "pi-web-access-turndown-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-oRpEqWW7B7aRvpZtOtbiKlEOWAhwGcblmQZBWbMiSJo=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/turndown/-/turndown-7.2.4.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/turndown/-/turndown-7.2.4.tgz"
-      }
-    },
-    "pi-web-access-uhyphen-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-gfKW/dxuxAsLp54q2mK/1XeOpEqZWy5VkGILRCLU//Q=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/uhyphen/-/uhyphen-0.2.0.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/uhyphen/-/uhyphen-0.2.0.tgz"
-      }
-    },
-    "pi-web-access-unpdf-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-ffDn0+2acre+m6069+ElxUnpBJZFcPa9cDyvEHa744E=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/unpdf/-/unpdf-1.6.2.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/unpdf/-/unpdf-1.6.2.tgz"
-      }
-    },
-    "pi-web-access-yocto-queue-src": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-vQauklgTkjEDSzbgOCtZSYRLBiTysc+SnjIKbJJXr+4=",
-        "type": "file",
-        "url": "https://registry.npmjs.org/yocto-queue/-/yocto-queue-1.2.2.tgz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://registry.npmjs.org/yocto-queue/-/yocto-queue-1.2.2.tgz"
-      }
-    },
     "pkgs": {
       "inputs": {
         "nix-vscode-extensions": "nix-vscode-extensions",
@@ -6872,11 +6585,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798177297,
-        "narHash": "sha256-Q6D/CTF8UUwsBCekjhSyocp0al4NARK/EvJYiWY5wB8=",
+        "lastModified": 1798247279,
+        "narHash": "sha256-1pL9paB51e+SbvHh7wfIe4ojlEm3uZarlDPoibrkPKA=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-pkgs",
-        "rev": "1949678bae1cd97b8491be11ccd4c3d1a56b2757",
+        "rev": "bb6f21e3d02022064823dbcc38afa4189e0aa643",
         "type": "github"
       },
       "original": {
@@ -8848,11 +8561,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798141607,
-        "narHash": "sha256-+iYIytyKcriYO5+NlCPa9pNllYLcE+hQg0rSODPBGrI=",
+        "lastModified": 1798188568,
+        "narHash": "sha256-zR9G53h4TAvsmN52sMBS+rL/vtlmomckxqg9Fj0D1aY=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "d4c16057e15ae2f8bb7111d065bdbb6cd50dfae3",
+        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
         "type": "github"
       },
       "original": {
@@ -9364,15 +9077,15 @@
         "tinted-zed": "tinted-zed"
       },
       "locked": {
-        "lastModified": 1798169277,
-        "narHash": "sha256-q9+qlkuZjCX4sjnFcOPgBmlKtfjplWV8+YOpXrqM230=",
-        "owner": "danth",
+        "lastModified": 1798241621,
+        "narHash": "sha256-zd/L+cAfFntSCH21UnCclwcpSAkP8e6x6fn4SF0v+38=",
+        "owner": "nix-community",
         "repo": "stylix",
-        "rev": "cb2396d1b555ba79fe91dcb09b9710e3a9439b60",
+        "rev": "a8619dc492ca595b21330e3b0b0ff2bc6fe1a5a8",
         "type": "github"
       },
       "original": {
-        "owner": "danth",
+        "owner": "nix-community",
         "repo": "stylix",
         "type": "github"
       }

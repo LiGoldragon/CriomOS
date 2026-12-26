@@ -43,6 +43,7 @@ let
       entry: entry.name == "uvcvideo-ms2130-restrict-frame-aspect-16-9"
     ) null configuration.config.boot.kernelPatches;
 
+  reviewed = builtins.fromJSON (builtins.readFile ../../modules/nixos/hardware-adjustments/ms2130-uvc-16x9/reviewed-kernel.json);
   kernel = eligibleConfiguration.config.boot.kernelPackages.kernel;
   adjustment = adjustmentFor eligibleConfiguration;
 in
@@ -54,7 +55,7 @@ assert lib.assertMsg (
   adjustmentFor virtualEdgeConfiguration == null
 ) "MS2130 UVC aspect adjustment must be inactive on non-bare-metal edge hosts";
 assert lib.assertMsg (
-  kernel.version == "7.3.9"
+  kernel.version == reviewed.version
 ) "MS2130 UVC patch must be reviewed for the selected kernel";
 pkgs.runCommand "ms2130-uvc-aspect-quirk-check"
   {
