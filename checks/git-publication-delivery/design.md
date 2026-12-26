@@ -15,7 +15,7 @@ Types
   PublicationDigest.String
   Announcement.[ PublicationReceived.Publication ]
   Refusal.[ Untrusted Invalid Unavailable ]
-  Admission.[ Accepted.PublicationDigest Refused.Refusal ] ]
+  Admission.[ Accepted.PublicationDigest Refusal ] ]
 ```
 
 ```mermaid
