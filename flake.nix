@@ -29,7 +29,7 @@
 
     # Orchestrate Nexus owns its per-user default Sema store and ordinary/meta
     # XDG sockets. CriomOS-home follows this shared immutable release.
-    orchestrate.url = "github:LiGoldragon/orchestrate/bcab9848af797d07683011bfb9269a7e838e79cb";
+    orchestrate.url = "github:LiGoldragon/orchestrate/bcabf33a3224847ea3d0410272c8064963cc0af1";
 
     # Home profile — its own repo, own inputs (niri, noctalia, stylix, emacs…).
     criomos-home.url = "github:LiGoldragon/CriomOS-home";
