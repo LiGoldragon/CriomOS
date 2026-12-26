@@ -1526,11 +1526,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1798251688,
-        "narHash": "sha256-TVA2ZmjpQRCBPI8hyp1UmdxcPbz+ud3N+dXYwUU1GqI=",
+        "lastModified": 1798252174,
+        "narHash": "sha256-OODph2fllwNhT5qNy19qHgn3vxGXFriecNkiqZS0x3c=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "0d2e215fbf3de6f94b26886bb37e1b814bf94505",
+        "rev": "f31f36ada139644e0483d90df3a42619ef866dc8",
         "type": "github"
       },
       "original": {
