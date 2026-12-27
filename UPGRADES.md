@@ -10,11 +10,9 @@ node (`systemctl start media-center`).
 
 Where such a node is not a desktop, PipeWire and WirePlumber run once, for the
 whole machine, and no longer for each user. Whoever is in the group `audio`
-plays through it, a login that is already open included. A switch does not end
-the users' own servers that still run: stop `pipewire.socket`,
-`pipewire-pulse.socket` and `pipewire.service` in each user's manager, or they
-keep the output. A restart of the machine needs none of this. The outputs'
-volumes start anew.
+plays through it, a login that is already open included. The switch ends the
+users' own servers, and what plays through them with it: players are started
+again afterwards. The outputs' volumes start anew.
 
 ## OpenCode testing module
 
