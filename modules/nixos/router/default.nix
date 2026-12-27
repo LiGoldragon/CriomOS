@@ -80,6 +80,24 @@ let
   lanSubnetPrefix = constants.network.lan.subnetPrefix;
   lanAddress = constants.network.lan.gateway;
   lanFullAddress = "${lanAddress}/24";
+  # An mt76 radio dozes while it serves an access point, which throws clients
+  # off and at length hides the network. The driver has no other switch.
+  keepRadioAwake = pkgs.writeShellScript "router-radio-awake" ''
+    radio=$(< "/sys/class/net/$1/phy80211/name")
+    driver=$(${pkgs.coreutils}/bin/readlink "/sys/class/net/$1/device/driver")
+    case "''${driver##*/}" in
+      mt79*)
+        switches=/sys/kernel/debug/ieee80211/$radio/mt76
+        # The driver makes them just after it makes the link.
+        for _ in {1..20}; do
+          [ -e "$switches/deep-sleep" ] && break
+          ${pkgs.coreutils}/bin/sleep 0.25
+        done
+        echo 0 > "$switches/runtime-pm"
+        echo 0 > "$switches/deep-sleep"
+        ;;
+    esac
+  '';
   localInputInterfaces = [
     lanBridgeInterface
     routerInterfaces.wlan
@@ -332,6 +350,7 @@ in
       systemd-networkd.stopIfChanged = false;
       hostapd.restartIfChanged = false;
       hostapd.stopIfChanged = false;
+      hostapd.serviceConfig.ExecStartPre = lib.mkBefore [ "+-${keepRadioAwake} ${routerInterfaces.wlan}" ];
       dnsmasq.restartIfChanged = false;
       dnsmasq.stopIfChanged = false;
 

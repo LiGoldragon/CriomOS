@@ -78,6 +78,7 @@ in
     ./nordvpn.nix
     ./wifi-eap.nix
     ./networkd.nix
+    ./hardware-awake.nix
     ./wireguard.nix
     ./resolver.nix
     ./preferred-wired-internet.nix
