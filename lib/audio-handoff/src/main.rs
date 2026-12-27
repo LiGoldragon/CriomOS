@@ -49,9 +49,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .try_into().map_err(|_| "expected policy datum path and reading budget")?;
     let text = fs::read_to_string(file)?;
     let maximum: i64 = limit.to_str().ok_or("invalid reading budget")?.parse()?;
+    let reader_limit = usize::try_from(maximum).map_err(|_| "invalid reading budget")?;
     let mut budget = Budget {
         remaining: maximum,
-        reader: ReaderBudget::try_from(maximum).map_err(|_| "invalid reading budget")?,
+        reader: ReaderBudget::try_from(reader_limit).map_err(|_| "invalid reading budget")?,
         depth: 0,
         maximum_depth: maximum
     };

@@ -2,7 +2,7 @@
 let
   codec = pkgs.rustPlatform.buildRustPackage {
     pname = "microphone-volume-rule";
-    version = "0.1.0";
+    version = "0.1.1";
     src = pkgs.lib.cleanSource ./.;
     cargoLock = {
       lockFile = ./Cargo.lock;
