@@ -1,0 +1,9 @@
+[package]
+name = "microphone-volume-rule"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+datom-codec = { git = "https://github.com/LiGoldragon/datom-codec", rev = "17a49247e06c377cf49a6079fa5472f131947d89" }
+protos = { git = "https://github.com/LiGoldragon/protos", rev = "e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3" }
+serde_json = "1"
