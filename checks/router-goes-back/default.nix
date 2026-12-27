@@ -276,6 +276,14 @@ pkgs.testers.runNixOSTest {
           assert_wired(client)
           assert_wifi()
 
+      with subtest("a live switch on the start that was kept judges nothing, even without Wi-Fi"):
+          router.succeed("systemctl is-active boot-complete.target", "systemctl stop hostapd.service")
+          router.succeed(f"{original}/bin/switch-to-configuration test")
+          router.succeed("test \"$(systemctl show router-serves.service -p Result --value)\" = exec-condition")
+          router.succeed("systemctl is-active boot-complete.target")
+          assert boot_id() == initial_boot
+          router.succeed("systemctl start hostapd.service")
+
       with subtest("B becomes the next default without switching the running system"):
           router.succeed(f"nix-env -p /nix/var/nix/profiles/system --set {shlex.quote(bad)}")
           router.succeed(f"{shlex.quote(bad)}/bin/switch-to-configuration boot")

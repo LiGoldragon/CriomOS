@@ -10,9 +10,9 @@
 #
 # The boot loader gives a new system two starts. One that serves the LAN and
 # the Wi-Fi is kept; one that does not restarts the machine, and once its two
-# starts are spent the boot loader takes the system before it. Only a system
-# not yet kept is judged, so a kept one is never restarted. The internet has
-# no part in the judgement.
+# starts are spent the boot loader takes the system before it. Only a start
+# still being counted is judged: a kept system is never restarted, even when a
+# live switch starts this again. The internet has no part in the judgement.
 let
   inherit (lib) mkIf;
   inherit (horizon.node.network.routerInterfaces) wan wlan;
@@ -72,6 +72,14 @@ let
       exit 1
     '';
   };
+
+  # "dirty" is the last of the starts, "good" a system already kept.
+  stillCounted = pkgs.writeShellScript "start-still-counted" ''
+    case "$(${config.systemd.package}/lib/systemd/systemd-bless-boot status)" in
+      indeterminate | dirty) ;;
+      *) exit 1 ;;
+    esac
+  '';
 in
 mkIf (horizon.node.behavesAs.router && config.boot.loader.systemd-boot.enable) {
   boot.loader.systemd-boot.bootCounting = {
@@ -86,6 +94,7 @@ mkIf (horizon.node.behavesAs.router && config.boot.loader.systemd-boot.enable) {
     unitConfig.FailureAction = "reboot";
     serviceConfig = {
       Type = "oneshot";
+      ExecCondition = stillCounted;
       ExecStart = lib.getExe serves;
       StateDirectory = "router-serves";
     };

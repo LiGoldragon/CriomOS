@@ -1,5 +1,7 @@
 # A laptop that prefers its cable keeps the house Wi-Fi beside it, whole, and
-# a declared connection changed by hand is put right at the next start.
+# a declared connection changed by hand is put right at the next start. What
+# was saved by hand stays the lower choice, and is the way out when the
+# declared one is not there.
 #
 #   laptop eth1  --vlan 1--  house eth1            10.18.0.1, and 1.1.1.1
 #   laptop wlan0  ~  wlan1, in the laptop's `house` netns: the same, by air
@@ -103,7 +105,10 @@ pkgs.testers.runNixOSTest {
       sops.age.keyFile = "/run/fixture-key";
       sops.age.sshKeyPaths = [ ];
       sops.gnupg.sshKeyPaths = [ ];
-      system.activationScripts.fixtureKey = lib.stringAfter [ "specialfs" ] "install -m 400 ${sealed}/key /run/fixture-key";
+      system.activationScripts.fixtureKey = lib.stringAfter [ "specialfs" ] ''
+        # Without its key a laptop cannot open the password.
+        [ -e /var/no-key ] || install -m 400 ${sealed}/key /run/fixture-key
+      '';
       system.activationScripts.setupSecrets.deps = [ "fixtureKey" ];
 
       boot.kernelModules = [ "mac80211_hwsim" ];
@@ -162,6 +167,22 @@ pkgs.testers.runNixOSTest {
         both_stand()
         laptop.succeed("nmcli -g ipv4.never-default,ipv4.ignore-auto-dns connection show fixture.criome | grep -c no | grep -qx 2")
         laptop.succeed("nmcli -s -g 802-11-wireless-security.psk connection show cafe | grep -qx his-own-password")
-        laptop.succeed("journalctl -u NetworkManager-ensure-profiles | grep -q 'gives way to the declared one'")
+        laptop.succeed("journalctl -b -u NetworkManager-ensure-profiles | grep -q 'gives way to the declared one'")
+
+    with subtest("once more started, the declared one is still the one in use"):
+        laptop.shutdown()
+        laptop.start()
+        both_stand()
+        laptop.succeed("nmcli -t -f NAME connection show --active | grep -qx fixture.criome")
+
+    with subtest("the password does not open and the cable is out: what was saved by hand carries"):
+        laptop.succeed("nmcli connection modify 'fixture.criome, by hand' ipv4.never-default no ipv4.ignore-auto-dns no")
+        laptop.succeed("touch /var/no-key")
+        laptop.shutdown()
+        laptop.start()
+        laptop.block()
+        way_out("wlan0")
+        laptop.fail("test -e /run/secrets/rendered/house-wifi")
+        laptop.succeed("nmcli -t -f NAME connection show --active | grep -qx 'fixture.criome, by hand'")
   '';
 }
