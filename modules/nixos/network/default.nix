@@ -82,6 +82,8 @@ in
     ./wireguard.nix
     ./resolver.nix
     ./preferred-wired-internet.nix
+    ./house-wifi.nix
+    ./declared-connections.nix
     ./usb-ethernet-role-rule.nix
     ./usb-downlink.nix
     ./usb-downlink-observer.nix
