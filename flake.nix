@@ -251,9 +251,6 @@
       checks.${system} = projectChecks;
       preferredWiredInternetCheck = projectChecks.preferred-wired-internet;
 
-      # This hardware-scoped gate can run without forcing unrelated checks.
-      routerUsbParentPowerCheck = projectChecks.router-usb-parent-power;
-
       # Exact maintained bootstrap re-export.  This is a flake-owned app, not
       # a service wrapper: every authority-bearing bootstrap value stays in
       # the one inline Lojix request.

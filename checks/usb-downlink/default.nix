@@ -239,7 +239,7 @@ assert lib.assertMsg (
   !routerNode.networking.nat.enable
   && !(routerNode.systemd.network.netdevs ? "20-br-downlink")
   && !(routerNode.systemd.network.networks ? "05-usb-downlink")
-  && routerNode.services.kea.dhcp4.settings.interfaces-config.interfaces == [ "br-lan" ]
+  && routerNode.systemd.network.networks."40-br-lan".networkConfig.DHCPServer
   && lib.hasInfix ''oifname "eno1" masquerade'' (lib.concatMapStrings (table: table.content) (lib.attrValues routerNode.networking.nftables.tables))
 ) "on a Router node the router module stays the single bridge, DHCP and NAT owner";
 assert lib.assertMsg (

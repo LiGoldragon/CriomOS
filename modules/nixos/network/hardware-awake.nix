@@ -36,4 +36,10 @@ in
   powerManagement.powertop.postStart = lib.mkIf config.powerManagement.powertop.enable ''
     ${keepAwake} /sys/class/net/*
   '';
+
+  # At a start only: a new system taken in live would put the links to sleep
+  # for as long as PowerTOP takes.
+  systemd.services.powertop = lib.mkIf config.powerManagement.powertop.enable {
+    restartIfChanged = false;
+  };
 }

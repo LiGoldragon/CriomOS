@@ -301,7 +301,6 @@ pkgs.testers.runNixOSTest {
         wait_bridged(prometheus, "br-lan")
         prometheus_usb = only_usb_nic(prometheus)
         assert bridge_of(prometheus, "eth1") == "", "the router WAN must never join the LAN bridge"
-        prometheus.wait_for_unit("kea-dhcp4-server.service")
         prometheus.wait_for_unit("dnsmasq.service")
         prometheus.fail("iptables -w -t nat -S 2>/dev/null | grep -q MASQUERADE")
         assert prometheus.succeed("nft list ruleset | awk '/^table /{t=$2\" \"$3} /masquerade/{print t}' | sort -u | wc -l").strip() == "1", "exactly one NAT owner on prometheus"

@@ -45,10 +45,10 @@ let
   # authentication and SAE exchange of a failing client visible in the journal.
   hostapdLogLevel = 1;
   wirelessNetworkName =
-    routerInterfaces.ssid or routerInterfaces.wirelessNetworkName or "${horizon.cluster}.criome";
-  wanLeaseRecovery = pkgs.writeShellScript "router-wan-lease-recovery" (
-    builtins.readFile ./wan-lease-recovery.sh
-  );
+    (import ../../../nix-helpers/router-wifi.nix {
+      inherit (horizon) cluster;
+      inherit routerInterfaces;
+    }).networkName;
 
   backupWireless = routerInterfaces.backupWireless or null;
   hasBackupWireless = backupWireless != null;
@@ -80,6 +80,17 @@ let
   lanSubnetPrefix = constants.network.lan.subnetPrefix;
   lanAddress = constants.network.lan.gateway;
   lanFullAddress = "${lanAddress}/24";
+
+  # networkd owns the bridge. hostapd makes a bridge it does not find, and
+  # takes it down again when it stops, with the wired ports in it; so an
+  # access point waits for networkd's, and is not bound to it.
+  onLanBridge = {
+    wants = [ lanBridgeDeviceUnit ];
+    after = [
+      "systemd-networkd.service"
+      lanBridgeDeviceUnit
+    ];
+  };
   # An mt76 radio dozes while it serves an access point, which throws clients
   # off and at length hides the network. The driver has no other switch.
   keepRadioAwake = pkgs.writeShellScript "router-radio-awake" ''
@@ -115,7 +126,7 @@ let
 in
 {
   imports = [
-    ./usb-parent-power.nix
+    ./goes-back.nix
     ./wifi-pki.nix
     ./yggdrasil.nix
   ];
@@ -289,43 +300,6 @@ in
           };
         };
       };
-
-      kea = {
-        dhcp4 = {
-          enable = true;
-          settings = {
-            valid-lifetime = 4000;
-            renew-timer = 1000;
-            rebind-timer = 2000;
-            interfaces-config = {
-              interfaces = [ lanBridgeInterface ];
-              dhcp-socket-type = "raw";
-            };
-            lease-database = {
-              type = "memfile";
-              persist = true;
-              name = "/var/lib/kea/dhcp4.leases";
-            };
-            subnet4 = [
-              {
-                id = 1;
-                subnet = lanFullAddress;
-                pools = [ { pool = "${lanSubnetPrefix}.100 - ${lanSubnetPrefix}.240"; } ];
-                option-data = [
-                  {
-                    name = "routers";
-                    data = lanAddress;
-                  }
-                  {
-                    name = "domain-name-servers";
-                    data = lanAddress;
-                  }
-                ];
-              }
-            ];
-          };
-        };
-      };
     }
     // optionalAttrs hasBackupWireless {
       udev.extraRules = ''
@@ -348,9 +322,11 @@ in
       # changed network policy after the new generation is known-good.
       systemd-networkd.restartIfChanged = false;
       systemd-networkd.stopIfChanged = false;
-      hostapd.restartIfChanged = false;
-      hostapd.stopIfChanged = false;
-      hostapd.serviceConfig.ExecStartPre = lib.mkBefore [ "+-${keepRadioAwake} ${routerInterfaces.wlan}" ];
+      hostapd = onLanBridge // {
+        restartIfChanged = false;
+        stopIfChanged = false;
+        serviceConfig.ExecStartPre = lib.mkBefore [ "+-${keepRadioAwake} ${routerInterfaces.wlan}" ];
+      };
       dnsmasq.restartIfChanged = false;
       dnsmasq.stopIfChanged = false;
 
@@ -361,43 +337,12 @@ in
       # declared above. There is no `sops-nix.service` systemd unit in
       # current sops-nix — depending on it would prevent hostapd from
       # starting and break wifi.
-      kea-dhcp4-server = {
-        # Kea raw sockets retain the bridge's kernel interface identity.
-        # A recreated bridge must start a fresh socket; an AP restart also
-        # restarts DHCP after hostapd has finished recreating its LAN links.
-        after = [ "systemd-networkd.service" "hostapd.service" lanBridgeDeviceUnit ];
-        bindsTo = [ lanBridgeDeviceUnit ];
-        partOf = [ "hostapd.service" ];
-        wantedBy = [ lanBridgeDeviceUnit "hostapd.service" ];
-        restartIfChanged = false;
-        stopIfChanged = false;
-      };
-
-      # The LAN stays available while an upstream DHCP server comes up late.
-      # Retry only the WAN link when it has carrier but no IPv4 default route;
-      # never restart the AP, LAN DHCP, DNS, or networkd.
-      router-wan-lease-recovery = {
-        description = "Recover a late router WAN DHCP lease";
-        after = [ "systemd-networkd.service" ];
-        requires = [ "systemd-networkd.service" ];
-        path = [
-          pkgs.iproute2
-          pkgs.gnugrep
-          pkgs.systemd
-        ];
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "${wanLeaseRecovery} ${lib.escapeShellArg routerInterfaces.wan}";
-        };
-      };
     }
     // optionalAttrs hasBackupWireless {
       hostapd-backup-wireless = {
         description = "Backup Wi-Fi access point for router emergency access";
-        after = [
-          backupWirelessDeviceUnit
-          "systemd-networkd.service"
-        ];
+        inherit (onLanBridge) wants;
+        after = onLanBridge.after ++ [ backupWirelessDeviceUnit ];
         bindsTo = [ backupWirelessDeviceUnit ];
         wantedBy = [ backupWirelessDeviceUnit ];
         path = [
@@ -523,10 +468,19 @@ in
 
         "40-br-lan" = {
           matchConfig.Name = lanBridgeInterface;
-          bridgeConfig = { };
           address = [ lanFullAddress ];
+          # The owner of the bridge also gives out its addresses: neither the
+          # access point nor the internet has a part in it.
           networkConfig = {
             ConfigureWithoutCarrier = true;
+            DHCPServer = true;
+          };
+          dhcpServerConfig = {
+            PoolOffset = 100;
+            PoolSize = 141;
+            DefaultLeaseTimeSec = 4000;
+            EmitRouter = true;
+            DNS = lanAddress;
           };
         };
       };
