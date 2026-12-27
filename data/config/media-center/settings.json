@@ -1,0 +1,13 @@
+{
+  "userName": "media-center",
+  "home": "/home/media-center",
+  "terminal": 8,
+  "mediaDirectory": "Media",
+  "musicDirectory": "Music",
+  "localPort": 9090,
+  "remote": {
+    "port": 8080,
+    "userName": "kodi",
+    "passwordReference": "mediaCenterRemotePassword"
+  }
+}

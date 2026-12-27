@@ -1,5 +1,19 @@
 # Breaking upgrades
 
+## A media center is Kodi, and its node has one sound server
+
+A node with the MediaCenter capability needs the cluster secret
+`mediaCenterRemotePassword`, the password of Kodi's web server; without it the
+node does not evaluate. The user target `media-center.target` is gone:
+`media-center.service` is a system service, started by hand on an Auxiliary
+node (`systemctl start media-center`).
+
+Where such a node is not a desktop, PipeWire and WirePlumber run once, for the
+whole machine, and no longer for each user. Whoever is in the group `audio`
+plays through it, a login that is already open included. The switch ends the
+users' own servers, and what plays through them with it: players are started
+again afterwards. The outputs' volumes start anew.
+
 ## OpenCode testing module
 
 Use `criomos.openCodeTesting` in place of `criomos.testing.opencode` or
