@@ -13,6 +13,8 @@ niri_spawn_ready() {
   local probe marker result=0
   probe=$(mktemp -d -- "$runtime/$(setting spawnProbeDirectory)")
   marker="$probe/$(setting spawnProbeMarker)"
+  # The positional arguments belong to the nested Bash.
+  # shellcheck disable=SC2016
   timeout "$(setting spawnWait)" "$BASH" -c '
     "$1" msg action spawn -- "$2" "$3" || exit
     until [[ -f $3 ]]; do sleep "$4"; done

@@ -1,5 +1,5 @@
 {
-  version = "0.1.2";
+  version = "0.1.3";
   readingBudget = 4096;
   pulseUnit = "pipewire-pulse.service";
   dropInName = "60-criomos-audio-handoff.conf";
