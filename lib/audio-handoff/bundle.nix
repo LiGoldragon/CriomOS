@@ -16,15 +16,18 @@ let
   '';
   args = builtins.toJSON {
     inherit (settings) pulseUnit dropInName runtimeDirectory exitWait readingBudget;
+    inherit (settings) spawnWait processPoll spawnProbeDirectory spawnProbeMarker spawnUnavailable;
     inherit override;
     base = "${pipewire}/share/pipewire/pipewire-pulse.conf";
     niri = "${niri}/bin/niri";
+    touch = "${pkgs.coreutils}/bin/touch";
     old = "${incumbent}";
     new = "${candidate}";
   };
   configured = pkgs.writeText "audio-handoff-inputs.json" args;
 in pkgs.writeShellApplication {
   name = "audio-handoff";
+  derivationArgs = { inherit (settings) version; };
   runtimeInputs = [ pkgs.coreutils pkgs.jq pkgs.systemd codec ];
   text = ''
     export AUDIO_HANDOFF_INPUTS=${configured}
