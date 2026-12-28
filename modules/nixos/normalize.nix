@@ -205,9 +205,6 @@ in
       alsa.enable = true;
       jack.enable = false;
       pulse.enable = true;
-      extraConfig.pipewire-pulse."10-criomos-source-volume" = builtins.fromJSON (
-        builtins.readFile ./desktop-pulse-source-volume-policy.json
-      );
       wireplumber = {
         enable = true;
         extraConfig."10-criomos-desktop-audio" = desktopAudioPolicy;
