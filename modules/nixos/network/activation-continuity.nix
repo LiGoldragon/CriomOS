@@ -6,7 +6,7 @@
 
 let
   inherit (config.networking) networkmanager wireless;
-  inherit (config.services) headscale resolved tailscale yggdrasil;
+  inherit (config.services) headscale resolved tailscale;
   profileWriter = "NetworkManager-ensure-profiles";
   systemctl = lib.getExe' config.systemd.package "systemctl";
 in
@@ -35,6 +35,7 @@ lib.mkIf (networkmanager.enable && networkmanager.ensureProfiles.profiles != { }
     };
     headscale = lib.mkIf headscale.enable { restartIfChanged = false; };
     tailscaled = lib.mkIf tailscale.enable { restartIfChanged = false; };
-    yggdrasil = lib.mkIf yggdrasil.enable { restartIfChanged = false; };
+    # CriomOS declares its own Yggdrasil unit, not the upstream module.
+    yggdrasil.restartIfChanged = false;
   };
 }
