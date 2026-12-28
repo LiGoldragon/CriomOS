@@ -190,6 +190,13 @@ mkIf behavesAs.edge {
   # does not remain active: every suspend target transition gets a fresh D-Bus
   # request, and a missing controller or rejected request is reported as a unit
   # failure in the journal rather than hidden behind a retry loop.
+  # The vendor unit is replaced on disk; the running compositor and its
+  # windows stay with the old instance until the next graphical start.
+  systemd.user.services.niri = mkIf size.min {
+    overrideStrategy = "asDropin";
+    restartIfChanged = false;
+  };
+
   systemd.services = {
     bluetooth-resume-power = {
       description = "Restore Bluetooth adapter power after resume";
