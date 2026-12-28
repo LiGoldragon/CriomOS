@@ -365,11 +365,11 @@
         "nixpkgs": "nixpkgs_39"
       },
       "locked": {
-        "lastModified": 1796941140,
+        "lastModified": 1796575197,
         "narHash": "sha256-d84SgLtQrdfTATod8y3PWR0qA+ed9/qyfQmW3g+8XVM=",
         "owner": "LiGoldragon",
         "repo": "build-base",
-        "rev": "4c0fca6e41e478eff827784d227dba87a9bab781",
+        "rev": "a019d3d7daedec5f799fbd11ec85b432a36eb15a",
         "type": "github"
       },
       "original": {
@@ -1526,11 +1526,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1798253580,
-        "narHash": "sha256-YJoVbh7FRYDRNOoyzscKQFcg6V8ZVb6920kECEI8+jY=",
+        "lastModified": 1798424803,
+        "narHash": "sha256-OEbRdsBP0J/zuU0P/dzJdTvGQDwcBtZYK7mtplQFQbE=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "81fe2716b2613171088778bbc1cf400fb28b71ef",
+        "rev": "0ea2de560da9a69c38f91b14fd4754a8b2cdd118",
         "type": "github"
       },
       "original": {
@@ -5210,16 +5210,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797101950,
-        "narHash": "sha256-5mqXr1Jn8bolrkXqmuEEvZDA04EDsDgwBzq7D4r8mws=",
+        "lastModified": 1798425161,
+        "narHash": "sha256-gqH5LZC6p70PRQMG0tkAgnYOHuFhOeIKTFtDUqEy9DM=",
         "owner": "LiGoldragon",
         "repo": "horizon-rs",
-        "rev": "983976d40728089e809966a659a8ea37f166dabd",
+        "rev": "18b0880886fcdb7f9b5a55fc4fc24e627fbcf6ce",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
         "repo": "horizon-rs",
+        "rev": "18b0880886fcdb7f9b5a55fc4fc24e627fbcf6ce",
         "type": "github"
       }
     },
@@ -5287,16 +5288,15 @@
         "horizon": "horizon_2"
       },
       "locked": {
-        "lastModified": 1797874903,
-        "narHash": "sha256-3W76iwOZ2bR8rtVArfkDouzAvgXnufN9wR2LnbG2/mQ=",
+        "lastModified": 1798425530,
+        "narHash": "sha256-R0U9LvTQI6g2TbJqBm8YuaUAR85orBJVKF6gCFUIBJ0=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "6efc9671563458fe8bd3d76bb9fb9dae354af467",
+        "rev": "484a22d78366fafde22eddeb53fe3888836b08bd",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
-        "ref": "release/0.26",
         "repo": "lojix",
         "type": "github"
       }

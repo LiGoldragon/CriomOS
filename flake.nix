@@ -95,10 +95,8 @@
     spirit.url = "github:LiGoldragon/spirit";
     spirit.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Lojix 0.26 maintenance line: the serving Matrix v5 reader is shared
-    # by the daemon and its clients. LocalMounts proposals use its matched
-    # Horizon reader without replacing the archived proposal schema.
-    lojix.url = "github:LiGoldragon/lojix/release/0.26";
+    # The daemon, clients and migration tool use one exact Lojix release.
+    lojix.url = "github:LiGoldragon/lojix";
 
     # GPG → X.509 cert tool for WiFi PKI + node identity complex.
     # Consumed in modules/nixos/complex.nix.

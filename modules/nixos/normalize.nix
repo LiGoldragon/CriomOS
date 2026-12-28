@@ -179,6 +179,14 @@ in
     enable = enableNetworkManager;
   };
 
+  # The system switch and Home Manager apply user units separately.
+  # Keep the sound server and its active streams until the next start.
+  systemd.user.services = mkIf (hasAudioOutput && !config.services.pipewire.systemWide) {
+    pipewire.restartIfChanged = false;
+    pipewire-pulse.restartIfChanged = false;
+    wireplumber.restartIfChanged = false;
+  };
+
   programs = {
     zsh.enable = true;
   };

@@ -269,9 +269,8 @@ assert
     PATH = servicePathEnvironment explicitSocketNexus;
     SSH_AUTH_SOCK = explicitSshAuthSocket;
   };
-# An explicit SSH-agent path needs no wrapper, so this one starts the Nexus
-# directly - still with no argument.
-assert explicitSocketNexus.serviceConfig.ExecStart == "${lojix}/bin/lojix-nexus";
+# Both SSH-agent arrangements use the same typed notify boundary.
+assert explicitSocketNexus.serviceConfig.Type == "notify";
 assert builtins.attrNames fixture.config."home-manager".users == [ "li" ];
 assert builtins.any (
   assertion:
@@ -292,7 +291,7 @@ assert fixture.config.services.lojix.ordinarySocketMode == 432;
 assert fixture.config.services.lojix.ownerSocketPath == "/run/lojix/meta.sock";
 assert fixture.config.services.lojix.ownerSocketMode == 384;
 assert fixture.config.services.lojix.stateDirectoryPath == "/var/lib/lojix";
-assert fixture.config.services.lojix.storePath == "/var/lib/lojix/lojix.matrix";
+assert fixture.config.services.lojix.storePath == "/var/lib/lojix/${lojix.storeFileName}";
 assert fixture.config.services.lojix.runtimeDirectoryPath == "/run/lojix";
 assert
   fixture.config.services.lojix.resetConfigurationPath == "/var/lib/lojix/reset-configuration.rkyv";

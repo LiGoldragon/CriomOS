@@ -43,6 +43,9 @@ in
       description = "Bind ${mount.source} at ${mount.destination}";
       wantedBy = [ "multi-user.target" ];
       after = [ "systemd-tmpfiles-setup.service" ];
+      # A helper update must not detach a bind during a system switch.
+      # The replacement helper is used when this service next starts.
+      restartIfChanged = false;
       unitConfig.ConditionPathIsDirectory = map unitPath (readyPaths mount);
       serviceConfig = {
         Type = "oneshot";

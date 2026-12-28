@@ -4,9 +4,6 @@
 # asserts the evaluated unit; this boots a real NixOS machine carrying the same
 # module, waits for the Nexus to bind both authority-tiered sockets at the paths
 # CriomOS exports, and completes one ordinary Query against it.
-#
-# This is the gate that would have caught the `lojix-daemon <archive>` ExecStart:
-# no argument-passing unit can reach a bound socket.
 let
   inherit (pkgs.stdenv.hostPlatform) system;
   lojixPackage = inputs.lojix.packages.${system}.default;
@@ -38,18 +35,13 @@ pkgs.testers.nixosTest {
     machine.wait_for_unit("lojix.service")
     machine.wait_until_succeeds("test -S /run/lojix/ordinary.sock && test -S /run/lojix/meta.sock")
 
-    # The unit runs the pinned package's Nexus with no argument at all.
-    machine.succeed(
-        "systemctl show lojix.service --property=ExecStart --value | grep -F 'argv[]=${lojixPackage}/bin/lojix-nexus ;'"
-    )
-
-    # One ordinary Query, over the ordinary socket, answered by the typed
-    # vocabulary. A fresh store knows no node, so the reply is a typed
-    # `Queried` carrying nothing — an answer, not a client or frame failure.
+    machine.succeed("test \"$(systemctl show lojix.service -P Type)\" = notify")
     reply = machine.succeed(
-        "LOJIX_ORDINARY_SOCKET=/run/lojix/ordinary.sock ${lojixPackage}/bin/lojix 'Query.ByNode.{ fixture-cluster fixture-node None }'"
+        "runuser -u lojix -- /run/current-system/sw/bin/lojix 'QueryGenerations.ByNode.{ fixture-cluster fixture-node None }'"
     )
     machine.log(reply)
-    assert reply.startswith("Queried"), f"ordinary Query did not return a typed Queried reply: {reply!r}"
+    assert reply.startswith("GenerationsQueried."), f"ordinary query was not answered: {reply!r}"
+    tools = machine.succeed("runuser -u lojix -- /run/current-system/sw/bin/lojix-meta ReadTargetTools")
+    assert tools.startswith("TargetToolsRead."), f"owner query was not answered: {tools!r}"
   '';
 }
