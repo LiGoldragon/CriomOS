@@ -2,7 +2,7 @@
 
 One accepted Git update serves two receivers. The mirror queues a repository to reconcile its current refs. The publication outbox holds exact updates and retires each one only when Curriculum accepts its own digest. The two queues retain different things.
 
-```ethos sketch
+```logos sketch
 Types
 [ RepositoryName.String
   ReferenceName.String
