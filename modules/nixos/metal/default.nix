@@ -108,6 +108,9 @@ let
       # It is the placement of one file on one disk, so it belongs with the
       # swap device in the cluster data; it is here until Horizon carries it.
       swapFileResumeOffset = 139919360;
+      # Its cable card damages a frame now and then in its power state K1:
+      # nine in 8 GB with it, none in 6 GB without it.
+      ethernetDamagesFramesInK1 = true;
     };
     ThinkPadX230 = {
       isThinkpad = true;
@@ -732,6 +735,10 @@ mkIf behavesAs.bareMetal {
         ${optionalString isThinkpad ''
           ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{online}=="1", RUN+="${batteryCtl}/bin/battery-ctl restore"
           ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", RUN+="${batteryCtl}/bin/battery-ctl restore"
+        ''}
+        ${optionalString (modelFacts.ethernetDamagesFramesInK1 or false) ''
+          # The Intel cable card keeps out of its power state K1.
+          ACTION=="add", SUBSYSTEM=="net", DRIVERS=="e1000e", RUN+="${pkgs.ethtool}/bin/ethtool --set-priv-flags $name disable-k1 on"
         ''}
         # whisrs virtual-keyboard injection
         KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="uinput", TAG+="uaccess"
