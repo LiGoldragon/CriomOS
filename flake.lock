@@ -327,17 +327,19 @@
         "nixpkgs": "nixpkgs_36"
       },
       "locked": {
-        "lastModified": 1794286093,
-        "narHash": "sha256-RLDe5rpjlg3BuN6Su/pXiHcyVLF8FQaQNWY7w5WmSvM=",
-        "owner": "LiGoldragon",
-        "repo": "build-base",
-        "rev": "f07e7bc38348a2d8cb7f3534d4d25ed84213d5a8",
-        "type": "github"
+        "lastModified": 1796575197,
+        "narHash": "sha256-d84SgLtQrdfTATod8y3PWR0qA+ed9/qyfQmW3g+8XVM=",
+        "ref": "refs/heads/main",
+        "rev": "a019d3d7daedec5f799fbd11ec85b432a36eb15a",
+        "revCount": 135,
+        "type": "git",
+        "url": "https://github.com/LiGoldragon/build-base"
       },
       "original": {
-        "owner": "LiGoldragon",
-        "repo": "build-base",
-        "type": "github"
+        "ref": "refs/heads/main",
+        "rev": "a019d3d7daedec5f799fbd11ec85b432a36eb15a",
+        "type": "git",
+        "url": "https://github.com/LiGoldragon/build-base"
       }
     },
     "base_18": {
@@ -1526,11 +1528,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1798407922,
-        "narHash": "sha256-92RNcfocsAn57QvbCXvx/L1iasJukPPM1LPmbUXZ5D0=",
+        "lastModified": 1798581181,
+        "narHash": "sha256-GzGmPzXFWvCQojcRbqbRw6n87F7Biu3JQBgycWiarBY=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "4102a42f23ad2867b9daaeaa6b272c8b652fe03b",
+        "rev": "ff6d42765be8b29a0760c062e3e468d1f3c76634",
         "type": "github"
       },
       "original": {
@@ -2171,22 +2173,6 @@
         "type": "github"
       }
     },
-    "datom-codec_18": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795741263,
-        "narHash": "sha256-rs4kdGV8SI8zEn20rRTro/XysahM0X7XTVK6dpUamzI=",
-        "owner": "LiGoldragon",
-        "repo": "datom-codec",
-        "rev": "d80f5c305712935e248f8fd7116d065787fe93df",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LiGoldragon",
-        "repo": "datom-codec",
-        "type": "github"
-      }
-    },
     "datom-codec_2": {
       "inputs": {
         "ethos-zero": "ethos-zero_3",
@@ -2705,27 +2691,6 @@
         "owner": "LiGoldragon",
         "repo": "ethos-zero",
         "rev": "75fa8a10689914efbead641e12c85e787e719a79",
-        "type": "github"
-      }
-    },
-    "ethos-zero_14": {
-      "inputs": {
-        "base": "base_17",
-        "datom-codec": "datom-codec_18",
-        "protos": "protos_18"
-      },
-      "locked": {
-        "lastModified": 1795861642,
-        "narHash": "sha256-YTmQ6C8JT4z+R9JV6NOGXflG9Mqfa8FP+t6eK4GCRek=",
-        "owner": "LiGoldragon",
-        "repo": "ethos-zero",
-        "rev": "70b93e41271d0633e61a11f6eb26eec30ff00599",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LiGoldragon",
-        "repo": "ethos-zero",
-        "rev": "70b93e41271d0633e61a11f6eb26eec30ff00599",
         "type": "github"
       }
     },
@@ -3820,7 +3785,7 @@
         "nixpkgs": [
           "criomos-home",
           "makeshift-tools",
-          "ethos-zero",
+          "logos-zero",
           "base",
           "nixpkgs"
         ],
@@ -5281,6 +5246,25 @@
         "type": "github"
       }
     },
+    "logos-zero": {
+      "inputs": {
+        "base": "base_17"
+      },
+      "locked": {
+        "lastModified": 1798489468,
+        "narHash": "sha256-ThLjK4zXNB88N/kt5jxMUCTwgyAhUgri5EoTuE1FQsA=",
+        "owner": "LiGoldragon",
+        "repo": "logos-zero",
+        "rev": "750804a0b434367d558c5fd5ab0a198effc6ccd2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "repo": "logos-zero",
+        "rev": "750804a0b434367d558c5fd5ab0a198effc6ccd2",
+        "type": "github"
+      }
+    },
     "lojix": {
       "inputs": {
         "base": "base_19",
@@ -5303,17 +5287,17 @@
     },
     "makeshift-tools": {
       "inputs": {
-        "ethos-zero": "ethos-zero_14",
+        "logos-zero": "logos-zero",
         "nixpkgs": "nixpkgs_37",
         "tree-sitter-datom": "tree-sitter-datom",
-        "tree-sitter-ethos": "tree-sitter-ethos"
+        "tree-sitter-logos": "tree-sitter-logos"
       },
       "locked": {
-        "lastModified": 1796983382,
-        "narHash": "sha256-OXucWTuZRoqA2bacfPyrCWiTpJS2D/BRP84IU4tI4R0=",
+        "lastModified": 1798567893,
+        "narHash": "sha256-sNWq3FwMoPz0lg0JxqaN9CcR+1R+2/mIpd1Uq5Q8OHs=",
         "owner": "LiGoldragon",
         "repo": "makeshift-tools",
-        "rev": "9b757a2e5a83248395dbf645577c20ae17312173",
+        "rev": "edb37af6bd1cfebdac0c1416727ab5910e027bd8",
         "type": "github"
       },
       "original": {
@@ -6841,22 +6825,6 @@
         "owner": "LiGoldragon",
         "repo": "protos",
         "rev": "ad0264ba8929758e43fd0be1cf2d79a893326d4a",
-        "type": "github"
-      }
-    },
-    "protos_18": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795740827,
-        "narHash": "sha256-YpN5//dNDAWnECFN1/IgSUqxSeWhop/zyrRJNQYNqQI=",
-        "owner": "LiGoldragon",
-        "repo": "protos",
-        "rev": "88d3cdb6a59ac7399c81a672e2c469a85e4743cb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LiGoldragon",
-        "repo": "protos",
         "type": "github"
       }
     },
@@ -9849,19 +9817,19 @@
         "type": "github"
       }
     },
-    "tree-sitter-ethos": {
+    "tree-sitter-logos": {
       "flake": false,
       "locked": {
-        "lastModified": 1790373115,
-        "narHash": "sha256-eNB84YUKkPCiz/o7Fsn2xlm21XJtmuAfIG8tzlbRh9k=",
+        "lastModified": 1798489680,
+        "narHash": "sha256-QtqPCC78WHv1/Cdrh36ewTG65XUYuD+MStW1qXo6NQg=",
         "owner": "LiGoldragon",
-        "repo": "tree-sitter-ethos",
-        "rev": "ee84bbfc091dae835a58020ea301408937cd79ed",
+        "repo": "tree-sitter-logos",
+        "rev": "eb909b51649c28f9fb2da4335df37fc70629800c",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
-        "repo": "tree-sitter-ethos",
+        "repo": "tree-sitter-logos",
         "type": "github"
       }
     },
