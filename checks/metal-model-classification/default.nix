@@ -113,6 +113,10 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   lowPowerEdge.services.logind.settings.Login.HandleLidSwitchDocked == "lock"
 ) "an edge node must lock rather than suspend when docked";
+assert lib.assertMsg (builtins.elem "amdgpu.dcdebugmask=0xa00" center.boot.kernelParams)
+  "the display of the GMKtec EVO-X2 must be kept out of its deep sleep, where it loses a returning screen";
+assert lib.assertMsg (builtins.elem "amdgpu.dcdebugmask=0x200" generic.boot.kernelParams)
+  "a machine whose display keeps its screen in the deep sleep must keep that sleep";
 assert lib.assertMsg (builtins.elem "cma=32M" lowPowerEdge.boot.kernelParams)
   "an rpi3B projection must keep its Raspberry Pi kernel parameters";
 assert lib.assertMsg (

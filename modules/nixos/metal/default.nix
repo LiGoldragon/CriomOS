@@ -69,6 +69,10 @@ let
       isThinkpad = false;
       chipIsIntel = false;
       isRpi3b = false;
+      # In its deep sleep (IPS), entered as soon as no screen is left, the
+      # display hardware forgets that it waits for a screen to come back:
+      # the driver is never told, and the screen stays dark.
+      displaySleepLosesScreen = true;
     };
     rock64 = {
       isThinkpad = false;
@@ -566,10 +570,12 @@ mkIf behavesAs.bareMetal {
       # cwsr_enable=0: prevents MES "failed to respond" hangs during compute.
       # gpu_recovery=1: auto-recover from GPU hangs instead of hard-lock.
       # dcdebugmask=0x200: disables PSR2-SU (keeps legacy PSR for battery).
+      # dcdebugmask=0x800, with it where the model needs it: no deep sleep of
+      # the display hardware (IPS).
       (optionals gpuUsesAmdGpu [
         "amdgpu.cwsr_enable=0"
         "amdgpu.gpu_recovery=1"
-        "amdgpu.dcdebugmask=0x200"
+        "amdgpu.dcdebugmask=${if modelFacts.displaySleepLosesScreen or false then "0xa00" else "0x200"}"
       ])
       # largeAI GPU tuning — expose 5/6 of unified RAM to GPU via TTM
       # Without this, Vulkan only sees ~64GB on 128GB Strix Halo.
