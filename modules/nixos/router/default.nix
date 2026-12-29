@@ -91,9 +91,11 @@ let
       lanBridgeDeviceUnit
     ];
   };
-  # An mt76 radio dozes while it serves an access point, which throws clients
-  # off and at length hides the network. The driver has no other switch.
-  keepRadioAwake = pkgs.writeShellScript "router-radio-awake" ''
+  # An mt76 radio that has served one access point stays silent under the next,
+  # though hostapd says it is on, until it is reset. And it dozes while it
+  # serves, which throws clients off and at length hides the network. The driver
+  # has no other switches.
+  readyRadio = pkgs.writeShellScript "router-radio-ready" ''
     radio=$(< "/sys/class/net/$1/phy80211/name")
     driver=$(${pkgs.coreutils}/bin/readlink "/sys/class/net/$1/device/driver")
     case "''${driver##*/}" in
@@ -104,6 +106,13 @@ let
           [ -e "$switches/deep-sleep" ] && break
           ${pkgs.coreutils}/bin/sleep 0.25
         done
+        # The driver takes under a second to reset it, and does not say when it is
+        # done. It tells the new firmware to stay awake only where that is a change.
+        if [ "$(< "/sys/class/net/$1/statistics/tx_packets")" != 0 ]; then
+          echo 1 > "$switches/deep-sleep"
+          echo 1 > "$switches/chip_reset"
+          ${pkgs.coreutils}/bin/sleep 2
+        fi
         echo 0 > "$switches/runtime-pm"
         echo 0 > "$switches/deep-sleep"
         ;;
@@ -325,7 +334,7 @@ in
       hostapd = onLanBridge // {
         restartIfChanged = false;
         stopIfChanged = false;
-        serviceConfig.ExecStartPre = lib.mkBefore [ "+-${keepRadioAwake} ${routerInterfaces.wlan}" ];
+        serviceConfig.ExecStartPre = lib.mkBefore [ "+-${readyRadio} ${routerInterfaces.wlan}" ];
       };
       dnsmasq.restartIfChanged = false;
       dnsmasq.stopIfChanged = false;
