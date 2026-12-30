@@ -1,8 +1,8 @@
 # ARCHITECTURE — CriomOS
 
 The host OS for the sema ecosystem. NixOS-based. Boots into a
-pre-configured environment where criome, forge, and sundry
-nexus daemons run as the user-space layer.
+pre-configured environment where criome, the planned builder of
+Criome, and sundry nexus daemons run as the user-space layer.
 
 > **Scope: today, not eventually.** "criome" here is today's daemon
 > (sema-ecosystem records validator) — see the criome repository's
@@ -16,8 +16,8 @@ nexus daemons run as the user-space layer.
 > that point. See the workspace architecture's "Workspace vision and intent"
 > section.
 
-CriomOS is **the consumer of forge**, not a member of the criome
-runtime. Lojix materialises CriomOS configurations.
+CriomOS is **the consumer of the planned builder of Criome**, not a
+member of the criome runtime. Lojix materialises CriomOS configurations.
 
 This repo doubles as the **CriomOS-cluster meta-repo** — it
 hosts the symlink farm under `repos/` that exposes lore + the
@@ -305,8 +305,8 @@ projected through Horizon, and rendered here into NixOS swap / zram options.
 ## What this repo does not define
 
 - Sema, signal, or any application-layer record kind.
-- The criome daemon, forge daemon, or any sema-ecosystem
-  binary.
+- The criome daemon, the daemon of the planned builder of Criome, or any
+  sema-ecosystem binary.
 - The deploy orchestrator — that's `github:LiGoldragon/lojix`.
 
 ## Status
