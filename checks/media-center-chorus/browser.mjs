@@ -56,7 +56,7 @@ try {
   }
   const visible = selector => `!!document.querySelector(${JSON.stringify(selector)})?.getClientRects().length`;
   await call("Page.enable");
-  await call("Network.enable");
+  await call("Network.enable", { maxPostDataSize: 65536 });
   await call("Network.setExtraHTTPHeaders", {
     headers: { Authorization: "Basic " + Buffer.from(login).toString("base64") },
   });
@@ -118,6 +118,56 @@ try {
     }
   }
   await writeFile(join(output, "browser.json"), JSON.stringify(witness, null, 2) + "\n");
+
+  async function checkPolling(saved, interval) {
+    // The remote browser cannot reach Kodi's WebSocket. Reproduce that with a
+    // closed port inside this guest, and seed only this disposable profile.
+    const settings = { socketsPort: 19090, pollInterval: saved };
+    const { identifier } = await call("Page.addScriptToEvaluateOnNewDocument", {
+      source: `localStorage.setItem("config:app", "config:local");
+        localStorage.setItem("config:app-config:local", JSON.stringify({
+          id: "config:local", data: ${JSON.stringify(settings)}
+        }));`,
+    });
+    await call("Page.navigate", { url: origin + "/?polling=" + interval });
+    await waitFor(() => evaluate(`location.search === "?polling=${interval}"
+      && window.Kodi?.kodiPolling?.timeout != null`), "HTTP fallback");
+    await call("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+    const state = await evaluate("({ saved: config.getLocal('pollInterval'), interval: String(Kodi.kodiPolling.currentInterval) })");
+    if (state.saved !== saved || state.interval !== String(interval))
+      throw new Error(`Expected saved value '${saved}' and interval ${interval}: ${JSON.stringify(state)}`);
+    await pause(500); // The first state refresh belongs to startup.
+
+    const counts = {};
+    const pings = [];
+    const onRequest = ({ data }) => {
+      const { method, params } = JSON.parse(data);
+      if (method !== "Network.requestWillBeSent") return;
+      const { request, timestamp } = params;
+      const url = new URL(request.url);
+      if (url.origin !== origin || url.pathname !== "/jsonrpc") return;
+      const payload = JSON.parse(request.postData ?? url.searchParams.get("request") ?? "null");
+      for (const { method } of (Array.isArray(payload) ? payload : payload ? [payload] : [])) {
+        counts[method] = (counts[method] ?? 0) + 1;
+        if (method === "JSONRPC.Ping") pings.push(timestamp);
+      }
+    };
+    socket.addEventListener("message", onRequest);
+    try {
+      // Each refused connection emits another sockets:unavailable event.
+      await evaluate(`for (let attempt = 0; attempt < 4; attempt++) Kodi.execute("state:ws:init")`);
+      await pause(interval * 2.25);
+    } finally {
+      socket.removeEventListener("message", onRequest);
+    }
+    const spacing = (pings[1] - pings[0]) * 1000;
+    if (pings.length !== 2 || Math.abs(spacing - interval) > 750 || counts["Application.GetProperties"] !== 2)
+      throw new Error(`Expected one ${interval}ms polling chain: ${JSON.stringify({ counts, pings })}`);
+    return { saved, interval, counts, spacing };
+  }
+
+  const polling = [await checkPolling("", 10_000), await checkPolling("5000", 5_000)];
+  await writeFile(join(output, "polling.json"), JSON.stringify(polling, null, 2) + "\n");
 } finally {
   socket?.close();
   const exited = new Promise(resolve => chrome.once("exit", resolve));

@@ -10,6 +10,7 @@ let
     supportedVersion = "fixture-not-supported";
   };
   css = "share/kodi/addons/webinterface.default/themes/base/css/base.css";
+  js = "share/kodi/addons/webinterface.default/js/kodi-webinterface.js";
   clip = pkgs.runCommand "chorus-fixture-video" { nativeBuildInputs = [ pkgs.ffmpeg-headless ]; } ''
     ffmpeg -loglevel error -f lavfi -i testsrc2=size=480x270:rate=24:duration=90 \
       -an -c:v libx264 -threads 2 -preset ultrafast -f matroska "$out"
@@ -71,6 +72,7 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("multi-user.target")
     machine.succeed("test -L ${unrecognized}/bin/kodi-standalone")
     machine.succeed("test -L ${unrecognized}/${css}; cmp ${stock}/${css} ${unrecognized}/${css}")
+    machine.succeed("test -L ${unrecognized}/${js}; cmp ${stock}/${js} ${unrecognized}/${js}")
     machine.succeed("systemctl start ${userName}.service")
     machine.wait_until_succeeds(f"{curl} {origin}/ | grep -F 'Chorus 2'", timeout=150)
     machine.succeed(f"{curl} {origin}/themes/base/css/base.css > /tmp/chorus.css")

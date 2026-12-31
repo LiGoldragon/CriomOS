@@ -1,0 +1,40 @@
+--- a/js/kodi-webinterface.js
++++ b/js/kodi-webinterface.js
+@@ -21436,12 +21436,20 @@
+
+     Polling.prototype.initialize = function() {
+       var interval;
+-      interval = config.getLocal('pollInterval');
+-      this.checkInterval = parseInt(interval);
++      interval = parseInt(config.getLocal('pollInterval'), 10);
++      // Keep the shipped interval when a saved value would collapse the timer.
++      if (Number.isSafeInteger(interval) && interval > 0) {
++        this.checkInterval = interval;
++      }
+       return this.currentInterval = this.checkInterval;
+     };
+
+     Polling.prototype.startPolling = function() {
++      // A failed WebSocket retry must not create a second timer/ping chain.
++      if (this.running) {
++        return;
++      }
++      this.running = true;
+       return this.update();
+     };
+
+@@ -21453,12 +21461,14 @@
+
+     Polling.prototype.update = function() {
+       if (config.getLocal('connected', true) === false) {
++        this.running = false;
+         return;
+       }
+       if (App.kodiPolling.failures < App.kodiPolling.maxFailures) {
+         App.kodiPolling.updateState();
+         return App.kodiPolling.timeout = setTimeout(App.kodiPolling.ping, App.kodiPolling.currentInterval);
+       } else {
++        this.running = false;
+         App.execute("notification:show", t.gettext("Unable to communicate with Kodi in a long time. I think it's dead Jim!"));
+         return App.execute("shell:disconnect");
+       }

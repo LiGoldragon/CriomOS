@@ -10,12 +10,16 @@ let
   share = "share/kodi";
   chorus = "${share}/addons/webinterface.default";
   stylesheet = "${chorus}/themes/base/css/base.css";
+  bundle = "${chorus}/js/kodi-webinterface.js";
 in
 pkgs.symlinkJoin {
   name = "kodi-chorus-${kodi.version}";
   inherit (kodi) version;
   paths = [ kodi ];
-  nativeBuildInputs = [ pkgs.makeWrapper ];
+  nativeBuildInputs = [
+    pkgs.makeWrapper
+    pkgs.patch
+  ];
   postBuild = ''
     if grep -Fq 'id="webinterface.default"' "$out/${chorus}/addon.xml" &&
        grep -Fq ${lib.escapeShellArg ''version="${supportedVersion}"''} "$out/${chorus}/addon.xml" &&
@@ -23,6 +27,10 @@ pkgs.symlinkJoin {
        test -f "$out/${stylesheet}"; then
       rm "$out/${stylesheet}"
       cat "${kodi}/${stylesheet}" ${./chorus-dark.css} > "$out/${stylesheet}"
+      rm "$out/${bundle}"
+      install -m 0644 "${kodi}/${bundle}" "$out/${bundle}"
+      patch --directory="$out/${chorus}" --strip=1 --batch --forward --fuzz=0 \
+        < ${./chorus-single-poller.patch}
       for program in kodi kodi-standalone; do
         rm "$out/bin/$program"
         makeWrapper "${kodi}/bin/$program" "$out/bin/$program" --set KODI_HOME "$out/${share}"
