@@ -3,6 +3,7 @@ import runpy
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 program, builder, other = sys.argv[1:]
 api = runpy.run_path(program)
@@ -25,8 +26,13 @@ with tempfile.TemporaryDirectory() as folder:
     (automatic / "link").symlink_to(root / "outside")
     (automatic / "stale").symlink_to(root / "absent")
     before = {p.name: p.readlink() for p in automatic.iterdir()}
-    profile = api["root_tree"](profiles, store)
-    registered = api["root_tree"](automatic, store)
+    unreadable = set()
+    profile = api["root_tree"](profiles, store, unreadable)
+    registered = api["root_tree"](automatic, store, unreadable)
+    assert not unreadable
+    with patch.object(Path, "iterdir", side_effect=PermissionError):
+        assert api["root_tree"](profiles, store, unreadable) == {}
+    assert unreadable == {str(profiles)}
     boot, next_boot = api["boot_roots"]([
         {
             "type": "type1", "id": "next", "isDefault": True,
@@ -57,6 +63,8 @@ with tempfile.TemporaryDirectory() as folder:
         assert enough["state"] == "at-or-above-low" and enough["wouldDelete"] == []
         unmeasured = plan(policy, gib, observed)
         assert unmeasured["state"] == "below-low-no-offline-inventory" and unmeasured["wouldDelete"] == []
+        blocked = plan(policy, gib, observed, fixture, unreadable)
+        assert blocked["state"] == "below-low-incomplete-roots" and blocked["wouldDelete"] == []
         review = plan(policy, gib, observed, fixture)
         assert review["wouldDelete"] == []
         assert observed <= set(review["protectedClosure"])

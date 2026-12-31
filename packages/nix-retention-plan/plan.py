@@ -25,7 +25,7 @@ def link(path, store):
     return None
 
 
-def root_tree(directory, store):
+def root_tree(directory, store, unreadable):
     """Follow links as roots, not as directories to traverse."""
     roots = {}
     todo = [Path(directory)]
@@ -33,18 +33,20 @@ def root_tree(directory, store):
         path = todo.pop()
         try:
             mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                todo.extend(path.iterdir())
+            elif stat.S_ISLNK(mode):
+                target = link(path, store)
+                if target is not None:
+                    roots[str(path)] = target
+            elif stat.S_ISREG(mode):
+                candidate = store / path.name
+                if candidate.exists():
+                    roots[str(path)] = str(candidate)
         except FileNotFoundError:
             continue
-        if stat.S_ISDIR(mode):
-            todo.extend(path.iterdir())
-        elif stat.S_ISLNK(mode):
-            target = link(path, store)
-            if target is not None:
-                roots[str(path)] = target
-        elif stat.S_ISREG(mode):
-            candidate = store / path.name
-            if candidate.exists():
-                roots[str(path)] = str(candidate)
+        except PermissionError:
+            unreadable.add(str(path))
     return roots
 
 
@@ -84,7 +86,7 @@ def review_unrooted(policy, snapshot, observed):
     return sorted(keep), sorted(registered.keys() - keep)
 
 
-def plan(policy, free, protected, snapshot=None):
+def plan(policy, free, protected, snapshot=None, unreadable=()):
     headroom = policy["headroom"]
     answer = {
         "headroom": headroom,
@@ -98,6 +100,8 @@ def plan(policy, free, protected, snapshot=None):
         return answer | {"state": "no-headroom-declared", "wouldKeep": "all registered paths"}
     if free >= headroom["low"] * (1024 ** 3):
         return answer | {"state": "at-or-above-low", "wouldKeep": "all registered paths"}
+    if unreadable:
+        return answer | {"state": "below-low-incomplete-roots", "wouldKeep": "all paths: root inventory incomplete"}
     if snapshot is None:
         return answer | {"state": "below-low-no-offline-inventory", "wouldKeep": "all paths: no reviewed list"}
     kept, candidates = review_unrooted(policy, snapshot, protected)
@@ -118,14 +122,15 @@ def main():
     store = Path(policy["storeDirectory"])
     stats = os.statvfs(store)
     links = {p: link(Path(p), store) for p in policy["systemLinks"]}
-    profiles = root_tree(policy["profileDirectory"], store)
-    registered_roots = root_tree(policy["rootDirectory"], store)
+    unreadable = set()
+    profiles = root_tree(policy["profileDirectory"], store, unreadable)
+    registered_roots = root_tree(policy["rootDirectory"], store, unreadable)
     entries = subprocess.run(policy["bootEntriesCommand"], check=True, capture_output=True, text=True)
     boot, default = boot_roots(json.loads(entries.stdout), store)
     observed = set(links.values()) | set(profiles.values()) | set(boot.values()) | set(registered_roots.values())
     observed.discard(None)
     snapshot = json.loads(args.offline_inventory.read_text()) if args.offline_inventory else None
-    report = plan(policy, stats.f_bavail * stats.f_frsize, observed, snapshot)
+    report = plan(policy, stats.f_bavail * stats.f_frsize, observed, snapshot, unreadable)
     print(json.dumps(report | {
         "host": host,
         "systemLinks": links,
@@ -133,6 +138,7 @@ def main():
         "bootEntries": boot,
         "profileRoots": profiles,
         "registeredRoots": sorted(set(registered_roots.values())),
+        "unreadableRootLocations": sorted(unreadable),
     }, indent=2, sort_keys=True))
 
 
