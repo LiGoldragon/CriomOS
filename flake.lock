@@ -367,11 +367,11 @@
         "nixpkgs": "nixpkgs_39"
       },
       "locked": {
-        "lastModified": 1796941140,
+        "lastModified": 1796575197,
         "narHash": "sha256-d84SgLtQrdfTATod8y3PWR0qA+ed9/qyfQmW3g+8XVM=",
         "owner": "LiGoldragon",
         "repo": "build-base",
-        "rev": "4c0fca6e41e478eff827784d227dba87a9bab781",
+        "rev": "a019d3d7daedec5f799fbd11ec85b432a36eb15a",
         "type": "github"
       },
       "original": {
@@ -800,6 +800,37 @@
       "original": {
         "owner": "LiGoldragon",
         "repo": "chroma-emacs",
+        "type": "github"
+      }
+    },
+    "chroma-kiosk": {
+      "inputs": {
+        "flake-utils": [
+          "criomos-home",
+          "chroma",
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-build": [
+          "criomos-home",
+          "chroma",
+          "rust-build"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798680196,
+        "narHash": "sha256-anQstP5c3l2UDrZ0UNqVGvdyJM8kPcCk7xO1QDOTHqI=",
+        "owner": "LiGoldragon",
+        "repo": "chroma",
+        "rev": "34b8e872a16201a5beff8c7286ff89ea5a0aa2f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LiGoldragon",
+        "ref": "machine-place-869f8b",
+        "repo": "chroma",
         "type": "github"
       }
     },
@@ -5175,11 +5206,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797101950,
-        "narHash": "sha256-5mqXr1Jn8bolrkXqmuEEvZDA04EDsDgwBzq7D4r8mws=",
+        "lastModified": 1798684443,
+        "narHash": "sha256-XTRqnSkN8x5+s4t6GHSMNT0zDD5PxkjiNLYmPL7bV/8=",
         "owner": "LiGoldragon",
         "repo": "horizon-rs",
-        "rev": "983976d40728089e809966a659a8ea37f166dabd",
+        "rev": "337124d9cb0f85ca468294cb8a097cd9b6bb7b2c",
         "type": "github"
       },
       "original": {
@@ -5271,16 +5302,15 @@
         "horizon": "horizon_2"
       },
       "locked": {
-        "lastModified": 1797874903,
-        "narHash": "sha256-3W76iwOZ2bR8rtVArfkDouzAvgXnufN9wR2LnbG2/mQ=",
+        "lastModified": 1798686241,
+        "narHash": "sha256-81yafmOPhbzphcXWnKbFuo2TVAf9PYrN+2FcHrqcDII=",
         "owner": "LiGoldragon",
         "repo": "lojix",
-        "rev": "6efc9671563458fe8bd3d76bb9fb9dae354af467",
+        "rev": "8921481ff65365ea3aa6ea46a0127c7355b5edaf",
         "type": "github"
       },
       "original": {
         "owner": "LiGoldragon",
-        "ref": "release/0.26",
         "repo": "lojix",
         "type": "github"
       }
@@ -7257,6 +7287,7 @@
       "inputs": {
         "blueprint": "blueprint",
         "brightness-ctl": "brightness-ctl",
+        "chroma-kiosk": "chroma-kiosk",
         "clavifaber": "clavifaber",
         "criome": "criome",
         "criomos-home": "criomos-home",

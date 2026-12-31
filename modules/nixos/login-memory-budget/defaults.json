@@ -1,0 +1,6 @@
+{
+  "highPercent": 40,
+  "maxPercent": 50,
+  "servingRoles": ["center", "router", "largeAi"],
+  "servingNodeFields": ["isRemoteNixBuilder"]
+}

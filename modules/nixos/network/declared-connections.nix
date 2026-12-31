@@ -3,8 +3,8 @@
 #
 # NetworkManager saves such a change as a file under /etc, which it prefers to
 # the declared one under /run, for good. So a saved connection with the name
-# of a declared one gives way as the declared ones are written, at every start
-# and with every new system. It is not taken away: under a name of its own it
+# of a declared one gives way when the profiles are written at a
+# NetworkManager start. It is not taken away: under a name of its own it
 # stays the lower choice, for a start on which the declared one is not there
 # or does not work.
 let

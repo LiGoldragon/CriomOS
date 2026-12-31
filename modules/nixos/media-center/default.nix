@@ -24,6 +24,12 @@ let
     (nodeServices.payload horizon.node.capabilities "mediaCenter").startup == "Resident";
 
   settings = lib.importJSON ../../../data/config/media-center/settings.json;
+  kodi = pkgs.callPackage ../../../packages/kodi-chorus { inherit pkgs; };
+  place = settings.warmth.machinePlace;
+  session = import ./session.nix {
+    inherit inputs kodi lib pkgs settings;
+    warmthSchedule = inputs.criomos-home.lib.chromaWarmthSchedule;
+  };
   inherit (settings)
     home
     remote
@@ -95,15 +101,19 @@ let
 in
 lib.mkIf behavesAs.mediaCenter {
   users.groups.${userName} = { };
+  users.groups.${place.readerGroup} = { };
   users.users.${userName} = {
     inherit home;
     description = "Media center";
     group = userName;
-    extraGroups = [ "audio" ];
+    extraGroups = [ "audio" place.readerGroup ];
     isSystemUser = true;
     createHome = true;
     homeMode = "0700";
   };
+
+  # Declare access to the directory, never the state file or its contents.
+  systemd.tmpfiles.rules = [ "d ${builtins.dirOf place.path} 0750 root ${place.readerGroup} -" ];
 
   sops.secrets.${remote.passwordReference} = {
     format = "binary";
@@ -169,7 +179,7 @@ lib.mkIf behavesAs.mediaCenter {
       UtmpIdentifier = "%n";
       UtmpMode = "user";
       ExecStartPre = "+${lib.getExe' pkgs.kbd "chvt"} ${toString terminal}";
-      ExecStart = "${lib.getExe pkgs.cage} -m last -- ${lib.getExe' pkgs.kodi-wayland "kodi-standalone"}";
+      ExecStart = session;
       # Kodi ends first and keeps what it knows; the compositor ends with it.
       ExecStop = [
         "-${lib.getExe' pkgs.procps "pkill"} --uid ${userName} --exact kodi.bin"

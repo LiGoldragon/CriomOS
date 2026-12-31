@@ -184,6 +184,13 @@ mkIf behavesAs.edge {
   '';
   hardware.graphics.enable = lib.mkDefault true;
 
+  # Keep the running compositor and windows; keep the login PATH at fresh login.
+  systemd.user.services.niri = mkIf size.min {
+    overrideStrategy = "asDropin";
+    enableDefaultPath = false;
+    restartIfChanged = false;
+  };
+
   # `powerOnBoot` is BlueZ's startup and hotplug policy.  A controller that
   # remains present across suspend can still return with Powered=false, so
   # reassert power after systemd-suspend has returned.  This oneshot deliberately

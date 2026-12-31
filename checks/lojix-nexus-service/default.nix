@@ -1,9 +1,7 @@
 { inputs, pkgs, ... }:
 
-# Build-time guard for the typed Lojix Nexus service. The Nexus starts with no
-# arguments and self-configures from its own Sema store, so this unit gets no
-# pre-start at all. Reset remains a separate manual service owning its own
-# generated archive, and must never become an implicit startup mutation.
+# Build-time check for the typed, notifying launcher. Reset remains a
+# separate manual service and must not become a startup mutation.
 let
   inherit (inputs.nixpkgs) lib;
   inherit (pkgs.stdenv.hostPlatform) system;
@@ -59,13 +57,15 @@ assert lib.all (
   rule: builtins.elem rule configuration.config.systemd.tmpfiles.rules
 ) expectedTmpfilesRules;
 assert !(builtins.hasAttr "effectTimeoutSeconds" settings);
-# The Nexus takes no argument and no pre-start. Both are asserted at evaluation
-# so a reintroduced argument cannot reach a build.
-assert lojixService.serviceConfig.ExecStart == "${lojixPackage}/bin/lojix-nexus";
+assert lojixService.serviceConfig.Type == "notify";
+assert lojixService.serviceConfig.NotifyAccess == "main";
 assert (lojixService.serviceConfig.ExecStartPre or [ ]) == [ ];
 pkgs.runCommand "lojix-nexus-service" { } ''
   set -eu
 
+  test -x ${lib.escapeShellArg lojixService.serviceConfig.ExecStart}
+  grep -F ${lib.escapeShellArg "${lojixPackage}/bin/lojix-nexus"} \
+    ${lib.escapeShellArg lojixService.serviceConfig.ExecStart}
   test ${toString (builtins.length resetService.serviceConfig.ExecStartPre)} = 1
   test ${toString (builtins.length resetService.conflicts)} = 1
   test ${lib.escapeShellArg (builtins.elemAt resetService.conflicts 0)} = lojix.service

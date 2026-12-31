@@ -19,13 +19,9 @@ let
     cfg.runtimeDirectoryPath
   ];
 
-  # The Nexus starts with no arguments and self-configures: it opens its own
-  # Memory store at the built-in location, persists the built-in configuration on
-  # a fresh store, and resumes the persisted configuration on a populated one.
-  # Nothing on this side writes that configuration. The values below are the
-  # Nexus's own built-in defaults restated so that CriomOS's environment
-  # variables, tmpfiles ownership and reset unit name exactly what the Nexus
-  # opens; `checks/lojix-nexus-start` witnesses the agreement at runtime.
+  startup = builtins.fromJSON (builtins.readFile ../../data/config/lojix/startup.json);
+  exchangeDatum = "{ ${toString startup.exchangeDeadlineMilliseconds} }";
+  targetTools = "{ ${pkgs.systemd}/bin/systemd-run ${pkgs.bash}/bin/bash }";
   nexusCommand = "${cfg.package}/bin/lojix-nexus";
   # The service user's logind runtime directory, read at start from the
   # account the unit runs as.
@@ -36,7 +32,7 @@ let
   # under XDG_RUNTIME_DIR when it is set. A transient user unit started over
   # this bus receives XDG_RUNTIME_DIR from the user manager itself.
   serviceUserBus = cfg.userBus == "service-user";
-  serviceUserWrapper = pkgs.writeShellScript "lojix-nexus-service-user" (
+  nexusLauncher = pkgs.writeShellScript "lojix-nexus-launcher" (
     lib.optionalString serviceUserGpgAgent ''
       export SSH_AUTH_SOCK=${serviceUserGpgAgentSocket}
     ''
@@ -44,10 +40,34 @@ let
       export DBUS_SESSION_BUS_ADDRESS=unix:path=${serviceUserRuntime}/bus
     ''
     + ''
-      exec ${nexusCommand}
+      case "''${NOTIFY_SOCKET-}" in
+        "") readiness=None ;;
+        @*) readiness="Some.Abstract.«''${NOTIFY_SOCKET#@}»" ;;
+        *) readiness="Some.UnixPath.«$NOTIFY_SOCKET»" ;;
+      esac
+      unset NOTIFY_SOCKET
+      writer=None
+      if [ -n "''${LOJIX_PREDECESSOR_WRITER-}" ]; then
+        writer="Some.$LOJIX_PREDECESSOR_WRITER"
+      fi
+      exec ${lib.escapeShellArg nexusCommand} \
+        "{ { ${cfg.runtimeDirectoryPath} ${cfg.stateDirectoryPath} } $readiness ${exchangeDatum} Some.{ $writer ${targetTools} } }"
     ''
   );
-  nexusExecStart = if serviceUserGpgAgent || serviceUserBus then "${serviceUserWrapper}" else nexusCommand;
+
+  clientPackage = pkgs.symlinkJoin {
+    name = "lojix-clients-${cfg.package.name}";
+    paths = [ cfg.package ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram "$out/bin/lojix" \
+        --set-default LOJIX_ORDINARY_SOCKET ${lib.escapeShellArg cfg.ordinarySocketPath} \
+        --set LOJIX_EXCHANGE_STARTUP ${lib.escapeShellArg exchangeDatum}
+      wrapProgram "$out/bin/lojix-meta" \
+        --set-default LOJIX_OWNER_SOCKET ${lib.escapeShellArg cfg.ownerSocketPath} \
+        --set LOJIX_EXCHANGE_STARTUP ${lib.escapeShellArg exchangeDatum}
+    '';
+  };
 
   # `lojix-reset-store` takes no path: it reads the exact store from a generated
   # startup archive named by LOJIX_CONFIGURATION. That archive is the reset
@@ -77,22 +97,13 @@ in
     stateDirectoryPath = mkOption {
       type = types.str;
       default = "/var/lib/lojix";
-      description = ''
-        Absolute directory the Nexus opens as its state base. This must equal
-        the Nexus's own built-in state directory: the Nexus derives it from
-        XDG_STATE_HOME or falls back to this path, and nothing here can change
-        that choice. Changing it requires a matching Lojix change.
-      '';
+      description = "Absolute state directory passed in the Nexus startup datum.";
     };
 
     runtimeDirectoryPath = mkOption {
       type = types.str;
       default = "/run/lojix";
-      description = ''
-        Absolute directory the Nexus binds both sockets in. This must equal the
-        Nexus's own built-in runtime directory: the Nexus derives it from
-        XDG_RUNTIME_DIR or falls back to this path.
-      '';
+      description = "Absolute socket directory passed in the Nexus startup datum.";
     };
 
     nexusHost = mkOption {
@@ -228,7 +239,7 @@ in
       }
     ];
 
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = [ clientPackage ];
     environment.variables = {
       LOJIX_ORDINARY_SOCKET = cfg.ordinarySocketPath;
       LOJIX_OWNER_SOCKET = cfg.ownerSocketPath;
@@ -255,11 +266,14 @@ in
         SSH_AUTH_SOCK = cfg.sshAuthSocket.path;
       };
       serviceConfig = {
-        Type = "simple";
+        Type = "notify";
+        NotifyAccess = "main";
+        KillMode = "mixed";
+        EnvironmentFile = "-${startup.writerEnvironmentFile}";
         User = cfg.user;
         Group = cfg.group;
         WorkingDirectory = cfg.stateDirectoryPath;
-        ExecStart = nexusExecStart;
+        ExecStart = nexusLauncher;
         Restart = "on-failure";
         RestartSec = "5s";
         UMask = "0077";

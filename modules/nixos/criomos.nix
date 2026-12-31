@@ -35,6 +35,8 @@ in
     ./lojix-persona-development.nix
     ./battery-power-policy.nix
     ./memory-ceiling.nix
+    ./login-memory-budget
+    ./mpv-hardware-decoding.nix
     ./sleep-options.nix
     ./nix
     ./rust-iteration.nix

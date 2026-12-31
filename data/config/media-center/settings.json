@@ -5,6 +5,15 @@
   "mediaDirectory": "Media",
   "musicDirectory": "Music",
   "localPort": 9090,
+  "chorusVersion": "21.x-1.0.1",
+  "warmth": {
+    "relayReadySeconds": 10,
+    "machinePlace": {
+      "path": "/var/lib/chroma/place.datom",
+      "readerGroup": "chroma-location",
+      "daylight": "Cold"
+    }
+  },
   "remote": {
     "port": 8080,
     "userName": "kodi",

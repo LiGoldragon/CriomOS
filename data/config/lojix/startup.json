@@ -1,0 +1,4 @@
+{
+  "exchangeDeadlineMilliseconds": 30000,
+  "writerEnvironmentFile": "/run/lojix-store-startup.env"
+}

@@ -1,0 +1,36 @@
+From e6aa30e92b0a64e03b232edbc25c99fb2b86c6ff Mon Sep 17 00:00:00 2001
+From: Julien Ellie <670518+JulienEllie@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 16:05:00 -0800
+Subject: [PATCH] cage: apply gamma control through the scene helper
+
+Since wlroots 0.17 the compositor has to handle set_gamma itself. Cage
+creates the gamma control manager but never applies the table, so gamma
+clients (gammastep, wlsunset) do nothing. Hand the manager to the scene
+with wlr_scene_set_gamma_control_manager_v1, which applies it on every
+scene output commit.
+
+Fixes #236
+---
+ cage.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/cage.c b/cage.c
+index f367d008..464f8151 100644
+--- a/cage.c
++++ b/cage.c
+@@ -592,11 +592,14 @@ main(int argc, char *argv[])
+ 	}
+ #endif
+
+-	if (!wlr_gamma_control_manager_v1_create(server.wl_display)) {
++	struct wlr_gamma_control_manager_v1 *gamma_control_manager =
++		wlr_gamma_control_manager_v1_create(server.wl_display);
++	if (!gamma_control_manager) {
+ 		wlr_log(WLR_ERROR, "Unable to create the gamma control manager");
+ 		ret = 1;
+ 		goto end;
+ 	}
++	wlr_scene_set_gamma_control_manager_v1(server.scene, gamma_control_manager);
+
+ 	struct wlr_virtual_keyboard_manager_v1 *virtual_keyboard =
+ 		wlr_virtual_keyboard_manager_v1_create(server.wl_display);

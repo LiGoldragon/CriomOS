@@ -48,6 +48,13 @@
     # independently pinning any Spirit service component.
     criomos-home.inputs.spirit.follows = "spirit";
 
+    # Opt-in machine-place reader for the kiosk. The pinned Homes retain
+    # their own Chroma package and location mode.
+    chroma-kiosk.url = "github:LiGoldragon/chroma/machine-place-869f8b";
+    chroma-kiosk.inputs.nixpkgs.follows = "nixpkgs";
+    chroma-kiosk.inputs.flake-utils.follows = "criomos-home/chroma/flake-utils";
+    chroma-kiosk.inputs.rust-build.follows = "criomos-home/chroma/rust-build";
+
     messenger-clj.url = "github:LiGoldragon/messenger-clj";
     messenger-clj.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -95,10 +102,8 @@
     spirit.url = "github:LiGoldragon/spirit";
     spirit.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Lojix 0.26 maintenance line: the serving Matrix v5 reader is shared
-    # by the daemon and its clients. LocalMounts proposals use its matched
-    # Horizon reader without replacing the archived proposal schema.
-    lojix.url = "github:LiGoldragon/lojix/release/0.26";
+    # The daemon, clients and migration tool use one exact Lojix release.
+    lojix.url = "github:LiGoldragon/lojix";
 
     # GPG → X.509 cert tool for WiFi PKI + node identity complex.
     # Consumed in modules/nixos/complex.nix.
@@ -202,7 +207,9 @@
         # `system` is derived from `pkgs.stdenv.hostPlatform.system`
         # when `pkgs` is supplied; passing it explicitly would set
         # `nixpkgs.system`, which `readOnlyPkgs` has removed.
-        inherit pkgs;
+        pkgs = pkgs // lib.optionalAttrs horizon.node.behavesAs.mediaCenter {
+          switch-to-configuration-ng = import ./modules/nixos/media-center/switcher.nix { inherit pkgs; };
+        };
         specialArgs = {
           inherit
             horizon

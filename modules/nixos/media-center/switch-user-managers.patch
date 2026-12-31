@@ -1,0 +1,35 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -2378,6 +2378,14 @@
+         .remove_match(reloading_token)
+         .context("Failed to cleanup systemd Reloading match")?;
+ 
++    // A user-light PAM session has a runtime directory even without a systemd user manager.
++    let user_managers = systemd
++        .list_units_by_patterns(
++            vec!["active", "activating", "reloading"],
++            vec!["user@*.service"],
++        )
++        .context("Failed to list running user managers")?;
++
+     // Reload user units
+     match logind.list_users() {
+         Err(err) => {
+@@ -2386,11 +2394,15 @@
+         }
+         Ok(users) => {
+             for (uid, name, _user_dbus_path) in users {
++                let manager = format!("user@{uid}.service");
++                if !user_managers.iter().any(|unit| unit.0 == manager) {
++                    eprintln!("skipping user {name}: {manager} is not running");
++                    continue;
++                }
++
+                 // Derive GID and runtime path from the filesystem instead of querying
+                 // logind via D-Bus, which races against logind's async GC of user
+                 // objects (list_users snapshot → Properties::get hits UnknownObject).
+-                // /run/user/<uid> exists iff the user manager is active (BindsTo= on
+-                // user@.service), so stat() is an atomic, race-free liveness check.
+                 let runtime_path = PathBuf::from(format!("/run/user/{uid}"));
+                 let metadata = match std::fs::metadata(&runtime_path) {
+                     Ok(m) => m,

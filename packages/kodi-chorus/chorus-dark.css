@@ -1,0 +1,189 @@
+
+/* Supplemental palette for Chorus2 21.x. The vendor skin is untouched in light mode. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --chorus-canvas: #12161c;
+    --chorus-surface: #1b222b;
+    --chorus-raised: #232d39;
+    --chorus-hover: #2c3b4b;
+    --chorus-line: #435468;
+    --chorus-text: #edf2f7;
+    --chorus-muted: #b7c3d1;
+    --chorus-link: #83d5ff;
+    --chorus-local: #f8a7cd;
+    --chorus-danger: #ff9b9c;
+  }
+
+  html, body, .page, .page-secondary, .settings-form, .api-method--execute,
+  .help--page .region-content-wrapper .region-content,
+  .layout-container.with-header > .region-content,
+  .layout-container.with-header > .region-content-wrapper > .region-content,
+  #remote-background, #fanart {
+    background-color: var(--chorus-canvas);
+    color: var(--chorus-text);
+  }
+
+  #fanart-overlay { background-color: rgb(18 22 28 / 88%); }
+
+  .layout-container.with-sidebar-first > .region-first, #nav-bar,
+  #search-region, .card-minimal,
+  .search-page .browser-folder-list, .local-playlist .local-playlist-header,
+  .modal-content, .list-group-item, .well, .panel, .panel-default > .panel-heading,
+  .thumbnail, .pvr-card, .pvr-card.aired, .pvr-card.airing, .cast-full > li .meta,
+  .filters-active-bar, .player-menu-wrapper ul,
+  .playlist-header .playlist-menu .dropdown-menu, #disconnected .message {
+    background: var(--chorus-surface);
+    color: var(--chorus-text);
+    border-color: var(--chorus-line);
+  }
+
+  a, .text-primary, .btn-link, a.text-primary:hover, a.text-primary:focus,
+  .settings-form .group-title, .browser-page .region-first .sources li a.active,
+  .filters-container .nav-list a.active, .filters-container .selection-list a.active {
+    color: var(--chorus-link);
+  }
+
+  a:hover, a:focus, .btn-link:hover, .btn-link:focus,
+  .songs-table tr.song a:hover, .songs-table tr.song .play:hover {
+    color: var(--chorus-text);
+  }
+
+  .active-player-local .browser-page .region-first .sources li a.active,
+  .active-player-local .filters-container .nav-list a.active,
+  .active-player-local .filters-container .selection-list a.active {
+    color: var(--chorus-local);
+  }
+
+  #nav-bar nav ul a, .browser-page .region-first .sources li a,
+  .sidebar-section ul li a, .local-playlist-list .region-first .lists li a,
+  .region-first .nav-sub .items li a,
+  .card-minimal .title a, .cast-full > li a, .thumbnail .caption,
+  .filters-container .nav-list :is(a, .option),
+  .filters-container .selection-list :is(a, .option),
+  .player-menu-wrapper ul li, .player-menu-wrapper ul li a,
+  .playlist-header .playlist-menu .dropdown-menu li a,
+  .content-tabs li a.active, .lab-item p, legend, label, .edit-form label {
+    color: var(--chorus-text);
+  }
+
+  .sidebar-section ul li a.active, .local-playlist-list .region-first .lists li a.active,
+  .region-first .nav-sub .items li a.active {
+    color: var(--chorus-link);
+  }
+
+  .sidebar-section ul li:after, .filters-container .nav-list li:after,
+  .filters-container .selection-list li:after,
+  .local-playlist-list .region-first .lists li:after, .region-first .nav-sub .items li:after,
+  .browser-page .region-first .sources li:after {
+    background-image: linear-gradient(to right, transparent, var(--chorus-surface));
+  }
+
+  .card-minimal .meta :is(.title, .subtitle):after {
+    background-image: linear-gradient(to right, transparent, var(--chorus-surface));
+  }
+
+  .folder-layout .folder-container .folders-pane {
+    background-color: var(--chorus-canvas);
+  }
+
+  :is(.folder-layout, .browser-file-list, .browser-folder-list) :is(.folder, .file, .back-button) {
+    border-bottom-color: var(--chorus-line);
+  }
+
+  :is(.folder-layout, .browser-file-list, .browser-folder-list) .folder:after,
+  :is(.folder-layout, .browser-file-list, .browser-folder-list) .file .title:after {
+    background-image: linear-gradient(to right, transparent, var(--chorus-canvas));
+  }
+
+  /* The placeholder alone blends into the palette; actual art and controls do not. */
+  .thumb[style*="thumbnail_default.png"] {
+    background-color: var(--chorus-line) !important;
+    background-blend-mode: multiply;
+  }
+
+  .text-muted, .help-block, .form-group .control-label, .radio label,
+  .checkbox label, .card-minimal, .card-minimal a, .pvr-card .plot,
+  .pvr-card .title span, .cast-full > li span, .streams-short li,
+  .table-row .cell-first, .table-row .cell-last, .tab-content,
+  .content-tabs li a, .local-playlist .local-playlist-header h2,
+  .local-playlist .local-playlist-header .dropdown i, .local-playlist .empty-content,
+  .songs-table tr.song a, .landing-page .region-content h3 a, .landing-page h3.set-header a,
+  .sidebar-section h3, .browser-page .region-first h3, .filters-container h3,
+  .local-playlist-list .region-first h3, .region-first .nav-sub h3,
+  .playlist-header .playlist-menu .dropdown-menu li.dropdown-header {
+    color: var(--chorus-muted);
+  }
+
+  .folder-layout .path, .folder-layout .loading-bar, .input-group-addon,
+  .form-imageselect__tabs, .content-tabs li.active, .tab-content,
+  .settings-form-draggable .form-groups .draggable-row:nth-child(even),
+  .dropdown-menu, .snackbar, .json-syntax-highlight, .lab-item, pre, code {
+    background: var(--chorus-raised);
+    color: var(--chorus-text);
+    border-color: var(--chorus-line);
+  }
+
+  :is(.table, .songs-table) :is(td, th), .table-bordered, .modal-header,
+  .modal-footer, .nav-tabs, .dropdown-menu .divider, hr {
+    border-color: var(--chorus-line);
+  }
+
+  .table-striped > tbody > tr:nth-child(odd),
+  .help--page .help--overview--report ul li:nth-child(even) {
+    background-color: var(--chorus-surface);
+  }
+
+  .table-hover > tbody > tr:hover, .folder-layout .path ul li:hover,
+  .songs-table tr.song.selected, .songs-table tr.song.sortable-ghost,
+  .active-player-local .songs-table tr.song.selected,
+  .player-menu-wrapper ul li:hover, .dropdown-menu li:hover,
+  .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus,
+  .nav > li > a:hover, .nav > li > a:focus, .card.category:hover, .lab-item:hover {
+    background-color: var(--chorus-hover);
+    color: var(--chorus-text);
+  }
+
+  .songs-table tr.song:is(.local-row-playing, .local-row-paused, .kodi-row-playing, .kodi-row-paused) {
+    /* The original playing-row color is itself marked important. */
+    background: var(--chorus-hover) !important;
+  }
+
+  .folder-layout .back-button i:before, .browser-file-list .back-button i:before,
+  .browser-folder-list .back-button i:before, .btn-default,
+  .nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus,
+  .pagination > li > a, .pagination > li > span, .form-control, .edit-form .form-control {
+    background-color: var(--chorus-raised);
+    color: var(--chorus-text);
+    border-color: var(--chorus-line);
+  }
+
+  #search, #do-search:before, .dropdown-menu > li > a, .btn-default:hover,
+  .form-control:focus, .edit-form .form-control:focus { color: var(--chorus-text); }
+
+  .btn-default:hover, .btn-default:focus, .btn-default:active,
+  .form-control:focus, .edit-form .form-control:focus {
+    background-color: var(--chorus-hover);
+    border-color: var(--chorus-link);
+  }
+
+  .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control,
+  .form-control::placeholder, #search::placeholder { color: var(--chorus-muted); }
+
+  .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
+    background-color: var(--chorus-surface);
+  }
+
+  :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--chorus-link);
+    outline-offset: -2px;
+  }
+
+  .box-loading { background: var(--chorus-surface); }
+  .json-syntax-highlight .key, .settings-form-draggable .form-groups .draggable-row .remove-item {
+    color: var(--chorus-danger);
+  }
+  .json-syntax-highlight .string { color: #a9dea8; }
+  .json-syntax-highlight .number { color: #ffc98e; }
+  .json-syntax-highlight :is(.boolean, .null) { color: #cdb7ff; }
+}
