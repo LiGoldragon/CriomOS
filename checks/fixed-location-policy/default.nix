@@ -34,9 +34,9 @@ let
 
   dynamic = configurationFor null;
   static = configurationFor {
-    latitude = 16.736944;
-    longitude = -92.6375;
-    altitude = 2121.0;
+    latitude = 1.5;
+    longitude = 2.5;
+    altitude = 100.0;
     accuracy = 1000.0;
   };
 in
@@ -46,13 +46,13 @@ assert lib.assertMsg (
 assert lib.assertMsg static.services.geoclue2.enableStatic
   "fixedLocation must enable GeoClue's static source";
 assert lib.assertMsg (
-  static.services.geoclue2.staticLatitude == 16.736944
+  static.services.geoclue2.staticLatitude == 1.5
 ) "fixedLocation latitude must reach GeoClue";
 assert lib.assertMsg (
-  static.services.geoclue2.staticLongitude == -92.6375
+  static.services.geoclue2.staticLongitude == 2.5
 ) "fixedLocation longitude must reach GeoClue";
 assert lib.assertMsg (
-  static.services.geoclue2.staticAltitude == 2121.0
+  static.services.geoclue2.staticAltitude == 100.0
 ) "fixedLocation altitude must reach GeoClue";
 assert lib.assertMsg (
   static.services.geoclue2.staticAccuracy == 1000.0
