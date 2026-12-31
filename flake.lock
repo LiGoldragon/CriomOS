@@ -1515,11 +1515,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1798717489,
-        "narHash": "sha256-373OkE563qJm0IS7mbsb6/7h35BF1pBmmaQ4apecJ9w=",
+        "lastModified": 1798737086,
+        "narHash": "sha256-FpdJXtw04dmX/mKxWs1MWXi4x5d0xpCPRwZQnc0nZ7E=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "fe54564317bfda4027b13a679b2df25833610348",
+        "rev": "f1947397fe190cd954c8bc13bf0d024078627b13",
         "type": "github"
       },
       "original": {
@@ -4708,17 +4708,17 @@
         "translator": "translator"
       },
       "locked": {
-        "lastModified": 1798690810,
-        "narHash": "sha256-bl2cunWatevs2+qdjK9Yb2NvwrJN+w2W6UWwMifP/L4=",
-        "ref": "refs/heads/release/flow-0.104.9-3gf4",
-        "rev": "68f863848e0d7691edc238ef251b7c2df766ebd5",
-        "revCount": 1565,
+        "lastModified": 1798718323,
+        "narHash": "sha256-3NnMcTSbl7uTs8ex1nDJul95ntgddN8CBZUbfLzbtSo=",
+        "ref": "refs/heads/release/flow-0.104.12-iv9j",
+        "rev": "1e82b6dc5005519a427e79df5da6524d3ca6e96a",
+        "revCount": 1568,
         "type": "git",
         "url": "https://github.com/LiGoldragon/flow"
       },
       "original": {
-        "ref": "refs/heads/release/flow-0.104.9-3gf4",
-        "rev": "68f863848e0d7691edc238ef251b7c2df766ebd5",
+        "ref": "refs/heads/release/flow-0.104.12-iv9j",
+        "rev": "1e82b6dc5005519a427e79df5da6524d3ca6e96a",
         "type": "git",
         "url": "https://github.com/LiGoldragon/flow"
       }

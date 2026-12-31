@@ -1,0 +1,21 @@
+{
+  "serving": {
+    "sharedPercent": 28,
+    "jobPercent": 16,
+    "swapMax": 0,
+    "sshAccounts": {
+      "worker": null
+    },
+    "markedJobMaxPercent": 28,
+    "outsideCommands": [
+      "cat /proc/self/cgroup protected-unison-fixture"
+    ],
+    "recoveryPercent": 3
+  },
+  "interactive": {
+    "sharedPercent": 12,
+    "jobPercent": 8,
+    "swapMax": 0,
+    "sshAccounts": {}
+  }
+}

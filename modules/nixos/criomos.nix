@@ -36,6 +36,7 @@ in
     ./battery-power-policy.nix
     ./memory-ceiling.nix
     ./login-memory-budget
+    ./work-memory-budget
     ./mpv-hardware-decoding.nix
     ./sleep-options.nix
     ./nix
