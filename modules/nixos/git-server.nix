@@ -349,6 +349,7 @@ in
         adminPubkey = "ssh-ed25519 ${(head (head administrators).publicKeys).ssh}";
         extraGitoliteRc = ''
           $RC{LOCAL_CODE} = "${localCode}";
+          push( @{$RC{ENABLE}}, 'no-create-on-read' );
           push( @{$RC{ENABLE}}, 'git-server-announce' );
         '';
       };
