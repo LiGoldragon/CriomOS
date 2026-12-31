@@ -1,0 +1,15 @@
+{
+  "storeDirectory": "/nix/store",
+  "profileDirectory": "/nix/var/nix/profiles",
+  "rootDirectory": "/nix/var/nix/gcroots",
+  "systemLinks": [
+    "/run/current-system",
+    "/run/booted-system",
+    "/nix/var/nix/profiles/system"
+  ],
+  "bootEntriesCommand": ["bootctl", "--no-pager", "list", "--json=short"],
+  "roles": {
+    "builder": { "keepDerivations": true, "keepOutputs": false },
+    "other": { "keepDerivations": false, "keepOutputs": false }
+  }
+}
