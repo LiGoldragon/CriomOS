@@ -19,6 +19,7 @@ in
     # The node's MediaCenter capability: Kodi on the screen, as a user of
     # its own, and the one sound server of the machine.
     ./media-center
+    ./warm-screen.nix
     ./secrets.nix
     ./repository-receive.nix
     ./git-server.nix

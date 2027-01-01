@@ -48,12 +48,8 @@
     # independently pinning any Spirit service component.
     criomos-home.inputs.spirit.follows = "spirit";
 
-    # Opt-in machine-place reader for the kiosk. The pinned Homes retain
-    # their own Chroma package and location mode.
-    chroma-kiosk.url = "github:LiGoldragon/chroma/machine-place-869f8b";
-    chroma-kiosk.inputs.nixpkgs.follows = "nixpkgs";
-    chroma-kiosk.inputs.flake-utils.follows = "criomos-home/chroma/flake-utils";
-    chroma-kiosk.inputs.rust-build.follows = "criomos-home/chroma/rust-build";
+    # The desktop and kiosk use the same Chroma release and reader schema.
+    chroma-kiosk.follows = "criomos-home/chroma";
 
     messenger-clj.url = "github:LiGoldragon/messenger-clj";
     messenger-clj.inputs.nixpkgs.follows = "nixpkgs";

@@ -1,6 +1,6 @@
 # The node's MediaCenter capability (modules/nixos/media-center), in a VM with
 # a screen and a sound card, on the network of a phone: Kodi is started by
-# hand, has the music of another user in its library, is steered over the
+# hand, receives music from another user, is steered over the
 # network with its password, and is heard together with a player of another
 # user, through the one sound server of the machine.
 { inputs, pkgs, ... }:
@@ -126,7 +126,11 @@ pkgs.testers.runNixOSTest {
       "C+ /home/${another}/Music 0755 ${another} users - ${music}"
       "f /home/${another}/private 0644 ${another} users - -"
     ];
-    environment.systemPackages = [ pkgs.jq ];
+    environment.systemPackages = [
+      pkgs.jq
+      pkgs.sqlite
+      pkgs.curl
+    ];
   };
 
   nodes.phone = {
@@ -181,6 +185,17 @@ pkgs.testers.runNixOSTest {
           machine.fail("pgrep -u ${userName}")
           machine.succeed("systemctl start ${userName}.service")
 
+      with subtest("a missing database starts, then offline seeding is repeatable"):
+          phone.wait_until_succeeds(request(gateway, "JSONRPC.Ping", {}, "${password}"), timeout=180)
+          machine.succeed("systemctl stop ${userName}.service")
+          db = "${home}/.kodi/userdata/Database/MyVideos131.db"
+          machine.succeed("test -f " + db)
+          machine.succeed("systemctl start ${userName}.service")
+          phone.wait_until_succeeds(request(gateway, "JSONRPC.Ping", {}, "${password}"), timeout=180)
+          sql = "select strContent, scanRecursive from path where strPath like '${home}/Library/%' order by strContent"
+          assert machine.succeed(f'sqlite3 {db} "{sql}"').splitlines() == ["movies|2147483647", "tvshows|0"]
+          machine.succeed(f"test $(find {db}.before-* -name MyVideos131.db | wc -l) = 1")
+
       with subtest("the phone steers it from the house network, with the password"):
           phone.wait_until_succeeds(request(gateway, "JSONRPC.Ping", {}, "${password}"), timeout=180)
           phone.fail(request(gateway, "JSONRPC.Ping", {}, "wrong"))
@@ -192,22 +207,51 @@ pkgs.testers.runNixOSTest {
       def albums():
           return sorted(album["label"] for album in kodi("AudioLibrary.GetAlbums")["albums"])
 
-      with subtest("the other user's music is in its library from the first start"):
+      with subtest("closed music submissions arrive titled, without a manual scan"):
+          import shlex
+          music = "/home/${another}/Music"
+          submit = "runuser -u ${another} -- media-center-add Music "
+          def add(name):
+              machine.succeed(submit + shlex.quote(music + "/" + name) + " " + shlex.quote(name))
+          add('Santoor ｜ मन "one" [0FBX0iRgP1s].webm')
+          add("Christmas/O Tannenbaum [zecu1Ooz4Y0].webm")
           assert songs(len(titles)) == sorted(titles), kodi("AudioLibrary.GetSongs")
           assert albums() == ["Christmas", "Music"], albums()
 
-      with subtest("that music is only read, and nothing else of that user is seen"):
-          machine.succeed(inside("cat '/run/${userName}-music/${another}/Christmas/O Tannenbaum [zecu1Ooz4Y0].webm' > /dev/null"))
-          machine.fail(inside("touch /run/${userName}-music/${another}/written"))
+      with subtest("a reader keeps the source and cannot remove a song or see another Home from Kodi"):
+          track = "${home}/Library/Music/Christmas/O Tannenbaum/O Tannenbaum.mka"
+          original = music + "/Christmas/O Tannenbaum [zecu1Ooz4Y0].webm"
+          machine.succeed("runuser -u ${another} -- cmp " + shlex.quote(original) + " " + shlex.quote(track))
+          for who in ["${another}", "${userName}"]:
+              machine.fail("runuser -u " + who + " -- rm " + shlex.quote(track))
+              machine.fail("runuser -u " + who + " -- touch ${home}/Library/Music/forbidden")
           machine.fail(inside("cat /home/${another}/private"))
+          machine.fail("runuser -u ${another} -- ls ${home}/.kodi")
 
-      with subtest("music added or removed while it runs comes and goes in the library"):
-          christmas = "/home/${another}/Music/Christmas"
-          machine.succeed(f"cp '{christmas}/O Tannenbaum [zecu1Ooz4Y0].webm' '{christmas}/Added [aaaaaaaaaaa].webm'")
+      with subtest("an addition, administrator removal and Kodi restart refresh Music"):
+          machine.succeed(submit + shlex.quote(original) + " 'Christmas/Added.webm'")
           assert songs(len(titles) + 1) == sorted(titles + ["Added"])
-          assert albums() == ["Christmas", "Music"], albums()
-          machine.succeed(f"rm '{christmas}/Added [aaaaaaaaaaa].webm'")
+          machine.succeed("rm -r ${home}/Library/Music/Christmas/Added")
           assert songs(len(titles)) == sorted(titles)
+          machine.succeed("systemctl restart ${userName}.service")
+          phone.wait_until_succeeds(request(gateway, "JSONRPC.Ping", {}, "${password}"), timeout=180)
+          assert songs(len(titles)) == sorted(titles)
+
+      with subtest("a flat transfer waits for close; a collision keeps both; Videos follows actual files"):
+          folder = "${home}/Library/Videos"
+          incoming = "${home}/Inbox/Videos/Fixture.mkv"
+          def videos_visible():
+              labels = [f"Container(9000).ListItemAbsolute({i}).Label" for i in range(16)]
+              return "Videos" in kodi("XBMC.GetInfoLabels", {"labels": labels}).values()
+          kodi("GUI.ActivateWindow", {"window":"home"})
+          retry(lambda _: not videos_visible(), timeout_seconds=45)
+          machine.succeed(f"exec 3>{incoming}; printf first >&3; test ! -e {folder}/Fixture.mkv; exec 3>&-")
+          machine.wait_until_succeeds(f"test -e {folder}/Fixture.mkv && test ! -e {incoming}")
+          retry(lambda _: videos_visible(), timeout_seconds=45)
+          machine.succeed("runuser -u ${another} -- media-center-add Videos " + shlex.quote(original) + " Fixture.mkv")
+          machine.wait_until_succeeds(f"test -s '{folder}/Fixture (2).mkv'")
+          machine.succeed(f"grep -qx first {folder}/Fixture.mkv; rm {folder}/*.mkv")
+          retry(lambda _: not videos_visible(), timeout_seconds=45)
 
       with subtest("Kodi and another user's player are heard together, through one server"):
           song = kodi("AudioLibrary.GetSongs")["songs"][0]["songid"]

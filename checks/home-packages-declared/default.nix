@@ -8,17 +8,21 @@ let
       horizon.node = {
         isRemoteNixBuilder = false;
         behavesAs.center = false;
+        behavesAs.edge = true;
       };
       horizon.users = {
         first = {
+          size = "Min";
           hasPublicKey = true;
           capabilities = [ ];
         };
         second = {
+          size = "Zero";
           hasPublicKey = true;
           capabilities = [ ];
         };
         absent = {
+          size = "Min";
           hasPublicKey = false;
           capabilities = [ ];
         };
@@ -26,8 +30,13 @@ let
       inputs = inputs // {
         criomos-home = {
           horizonUsersByName = users: users;
+          inherit (inputs.criomos-home) lib;
           homeModules.default = { lib, ... }: {
             options.criomosHome = {
+              visualTheme.machinePlace = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+              };
               curriculum.enable = lib.mkEnableOption "fixture curriculum";
               codexNextCandidate.enable = lib.mkEnableOption "fixture candidate";
               rustIteration.enable = lib.mkEnableOption "fixture iteration Cargo";
@@ -38,6 +47,7 @@ let
     };
     modules = [
       inputs.home-manager.nixosModules.home-manager
+      ../../modules/nixos/warm-screen.nix
       ../../modules/nixos/userHomes.nix
       ../../modules/nixos/rust-iteration.nix
       {
@@ -75,6 +85,12 @@ let
     assert lib.hasInfix "RemainAfterExit=yes" unit;
     true;
 in
+assert cfg.criomos.warmScreen.machinePlace.enable;
+assert cfg.users.groups.${cfg.criomos.warmScreen.machinePlace.readerGroup}.members == [ "first" ];
+assert
+  cfg.home-manager.users.first.criomosHome.visualTheme.machinePlace
+  == cfg.criomos.warmScreen.machinePlace.path;
+assert cfg.home-manager.users.second.criomosHome.visualTheme.machinePlace == null;
 assert cfg.home-manager.useUserPackages;
 assert !cfg.home-manager.enableLegacyProfileManagement;
 assert builtins.all valid names;

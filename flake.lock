@@ -782,11 +782,11 @@
         "rust-build": "rust-build_8"
       },
       "locked": {
-        "lastModified": 1794354709,
-        "narHash": "sha256-K9zv3t3gB1I/V9XPASa1fMuJXtSRLAicrV1eXVw7Kno=",
+        "lastModified": 1798788571,
+        "narHash": "sha256-G5CiJBXzsbqDLfZ7Ps+XFt0noiBgqae2GT4Pr4BMvlA=",
         "owner": "LiGoldragon",
         "repo": "chroma",
-        "rev": "787f389c950e725641b6b4d22a88c3f509b04e60",
+        "rev": "8808920e2067de67d74c6ae46b70e57be19cfb40",
         "type": "github"
       },
       "original": {
@@ -813,37 +813,6 @@
       "original": {
         "owner": "LiGoldragon",
         "repo": "chroma-emacs",
-        "type": "github"
-      }
-    },
-    "chroma-kiosk": {
-      "inputs": {
-        "flake-utils": [
-          "criomos-home",
-          "chroma",
-          "flake-utils"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-build": [
-          "criomos-home",
-          "chroma",
-          "rust-build"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798680196,
-        "narHash": "sha256-anQstP5c3l2UDrZ0UNqVGvdyJM8kPcCk7xO1QDOTHqI=",
-        "owner": "LiGoldragon",
-        "repo": "chroma",
-        "rev": "34b8e872a16201a5beff8c7286ff89ea5a0aa2f8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LiGoldragon",
-        "ref": "machine-place-869f8b",
-        "repo": "chroma",
         "type": "github"
       }
     },
@@ -1557,11 +1526,11 @@
         "uv2nix": "uv2nix_3"
       },
       "locked": {
-        "lastModified": 1798788422,
-        "narHash": "sha256-4uHy8NQGn3oq6PM6/F25HLYGVirJdRnWfklaRvkixWA=",
+        "lastModified": 1798789036,
+        "narHash": "sha256-2GSY1BvDhZsxB1rcHBtHl3xHD/pSC1lCwj6I9BWHEkc=",
         "owner": "LiGoldragon",
         "repo": "CriomOS-home",
-        "rev": "4a84b20b95b59bc566dbc0362a05c5886b5c6e30",
+        "rev": "678bec6f24e4ccb0f60525da3421e742ca20ecec",
         "type": "github"
       },
       "original": {
@@ -7476,7 +7445,10 @@
       "inputs": {
         "blueprint": "blueprint",
         "brightness-ctl": "brightness-ctl",
-        "chroma-kiosk": "chroma-kiosk",
+        "chroma-kiosk": [
+          "criomos-home",
+          "chroma"
+        ],
         "clavifaber": "clavifaber",
         "criome": "criome",
         "criomos-home": "criomos-home",

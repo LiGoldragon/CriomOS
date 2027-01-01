@@ -1,4 +1,5 @@
 {
+  config,
   horizon,
   inputs,
   constants,
@@ -35,6 +36,7 @@ let
     criomosHome.codexNextCandidate.enable = builtins.elem "CodexCandidate" user.capabilities;
     # A Home on the builder uses the system toolchain.
     criomosHome.rustIteration.enable = osConfig.criomos.rustIteration.enable;
+    criomosHome.visualTheme.machinePlace = lib.mkIf (builtins.hasAttr name desktopUsers) place.path;
   };
 
   # Deploy a user's home ONLY on nodes where that user has a presence — i.e. a
@@ -48,9 +50,36 @@ let
   # dep in one of those homes (e.g. a force-pushed git rev) fails the whole
   # node's eval even where that home does not belong.
   homeUsers = lib.filterAttrs (_name: user: user.hasPublicKey) usersByName;
+  place = config.criomos.warmScreen.machinePlace;
+  desktopUsers = lib.filterAttrs (
+    _: user: inputs.criomos-home.lib.hasChromaDesktop horizon.node user
+  ) homeUsers;
+  readers = builtins.attrNames desktopUsers;
+
+  # A running user manager keeps its pre-switch supplementary groups. Give
+  # the declared readers immediate access as well as inheritable read access
+  # for atomic replacement. Reconcile the list rather than accumulating ACLs.
+  directoryAcl = lib.concatStringsSep "," (
+    [
+      "u::rwx"
+      "g::r-x"
+      "o::---"
+      "d:u::rwx"
+      "d:g::r-x"
+      "d:o::---"
+    ]
+    ++ lib.concatMap (name: [ "u:${name}:r-x" "d:u:${name}:r--" ]) readers
+  );
 
 in
 {
+  criomos.warmScreen.machinePlace.enable = lib.mkIf (readers != [ ]) true;
+  users.groups = lib.optionalAttrs (readers != [ ]) {
+    ${place.readerGroup}.members = readers;
+  };
+  systemd.tmpfiles.rules = lib.optional (readers != [ ])
+    "a ${builtins.dirOf place.path} - - - - ${directoryAcl}";
+
   home-manager = {
     backupFileExtension = "backup";
     # `inputs` deliberately NOT in extraSpecialArgs — CriomOS-home's

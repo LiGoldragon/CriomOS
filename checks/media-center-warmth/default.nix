@@ -8,8 +8,8 @@
 }:
 let
   inherit (inputs.criomos-lib.lib) constants;
-  inherit (lib.importJSON ../../data/config/media-center/settings.json) home remote userName warmth;
-  place = warmth.machinePlace;
+  inherit (lib.importJSON ../../data/config/media-center/settings.json) home remote userName;
+  place = (lib.importJSON ../../data/config/warm-screen.json).machinePlace;
   chroma = inputs.chroma-kiosk.packages.${pkgs.stdenv.hostPlatform.system}.default;
   clip = pkgs.runCommand "warmth-test-video.mkv" { nativeBuildInputs = [ pkgs.ffmpeg-headless ]; } ''
     ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=24:duration=120 \
@@ -74,7 +74,7 @@ pkgs.testers.runNixOSTest {
       chroma
     ];
     systemd.tmpfiles.rules = [
-      "C+ ${home}/Media/pattern.mkv 0644 ${userName} ${userName} - ${clip}"
+      "C+ ${home}/Library/Videos/pattern.mkv 0644 root root - ${clip}"
     ];
   };
   testScript = ''
@@ -159,7 +159,7 @@ pkgs.testers.runNixOSTest {
         print("Daylight menu LUT:", lut())
 
     with subtest("creating, replacing and removing the machine place changes the LUT without a Kodi restart"):
-        kodi("Player.Open", {"item": {"file": "${home}/Media/pattern.mkv"}})
+        kodi("Player.Open", {"item": {"file": "${home}/Library/Videos/pattern.mkv"}})
         retry(lambda _: "video" in machine.succeed(rpc("Player.GetActivePlayers")), timeout_seconds=45)
         pid = kodi_pid()
         t0 = player()

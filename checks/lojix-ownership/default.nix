@@ -103,6 +103,7 @@ let
     inputs.home-manager.nixosModules.home-manager
     ../../modules/nixos/users.nix
     ../../modules/nixos/rust-iteration.nix
+    ../../modules/nixos/warm-screen.nix
     ../../modules/nixos/userHomes.nix
   ];
   multiUserHomeFixture = lib.nixosSystem {

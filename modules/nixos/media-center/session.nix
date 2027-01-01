@@ -4,10 +4,19 @@
   lib,
   pkgs,
   settings,
-  warmthSchedule,
+  place,
+  chromaWarmthSchedule,
+  warmScreenDefaults,
 }:
 let
-  place = settings.warmth.machinePlace;
+  inherit (warmScreenDefaults)
+    dayLight
+    warmLight
+    warming
+    cooling
+    ;
+  common = "{ ${toString dayLight} ${toString warmLight} ${toString warming} ${toString cooling} }";
+  reader = "{ «${place.path}» ${common} None }";
   warmCage = pkgs.cage.overrideAttrs (previous: {
     patches = (previous.patches or [ ]) ++ [ ./cage-apply-gamma.patch ];
   });
@@ -16,16 +25,21 @@ let
   chromaConfig = pkgs.writeText "media-center-chroma.datom" ''
     {
       { [] { ${palette} ${palette} } None None None None Manual.Dark }
-      ${warmthSchedule}
+      ${chromaWarmthSchedule}
       Manual.Brightest
     }
   '';
   warmth = pkgs.writeShellApplication {
     name = "media-center-warmth";
-    runtimeInputs = [ chroma pkgs.wl-gammarelay-rs pkgs.glib pkgs.dbus ];
+    runtimeInputs = [
+      chroma
+      pkgs.wl-gammarelay-rs
+      pkgs.glib
+      pkgs.dbus
+    ];
     text = ''
       export CHROMA_CONFIG=${lib.escapeShellArg (toString chromaConfig)}
-      export CHROMA_MACHINE_PLACE=${lib.escapeShellArg "{ «${place.path}» ${place.daylight} }"}
+      export CHROMA_WARM_SCREEN=${lib.escapeShellArg reader}
       children=()
       cleanup() {
         if (( ''${#children[@]} )); then

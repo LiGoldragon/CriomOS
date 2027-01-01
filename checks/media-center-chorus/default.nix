@@ -1,6 +1,11 @@
 # A second Kodi with its own home, video and virtual display. The browser uses
 # Kodi's own HTTP server, not a mock or a CSS injection in DevTools.
-{ inputs, pkgs, lib, ... }:
+{
+  inputs,
+  pkgs,
+  lib,
+  ...
+}:
 let
   inherit (inputs.criomos-lib.lib) constants;
   inherit (lib.importJSON ../../data/config/media-center/settings.json) home remote userName;
@@ -21,22 +26,38 @@ pkgs.testers.runNixOSTest {
   node.specialArgs = {
     inherit constants;
     inputs = inputs // {
-      secrets.sopsFiles.${remote.passwordReference} = ../media-center/fixtures/mediaCenterRemotePassword.sops;
+      secrets.sopsFiles.${remote.passwordReference} =
+        ../media-center/fixtures/mediaCenterRemotePassword.sops;
     };
     horizon.node = {
-      behavesAs = { edge = false; mediaCenter = true; };
-      capabilities = [ { kind = "mediaCenter"; startup = "Auxiliary"; } ];
+      behavesAs = {
+        edge = false;
+        mediaCenter = true;
+      };
+      capabilities = [
+        {
+          kind = "mediaCenter";
+          startup = "Auxiliary";
+        }
+      ];
     };
   };
   nodes.machine = {
-    imports = [ inputs.sops-nix.nixosModules.sops ../../modules/nixos/media-center ];
+    imports = [
+      inputs.sops-nix.nixosModules.sops
+      ../../modules/nixos/media-center
+    ];
     boot.kernelModules = [ "vkms" ];
     virtualisation = {
       memorySize = 4096;
       cores = 4;
       qemu.options = [ "-vga none" ];
     };
-    services.pipewire = { enable = true; pulse.enable = true; wireplumber.enable = true; };
+    services.pipewire = {
+      enable = true;
+      pulse.enable = true;
+      wireplumber.enable = true;
+    };
     systemd.services.${userName}.environment = {
       WLR_RENDERER = "pixman";
       WLR_LIBINPUT_NO_DEVICES = "1";
@@ -50,8 +71,12 @@ pkgs.testers.runNixOSTest {
       install -D -m 0400 ${../tailnet-enrollment/fixtures/age.key} /run/media-center-fixture/age.key
     '';
     system.activationScripts.setupSecrets.deps = [ "mediaCenterFixtureAgeKey" ];
-    environment.systemPackages = [ pkgs.chromium pkgs.curl pkgs.nodejs ];
-    systemd.tmpfiles.rules = [ "C+ ${home}/Media/Signal-Study.mkv 0644 ${userName} ${userName} - ${clip}" ];
+    environment.systemPackages = [
+      pkgs.chromium
+      pkgs.curl
+      pkgs.nodejs
+    ];
+    systemd.tmpfiles.rules = [ "C+ ${home}/Library/Videos/Signal-Study.mkv 0644 root root - ${clip}" ];
   };
   testScript = ''
     from datetime import timedelta
@@ -61,7 +86,7 @@ pkgs.testers.runNixOSTest {
     origin = "http://127.0.0.1:${toString remote.port}"
     fixture_login = "${remote.userName}:fixture-password"
     curl = f"curl --fail --silent --show-error --max-time 10 --user {fixture_login}"
-    movie = "${home}/Media/Signal-Study.mkv"
+    movie = "${home}/Library/Videos/Signal-Study.mkv"
 
     def kodi(method, params=None):
         request = shlex.quote(json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}))

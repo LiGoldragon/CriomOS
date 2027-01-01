@@ -1,0 +1,38 @@
+{
+  "inbox": "Inbox",
+  "library": "Library",
+  "work": ".library-work",
+  "inboxMode": "1733",
+  "libraryMode": "0755",
+  "mediaMode": "0644",
+  "eventPort": 9777,
+  "videoDatabaseVersion": 131,
+  "localScraper": "metadata.local",
+  "privateMode": "0700",
+  "kinds": {
+    "Music": {
+      "media": "audio",
+      "menu": "HomeMenuNoMusicButton",
+      "extensions": [".flac", ".mp3", ".m4a", ".mka", ".wav", ".ogg", ".opus", ".aac", ".aiff", ".alac", ".wma", ".webm"]
+    },
+    "Movies": {
+      "media": "video",
+      "content": "movies",
+      "recursion": 2147483647,
+      "menu": "HomeMenuNoMovieButton",
+      "extensions": [".mkv", ".mp4", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".mpg", ".mpeg", ".ts", ".m2ts"]
+    },
+    "Shows": {
+      "media": "video",
+      "content": "tvshows",
+      "recursion": 0,
+      "menu": "HomeMenuNoTVShowButton",
+      "extensions": [".mkv", ".mp4", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".mpg", ".mpeg", ".ts", ".m2ts"]
+    },
+    "Videos": {
+      "media": "files",
+      "menu": "HomeMenuNoVideosButton",
+      "extensions": [".mkv", ".mp4", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".mpg", ".mpeg", ".ts", ".m2ts"]
+    }
+  }
+}

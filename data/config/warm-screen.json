@@ -1,0 +1,6 @@
+{
+  "machinePlace": {
+    "path": "/var/lib/chroma/place.datom",
+    "readerGroup": "chroma-location"
+  }
+}
