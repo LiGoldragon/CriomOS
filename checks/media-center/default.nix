@@ -223,7 +223,7 @@ pkgs.testers.runNixOSTest {
           original = music + "/Christmas/O Tannenbaum [zecu1Ooz4Y0].webm"
           machine.succeed("runuser -u ${another} -- cmp " + shlex.quote(original) + " " + shlex.quote(track))
           for who in ["${another}", "${userName}"]:
-              machine.fail("runuser -u " + who + " -- rm " + shlex.quote(track))
+              machine.fail("runuser -u " + who + " -- rm -f " + shlex.quote(track))
               machine.fail("runuser -u " + who + " -- touch ${home}/Library/Music/forbidden")
           machine.fail(inside("cat /home/${another}/private"))
           machine.fail("runuser -u ${another} -- ls ${home}/.kodi")

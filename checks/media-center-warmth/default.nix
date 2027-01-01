@@ -131,6 +131,13 @@ pkgs.testers.runNixOSTest {
             f"mv -T {place}.new {place}",
         )
 
+        machine.succeed(
+            f"test $(stat -c %U:%G:%a {place}) = root:${place.readerGroup}:640",
+            f"runuser -u ${userName} -- test -r {place}",
+            f"runuser -u ${userName} -- test ! -w {place}",
+            f"runuser -u ${userName} -- test ! -w {place.rsplit('/', 1)[0]}",
+        )
+
     def daylight():
         retry(lambda _: has_lut(lambda rgb: min(rgb) > 64000), timeout_seconds=30)
 
