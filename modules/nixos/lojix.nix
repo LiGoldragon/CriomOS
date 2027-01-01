@@ -272,6 +272,7 @@ in
         EnvironmentFile = "-${startup.writerEnvironmentFile}";
         User = cfg.user;
         Group = cfg.group;
+        SupplementaryGroups = [ "systemd-journal" ];
         WorkingDirectory = cfg.stateDirectoryPath;
         ExecStart = nexusLauncher;
         Restart = "on-failure";
