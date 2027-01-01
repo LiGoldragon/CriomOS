@@ -199,7 +199,9 @@ in
         PAMName = userName;
         TTYPath = "/dev/${device}";
         TTYReset = true;
-        TTYVHangup = true;
+        # TTYVHangup also runs before the stop helpers: it would hang up
+        # Cage before Kodi receives TERM and saves its profile.
+        TTYVHangup = false;
         TTYVTDisallocate = true;
         StandardInput = "tty-fail";
         StandardOutput = "journal";

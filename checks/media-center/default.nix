@@ -10,6 +10,7 @@ let
   inherit (inputs.criomos-lib.lib) constants;
   settings = lib.importJSON ../../data/config/media-center/settings.json;
   inherit (settings) home remote userName;
+  volume = lib.importJSON ./fixtures/volume.json;
   password = "fixture-password";
 
   horizonFor = capabilities: {
@@ -165,6 +166,14 @@ pkgs.testers.runNixOSTest {
           assert "error" not in reply, reply
           return reply["result"]
 
+      def volume():
+          return kodi("Application.GetProperties", {"properties": ["volume"]})["volume"]
+
+      def change_volume(level):
+          assert volume() != level, "fixture must change the saved volume"
+          assert kodi("Application.SetVolume", {"volume": level}) == level
+          assert volume() == level
+
       def songs(count):
           def have(_):
               found = kodi("AudioLibrary.GetSongs").get("songs", [])
@@ -187,11 +196,13 @@ pkgs.testers.runNixOSTest {
 
       with subtest("a missing database starts, then offline seeding is repeatable"):
           phone.wait_until_succeeds(request(gateway, "JSONRPC.Ping", {}, "${password}"), timeout=180)
+          change_volume(${toString volume.stop})
           machine.succeed("systemctl stop ${userName}.service")
           db = "${home}/.kodi/userdata/Database/MyVideos131.db"
           machine.succeed("test -f " + db)
           machine.succeed("systemctl start ${userName}.service")
           phone.wait_until_succeeds(request(gateway, "JSONRPC.Ping", {}, "${password}"), timeout=180)
+          assert volume() == ${toString volume.stop}, "volume lost on stop and start"
           sql = "select strContent, scanRecursive from path where strPath like '${home}/Library/%' order by strContent"
           assert machine.succeed(f'sqlite3 {db} "{sql}"').splitlines() == ["movies|2147483647", "tvshows|0"]
           machine.succeed(f"test $(find {db}.before-* -name MyVideos131.db | wc -l) = 1")
@@ -233,8 +244,10 @@ pkgs.testers.runNixOSTest {
           assert songs(len(titles) + 1) == sorted(titles + ["Added"])
           machine.succeed("rm -r ${home}/Library/Music/Christmas/Added")
           assert songs(len(titles)) == sorted(titles)
+          change_volume(${toString volume.restart})
           machine.succeed("systemctl restart ${userName}.service")
           phone.wait_until_succeeds(request(gateway, "JSONRPC.Ping", {}, "${password}"), timeout=180)
+          assert volume() == ${toString volume.restart}, "volume lost on restart"
           assert songs(len(titles)) == sorted(titles)
 
       with subtest("a flat transfer waits for close; a collision keeps both; Videos follows actual files"):
