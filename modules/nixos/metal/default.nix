@@ -93,6 +93,10 @@ let
       isThinkpad = true;
       chipIsIntel = true;
       isRpi3b = false;
+      # Its touchpad (Synaptics TM3471-020) shows a short tap for one report
+      # or not at all; the likely cause is that the driver writes its doze
+      # holdoff back as zero.
+      touchpadLosesTapsOnZeroDozeHoldoff = true;
     };
     ThinkPadT14Gen2Intel = {
       isThinkpad = true;
@@ -523,7 +527,10 @@ mkIf behavesAs.bareMetal {
   boot = {
     extraModulePackages =
       [ ]
-      ++ (optional isThinkpad config.boot.kernelPackages.acpi_call);
+      ++ (optional isThinkpad config.boot.kernelPackages.acpi_call)
+      ++ (optional (modelFacts.touchpadLosesTapsOnZeroDozeHoldoff or false) (
+        config.boot.kernelPackages.callPackage ./synaptics-rmi4-doze { }
+      ));
 
     initrd = {
       availableKernelModules = [

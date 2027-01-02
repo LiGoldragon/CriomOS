@@ -40,6 +40,20 @@ let
     };
   };
 
+  tapLosingThinkpad = configurationFor {
+    behavesAs.edge = true;
+    machine.hardware = {
+      model = "ThinkPadT14Gen1Intel";
+      chipGeneration = 9;
+    };
+  };
+
+  hasTouchpadDriver =
+    config:
+    builtins.any (
+      package: lib.getName package == "synaptics-rmi4-doze"
+    ) config.boot.extraModulePackages;
+
   generic = configurationFor {
     behavesAs.edge = true;
     machine.hardware.model = "all-x86-64";
@@ -83,6 +97,12 @@ assert lib.assertMsg (builtins.any (
 assert lib.assertMsg (
   thinkpad.users.groups ? power
 ) "a ThinkPad projection must keep the power group that battery-ctl is granted through";
+
+assert lib.assertMsg (hasTouchpadDriver tapLosingThinkpad)
+  "the ThinkPad T14 Gen 1 must carry the touchpad driver that leaves the doze holdoff alone";
+assert lib.assertMsg (
+  !(hasTouchpadDriver thinkpad)
+) "a ThinkPad whose touchpad keeps its taps must keep the kernel's own touchpad driver";
 
 assert lib.assertMsg (
   !generic.services.thinkfan.enable

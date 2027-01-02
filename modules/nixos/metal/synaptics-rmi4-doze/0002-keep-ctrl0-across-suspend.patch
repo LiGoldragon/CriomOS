@@ -1,0 +1,82 @@
+From: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Date: Sat, 26 Dec 2026 15:06:19 -0800
+Subject: [PATCH 2/4] Input: synaptics-rmi4 - keep F01 ctrl0 unchanged across suspend
+Message-Id: <20261226230621.1562985-3-dmitry.torokhov@gmail.com>
+
+rmi_f01_suspend() modifies ctrl0 in place to set the sleep mode and
+clear NOSLEEP, relying on old_nosleep to restore it on resume. On
+SMBus and HID transports, resume triggers a reset that runs
+rmi_f01_config() before rmi_f01_resume(), writing sleep mode back to
+the freshly reset sensor while functions are reconfigured.
+Back-to-back suspends, such as runtime suspend followed by system
+suspend, also overwrite old_nosleep and permanently drop NOSLEEP.
+
+Compute the suspend register value locally instead of mutating ctrl0
+in place, write the cached ctrl0 directly on resume, and drop
+old_nosleep.
+
+Fixes: 2b6a321da9a2 ("Input: synaptics-rmi4 - add support for Synaptics RMI4 devices")
+Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+---
+ drivers/input/rmi4/rmi_f01.c | 25 +++++--------------------
+ 1 file changed, 5 insertions(+), 20 deletions(-)
+
+diff --git a/drivers/input/rmi4/rmi_f01.c b/drivers/input/rmi4/rmi_f01.c
+index 8871f85437c4..7d8d3a91b6ae 100644
+--- a/drivers/input/rmi4/rmi_f01.c
++++ b/drivers/input/rmi4/rmi_f01.c
+@@ -129,7 +129,6 @@ struct f01_data {
+ 	u16 doze_holdoff_addr;
+ 
+ 	bool suspended;
+-	bool old_nosleep;
+ 
+ 	unsigned int num_of_irq_regs;
+ };
+@@ -632,26 +631,18 @@ static int rmi_f01_config(struct rmi_function *fn)
+ static int rmi_f01_suspend(struct rmi_function *fn)
+ {
+ 	struct f01_data *f01 = dev_get_drvdata(&fn->dev);
++	u8 ctrl0 = f01->device_control.ctrl0;
+ 	int error;
+ 
+-	f01->old_nosleep =
+-		f01->device_control.ctrl0 & RMI_F01_CTRL0_NOSLEEP_BIT;
+-	f01->device_control.ctrl0 &= ~RMI_F01_CTRL0_NOSLEEP_BIT;
+-
+-	f01->device_control.ctrl0 &= ~RMI_F01_CTRL0_SLEEP_MODE_MASK;
++	ctrl0 &= ~(RMI_F01_CTRL0_NOSLEEP_BIT | RMI_F01_CTRL0_SLEEP_MODE_MASK);
+ 	if (device_may_wakeup(fn->rmi_dev->xport->dev))
+-		f01->device_control.ctrl0 |= RMI_SLEEP_MODE_RESERVED1;
++		ctrl0 |= RMI_SLEEP_MODE_RESERVED1;
+ 	else
+-		f01->device_control.ctrl0 |= RMI_SLEEP_MODE_SENSOR_SLEEP;
++		ctrl0 |= RMI_SLEEP_MODE_SENSOR_SLEEP;
+ 
+-	error = rmi_write(fn->rmi_dev, fn->fd.control_base_addr,
+-			  f01->device_control.ctrl0);
++	error = rmi_write(fn->rmi_dev, fn->fd.control_base_addr, ctrl0);
+ 	if (error) {
+ 		dev_err(&fn->dev, "Failed to write sleep mode: %d.\n", error);
+-		if (f01->old_nosleep)
+-			f01->device_control.ctrl0 |= RMI_F01_CTRL0_NOSLEEP_BIT;
+-		f01->device_control.ctrl0 &= ~RMI_F01_CTRL0_SLEEP_MODE_MASK;
+-		f01->device_control.ctrl0 |= RMI_SLEEP_MODE_NORMAL;
+ 		return error;
+ 	}
+ 
+@@ -663,12 +654,6 @@ static int rmi_f01_resume(struct rmi_function *fn)
+ 	struct f01_data *f01 = dev_get_drvdata(&fn->dev);
+ 	int error;
+ 
+-	if (f01->old_nosleep)
+-		f01->device_control.ctrl0 |= RMI_F01_CTRL0_NOSLEEP_BIT;
+-
+-	f01->device_control.ctrl0 &= ~RMI_F01_CTRL0_SLEEP_MODE_MASK;
+-	f01->device_control.ctrl0 |= RMI_SLEEP_MODE_NORMAL;
+-
+ 	error = rmi_write(fn->rmi_dev, fn->fd.control_base_addr,
+ 			  f01->device_control.ctrl0);
+ 	if (error) {
+-- 
+2.98.0.rc2.307.g244b56dba8-goog

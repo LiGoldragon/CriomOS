@@ -1,0 +1,40 @@
+From: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Date: Sat, 26 Dec 2026 15:06:18 -0800
+Subject: [PATCH 1/4] Input: synaptics-rmi4 - do not write zero doze_holdoff in F01 config
+Message-Id: <20261226230621.1562985-2-dmitry.torokhov@gmail.com>
+
+On ThinkPad T490 (LEN205b, TM3471-010) over RMI4/SMBus, short taps are
+missed because rmi_f01_config() writes 0 to the doze holdoff register.
+When platform data does not override doze_holdoff, rmi_f01_probe() reads
+the register, which returns 0, and rmi_f01_config() later writes 0 back
+to the hardware, overwriting firmware-internal holdoff state.
+
+Skip writing the doze holdoff register in rmi_f01_config() when the
+configured value is 0.
+
+Fixes: 2b6a321da9a2 ("Input: synaptics-rmi4 - add support for Synaptics RMI4 devices")
+Reported-by: Naor Livne <naorlivne@gmail.com>
+Closes: https://lore.kernel.org/r/CA+zHp_bnBpWbnU3nhFQYvubbAG58XDy+sfUP3DLJpJEYGcjxwQ@mail.gmail.com
+Tested-by: Naor Livne <naorlivne@gmail.com>
+Cc: stable@vger.kernel.org
+Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+---
+ drivers/input/rmi4/rmi_f01.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/input/rmi4/rmi_f01.c b/drivers/input/rmi4/rmi_f01.c
+index 7d7ed463f74e..8871f85437c4 100644
+--- a/drivers/input/rmi4/rmi_f01.c
++++ b/drivers/input/rmi4/rmi_f01.c
+@@ -615,7 +615,8 @@ static int rmi_f01_config(struct rmi_function *fn)
+ 		}
+ 	}
+ 
+-	if (f01->properties.has_adjustable_doze_holdoff) {
++	if (f01->properties.has_adjustable_doze_holdoff &&
++	    f01->device_control.doze_holdoff) {
+ 		error = rmi_write(fn->rmi_dev, f01->doze_holdoff_addr,
+ 				  f01->device_control.doze_holdoff);
+ 		if (error) {
+-- 
+2.98.0.rc2.307.g244b56dba8-goog
