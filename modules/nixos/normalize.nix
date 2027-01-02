@@ -50,11 +50,42 @@ let
 
   sshKnownHosts = concatSep "\n" (mapAttrsToList mkNodeKnownHost exNodes);
 
-  pipewireFull = pkgs.pipewire.override {
+  # Only the Bluetooth audio controllers already recorded in hardware facts.
+  controller = import ./hardware-adjustments/bluetooth-controller.nix { inherit horizon lib; };
+  bluetoothAudio = config.hardware.bluetooth.enable && behavesAs.edge && controller != null;
+  unpatchedPipewire = pkgs.pipewire.override {
     libpulseaudio = pkgs.pulseaudioFull;
   };
+  pipewireFull =
+    if !bluetoothAudio then
+      unpatchedPipewire
+    else
+      unpatchedPipewire.overrideAttrs (previous: {
+        # PipeWire 1.6 maintenance branch: LC3 metadata and missing settings.
+        patches = (previous.patches or [ ]) ++ [
+          ./pipewire/4c71c16.patch
+          ./pipewire/4e58c66.patch
+          ./pipewire/a4c6c37.patch
+          ./pipewire/transport-error.patch
+        ];
+      });
 
-  desktopAudioPolicy = {
+  retryOutputPolicy = {
+    "wireplumber.components" = [
+      {
+        name = "criomos/retry-output.lua";
+        type = "script/lua";
+        provides = "criomos.retry-output";
+        arguments = {
+          limit = 3;
+          window-ms = 60000;
+        };
+      }
+    ];
+    "wireplumber.profiles".main."criomos.retry-output" = "required";
+  };
+
+  desktopAudioPolicy = optionalAttrs bluetoothAudio retryOutputPolicy // {
     "monitor.bluez.properties" = {
       "bluez5.roles" = [
         "a2dp_sink"
@@ -210,6 +241,11 @@ in
       );
       wireplumber = {
         enable = true;
+        # The Bluetooth monitor loads SPA plugins in WirePlumber itself.
+        package = mkIf bluetoothAudio (pkgs.wireplumber.override { pipewire = pipewireFull; });
+        extraScripts."criomos/retry-output.lua" = mkIf bluetoothAudio (
+          builtins.readFile ./pipewire/retry-output.lua
+        );
         extraConfig."10-criomos-desktop-audio" = desktopAudioPolicy;
       };
     };

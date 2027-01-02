@@ -1,0 +1,139 @@
+From 4c71c160022e92e2f190d14978ccedaf1bda5945 Mon Sep 17 00:00:00 2001
+From: Derek Tern <1263187-dt@users.noreply.gitlab.freedesktop.org>
+Date: Wed, 16 Sep 2026 11:44:30 +0200
+Subject: [PATCH] bluez5: read the LC3 PAC metadata length from the length
+ property
+
+The Bluetooth monitor supplies PAC metadata as a binary value and its
+length in a separate bluez5.bap.metadata-len property. LC3 configuration
+selection currently attempts to parse the binary metadata value as the
+length, so ordinary metadata is ignored and preferred audio contexts do
+not participate in ranking otherwise compatible PAC records.
+
+Read the length from its dedicated property. Add a Meson regression with
+two ordinary PAC records whose preferred contexts change the selected
+configuration, plus cases for absent metadata and absent length.
+
+(cherry picked from commit d105a516a478a8c1f85ba411a0f4375290b325f3)
+---
+ spa/plugins/bluez5/bap-codec-lc3.c      |  2 +-
+ spa/plugins/bluez5/meson.build          |  9 +++
+ spa/plugins/bluez5/test-bap-codec-lc3.c | 73 +++++++++++++++++++++++++
+ 3 files changed, 83 insertions(+), 1 deletion(-)
+ create mode 100644 spa/plugins/bluez5/test-bap-codec-lc3.c
+
+diff --git a/spa/plugins/bluez5/bap-codec-lc3.c b/spa/plugins/bluez5/bap-codec-lc3.c
+index 56f24fb..129c5ad 100644
+--- a/spa/plugins/bluez5/bap-codec-lc3.c
++++ b/spa/plugins/bluez5/bap-codec-lc3.c
+@@ -932,7 +932,7 @@ static int codec_select_config(const struct media_codec *codec, uint32_t flags,
+ 
+ 	parse_settings(&d->settings, settings, &debug_ctx);
+ 
+-	if (spa_atou32(spa_dict_lookup(settings, "bluez5.bap.metadata"), &metadata_len, 0))
++	if (spa_atou32(spa_dict_lookup(settings, "bluez5.bap.metadata-len"), &metadata_len, 0))
+ 		metadata = spa_dict_lookup(settings, "bluez5.bap.metadata");
+ 	if (!metadata)
+ 		metadata_len = 0;
+diff --git a/spa/plugins/bluez5/meson.build b/spa/plugins/bluez5/meson.build
+index 01c5f3a..808444d 100644
+--- a/spa/plugins/bluez5/meson.build
++++ b/spa/plugins/bluez5/meson.build
+@@ -190,6 +190,15 @@ if get_option('bluez5-codec-lc3').allowed() and lc3_dep.found()
+     install : true,
+     install_dir : spa_plugindir / 'bluez5')
+ 
++  if get_option('tests').enabled()
++    test('test-bap-codec-lc3',
++      executable('test-bap-codec-lc3',
++        [ 'test-bap-codec-lc3.c', 'bap-codec-lc3.c', 'media-codecs.c' ],
++        include_directories : [ configinc ],
++        c_args : codec_args,
++        dependencies : [ spa_dep, lc3_dep, mathlib ]))
++  endif
++
+   bluez_codec_hfp_lc3_swb = shared_library('spa-codec-bluez5-hfp-lc3-swb',
+     [ 'hfp-codec-lc3-swb.c', 'media-codecs.c' ],
+     include_directories : [ configinc ],
+diff --git a/spa/plugins/bluez5/test-bap-codec-lc3.c b/spa/plugins/bluez5/test-bap-codec-lc3.c
+new file mode 100644
+index 0000000..ec3a1ec
+--- /dev/null
++++ b/spa/plugins/bluez5/test-bap-codec-lc3.c
+@@ -0,0 +1,73 @@
++/* SPDX-License-Identifier: MIT */
++
++#include <spa/utils/defs.h>
++
++#include "media-codecs.h"
++
++extern const struct media_codec bap_codec_lc3;
++
++static void test_pac_metadata(void)
++{
++	/* Two ordinary mono PAC records, separated as in BlueZ's capabilities:
++	 * 16 kHz and 48 kHz, both with 7.5 ms and 10 ms frames. */
++	static const uint8_t caps[] = {
++		3, LC3_TYPE_FREQ, 0x04, 0x00,
++		2, LC3_TYPE_DUR, 0x03,
++		2, LC3_TYPE_CHAN, 0x01,
++		5, LC3_TYPE_FRAMELEN, 30, 0, 40, 0,
++		0,
++		3, LC3_TYPE_FREQ, 0x80, 0x00,
++		2, LC3_TYPE_DUR, 0x03,
++		2, LC3_TYPE_CHAN, 0x01,
++		5, LC3_TYPE_FRAMELEN, 75, 0, 155, 0,
++	};
++	static const uint8_t metadata[] = {
++		3, BAP_META_TYPE_PREFERRED_CONTEXT, BAP_CONTEXT_MEDIA, 0,
++		0,
++		3, BAP_META_TYPE_PREFERRED_CONTEXT, BAP_CONTEXT_CONVERSATIONAL, 0,
++	};
++	static const struct {
++		const char *sink;
++		bool metadata;
++		bool length;
++		uint32_t rate;
++	} cases[] = {
++		{ "false", false, false, 48000 },
++		{ "false", true, false, 48000 },
++		{ "false", true, true, 16000 },
++		{ "true", true, true, 48000 },
++	};
++	const struct media_codec *codec = &bap_codec_lc3;
++	struct media_codec_audio_info info = { .rate = 48000, .channels = 1 };
++	uint8_t config[A2DP_MAX_CAPS_SIZE];
++	struct spa_audio_info audio;
++	void *config_data;
++	int size;
++
++	SPA_FOR_EACH_ELEMENT_VAR(cases, c) {
++		struct spa_dict_item items[4];
++		uint32_t n = 0;
++		items[n++] = SPA_DICT_ITEM_INIT("bluez5.bap.sink", c->sink);
++		items[n++] = SPA_DICT_ITEM_INIT("bluez5.bap.available-context", "6");
++		if (c->metadata)
++			items[n++] = SPA_DICT_ITEM_INIT("bluez5.bap.metadata", (const char *)metadata);
++		if (c->length)
++			items[n++] = SPA_DICT_ITEM_INIT("bluez5.bap.metadata-len", "9");
++		struct spa_dict settings = SPA_DICT_INIT(items, n);
++
++		config_data = NULL;
++		size = codec->select_config(codec, 0, caps, sizeof(caps), &info,
++				&settings, config, &config_data);
++		spa_assert_se(size > 0);
++		spa_assert_se(config_data != NULL);
++		spa_assert_se(codec->validate_config(codec, 0, config, size, &audio) == 0);
++		spa_assert_se(audio.info.raw.rate == c->rate);
++		codec->free_config_data(codec, config_data);
++	}
++}
++
++int main(void)
++{
++	test_pac_metadata();
++	return 0;
++}
+-- 
+2.56.1
+
