@@ -147,6 +147,14 @@ let
     exit 0
   '';
 
+  # PRE_CREATE runs only for a missing repository. Give the reader the
+  # reason before Gitolite's no-create-on-read rejects the request.
+  missingOnRead = pkgs.writeShellScript "git-server-missing-on-read" ''
+    if [ "''${4-}" = R ]; then
+      printf '%s: %s\n' "$2" ${lib.escapeShellArg cfg.missingRepositoryMessage} >&2
+    fi
+  '';
+
   # A server returning announces itself to each other server: that server
   # knows the returning one is alive, steps down from primary if the
   # returning one is preferred to it, and answers its role and its
@@ -178,7 +186,13 @@ let
     ${pkgs.findutils}/bin/find . -name '*.git' -type d -prune \
       | ${pkgs.gnused}/bin/sed -e 's|^\./||' -e 's|\.git$||' \
       | ${pkgs.gnugrep}/bin/grep -v '^gitolite-admin$' \
-      | while read -r repository; do echo "repository $repository"; done
+      | while read -r repository; do
+          # The returning server creates a bare directory for each name.
+          # Announce only repositories with something it can fetch.
+          if [ -n "$(${pkgs.git}/bin/git -C "$repository.git" for-each-ref --count=1 --format='%(refname)' refs/heads/ refs/tags/)" ]; then
+            echo "repository $repository"
+          fi
+        done
   '';
 
   localCode = pkgs.linkFarm "git-server-local-code" [
@@ -189,6 +203,10 @@ let
     {
       name = "hooks/common/post-receive";
       path = postReceive;
+    }
+    {
+      name = "triggers/git-server-missing-on-read";
+      path = missingOnRead;
     }
     {
       name = "commands/git-server-announce";
@@ -325,6 +343,11 @@ in
       default = "main";
       description = "The branch a repository's HEAD names on the cluster's Git servers.";
     };
+    missingRepositoryMessage = mkOption {
+      type = types.str;
+      default = "repository does not exist";
+      description = "What an authorized creator sees on reading an absent repository.";
+    };
     promotionDelay = mkOption {
       type = types.str;
       default = "2min";
@@ -349,6 +372,7 @@ in
         adminPubkey = "ssh-ed25519 ${(head (head administrators).publicKeys).ssh}";
         extraGitoliteRc = ''
           $RC{LOCAL_CODE} = "${localCode}";
+          push( @{$RC{PRE_CREATE}}, 'git-server-missing-on-read' );
           push( @{$RC{ENABLE}}, 'no-create-on-read' );
           push( @{$RC{ENABLE}}, 'git-server-announce' );
         '';
